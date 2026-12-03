@@ -1,0 +1,21 @@
+{
+  "name": "@rwa/experiments",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "start": "npm run build && node dist/run-experiments.js",
+    "probe:testnet": "npm run build && node dist/probe-testnet.js",
+    "test": "npm run build && node --test dist/**/*.test.js"
+  },
+  "dependencies": {
+    "@rwa/runtime": "1.0.0",
+    "@rwa/shared": "1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.3"
+  }
+}

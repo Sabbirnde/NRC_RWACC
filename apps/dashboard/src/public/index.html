@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RWA Cross-Chain Settlement Research Workbench</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">RWA · TLA+ · EVM</div>
+      <div>
+        <h1>Issuer Authorization Changes in Cross-Chain RWA Settlement</h1>
+        <p class="subtitle">Ethereum Tokenized Fund Share (tUSTB) ↔ Polygon PoS USDC Escrow · Policies A, B, C</p>
+      </div>
+    </div>
+    <div class="status-pills" id="status-pills">
+      <span class="pill pill-neutral" id="pill-tlc">TLC: Loading...</span>
+      <span class="pill pill-neutral" id="pill-audit">Audit Chain: Loading...</span>
+      <span class="pill pill-info" id="pill-finality">Finality: ETH 3 / POL 3</span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="architecture">1. Methodology & Design-Time (TLA+)</button>
+    <button class="tab" data-tab="runtime">2. Live Runtime Settlement (Dual EVM)</button>
+    <button class="tab" data-tab="experiments">3. RQ1–RQ5 Comparative Experiments</button>
+    <button class="tab" data-tab="audit">4. Audit Evidence Store</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: ARCHITECTURE & DESIGN-TIME TLC -->
+    <section id="tab-architecture" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <h2>Proposed Methodology Architecture (Figure 1)</h2>
+          <button class="btn btn-secondary" id="btn-refresh-design">Refresh Design-Time Artifacts</button>
+        </div>
+        <div class="architecture-grid">
+          <div class="tier tier-design">
+            <div class="tier-title">Design-time analysis (TLA+ / TLC)</div>
+            <div class="flow-row">
+              <div class="node node-amber">Fund terms / issuer policy / route config</div>
+              <span class="arrow">→</span>
+              <div class="node node-blue">Settlement workflow + authority model</div>
+              <span class="arrow">→</span>
+              <div class="node node-blue">TLA+ spec (Policies A, B, C)</div>
+              <span class="arrow">→</span>
+              <div class="split-col">
+                <div class="node node-blue small">TLC safety checks (S1–S5)</div>
+                <div class="node node-blue small">TLC conditional liveness (L1)</div>
+              </div>
+              <span class="arrow">→</span>
+              <div class="node node-blue">Counterexamples + proof obligations</div>
+              <span class="arrow">→</span>
+              <div class="node node-blue strong">Accepted decision rules (pay / refund / hold)</div>
+            </div>
+          </div>
+          <div class="bridge-label">↓ decision rules &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ┆ rules snapshot → Audit evidence store</div>
+          <div class="tier tier-runtime">
+            <div class="tier-title">Runtime settlement (Ethereum + Polygon PoS)</div>
+            <div class="flow-row">
+              <div class="node node-blue">Finality-aware event monitor</div>
+              <span class="arrow">→</span>
+              <div class="node node-blue">Evidence verifier (trade ID, authority epoch)</div>
+              <span class="arrow">→</span>
+              <div class="node node-blue">Settlement guard</div>
+              <span class="arrow">→</span>
+              <div class="split-col">
+                <div class="node node-green small">Pay seller (valid commit)</div>
+                <div class="node node-red small">Refund buyer (final abort)</div>
+                <div class="node node-amber small">Hold / review (unresolved)</div>
+              </div>
+              <span class="arrow">→</span>
+              <div class="node node-blue">Escrow execution (USDC, Polygon PoS)</div>
+              <span class="arrow">→</span>
+              <div class="node node-blue">On-chain receipt (PAID / REFUNDED)</div>
+              <span class="arrow">⇢</span>
+              <div class="node node-green">Audit evidence store</div>
+            </div>
+            <div class="feedback-note">↺ Blue feedback loop: On-chain receipt (PAID / REFUNDED) feeds terminal <b>evidence</b> back to Finality-aware event monitor</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <h2>TLC Formal Verification Results (S1–S5, L1)</h2>
+          </div>
+          <div id="tlc-table-container">Loading TLC report...</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Multi-Trade & Dual-Reorg TLC Scaling Benchmark</h2>
+          </div>
+          <div id="tlc-scaling-container">Loading scaling benchmark...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Accepted Decision Rules Artifact</h2>
+        </div>
+        <div id="decision-rules-container">Loading accepted decision rules...</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>TLC Counterexample Traces & Proof Obligations</h2>
+        </div>
+        <div id="counterexamples-container" class="code-stack">Loading counterexamples...</div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LIVE RUNTIME SIMULATOR -->
+    <section id="tab-runtime" class="tab-panel">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <h2>Interactive Cross-Chain Trade Controls</h2>
+            <button class="btn btn-secondary" id="btn-reset-session">New Trade Session</button>
+          </div>
+
+          <div class="form-row">
+            <label for="select-policy">Authorization Policy:</label>
+            <select id="select-policy">
+              <option value="POLICY_C_VERSIONED_EPOCH" selected>Policy C — Versioned Authority-Epoch Record (Proposed)</option>
+              <option value="POLICY_B_TRANSFER_RECHECK">Policy B — Transfer-Time Eligibility Re-Check</option>
+              <option value="POLICY_A_ORDER_TIME">Policy A — Order-Time Eligibility Snapshot</option>
+            </select>
+          </div>
+
+          <div class="button-grid">
+            <button class="btn btn-primary" id="btn-step-order">1. Authorize & Place Order (ETH)</button>
+            <button class="btn btn-primary" id="btn-step-fund">2. Fund USDC Escrow (Polygon PoS)</button>
+            <button class="btn btn-primary" id="btn-step-share">3. Execute Share Transfer (ETH)</button>
+            <button class="btn btn-secondary" id="btn-step-finalize">4. Mine Finality Blocks (+3 ETH &amp; POL)</button>
+            <button class="btn btn-warn" id="btn-step-revoke">5a. Issuer: Revoke Buyer Eligibility</button>
+            <button class="btn btn-danger" id="btn-step-abort">5b. Issuer: Record ABORT_FINAL</button>
+            <button class="btn btn-warn" id="btn-step-reorg">⚡ Trigger Ethereum Reorg (Drop Unfinalized)</button>
+            <button class="btn btn-secondary" id="btn-step-duplicate">🔁 Replay Duplicate / Stale Messages</button>
+            <button class="btn btn-danger wide" id="btn-step-forged">🛡️ Inject Forged EIP-712 Commit (Byzantine Relayer)</button>
+            <button class="btn btn-success wide" id="btn-step-guard">6. Run Monitor → Verifier → Settlement Guard → Escrow</button>
+          </div>
+
+          <div class="preset-bar">
+            <span>Quick Presets:</span>
+            <button class="btn btn-xs" id="preset-happy">Happy Path (C)</button>
+            <button class="btn btn-xs" id="preset-midflight">Mid-Flight Revoke + Refund (C)</button>
+            <button class="btn btn-xs" id="preset-reorg">Unfinalized Reorg + Abort (C)</button>
+            <button class="btn btn-xs" id="preset-postcommit">Post-Commit Revoke (B vs C)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Live Dual-Chain Ledger & Guard State</h2>
+            <span class="pill" id="runtime-escrow-badge">NO ACTIVE TRADE</span>
+          </div>
+          <div id="runtime-state-view">Initialize a trade session to inspect Ethereum shares, Polygon PoS USDC escrow, authority epoch, and Settlement Guard output.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Runtime Execution Trace Log</h2>
+        </div>
+        <div id="runtime-log" class="log-box">Ready.</div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RQ1-RQ5 COMPARATIVE EXPERIMENTS -->
+    <section id="tab-experiments" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>1. Deterministic Dual-EVM Scenarios (Policies A, B, C across RQ1–RQ5)</h2>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-run-experiments">Run 6 Live EVM Scenarios</button>
+            <a class="btn btn-secondary" href="/api/experiments/export/csv" target="_blank">Download CSV</a>
+            <a class="btn btn-secondary" href="/api/experiments/export/latex" target="_blank">View IEEEtran LaTeX</a>
+          </div>
+        </div>
+        <p class="muted">
+          Executes real Hardhat EVM transactions on Ethereum (<code>IssuerAuthorityRegistry</code>, <code>TokenizedFundShare</code>)
+          and Polygon PoS (<code>MockUSDC</code>, <code>CrossChainSettlementEscrow</code> with EIP-712 proofs).
+        </p>
+        <div id="experiments-results">Click <b>Run 6 Live EVM Scenarios</b> to execute and compare Policies A, B, and C.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>2. Stochastic Monte-Carlo (E1), Finality Pareto (E2), Bounded Liveness (E3), HTLC (E4) &amp; Gas Profiler</h2>
+          <button class="btn btn-success" id="btn-run-sweeps">Run Quantitative Sweeps &amp; Charts</button>
+        </div>
+
+        <div class="sweep-controls">
+          <label>Trials/Policy <input type="number" id="sw-trials" value="1000" min="50" max="5000" /></label>
+          <label>Revocation Prob <input type="number" id="sw-rev" value="0.65" step="0.05" min="0" max="1" /></label>
+          <label>Reorg Prob <input type="number" id="sw-reorg" value="0.20" step="0.05" min="0" max="1" /></label>
+          <label>Duplicate Prob <input type="number" id="sw-dup" value="0.35" step="0.05" min="0" max="1" /></label>
+          <label>Reorder Prob <input type="number" id="sw-reord" value="0.40" step="0.05" min="0" max="1" /></label>
+          <label>ETH Finality k <input type="number" id="sw-keth" value="12" min="1" max="64" /></label>
+        </div>
+
+        <div class="two-col" style="margin-top:14px">
+          <div class="chart-card">
+            <h3>E1: Safety Pass Rate &amp; L1 Completion (%)</h3>
+            <div id="chart-montecarlo" class="chart-box muted">Run sweeps to render chart.</div>
+          </div>
+          <div class="chart-card">
+            <h3>E2: Finality Depth (k_ETH) vs. Mean Latency &amp; Safety</h3>
+            <div id="chart-pareto" class="chart-box muted">Run sweeps to render chart.</div>
+          </div>
+        </div>
+
+        <div id="sweeps-tables" style="margin-top:14px"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>3. Live Dual-EVM Property-Based Fuzzing &amp; TLA+ Conformance (E5)</h2>
+          <div class="btn-row">
+            <label class="muted">Trials/Policy <input type="number" id="fuzz-trials" value="60" min="10" max="100" style="width:72px;padding:5px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px" /></label>
+            <button class="btn btn-primary" id="btn-run-fuzz">Run Live EVM Fuzzing (180 Traces)</button>
+          </div>
+        </div>
+        <p class="muted">
+          Executes randomized adversarial schedules (pre-commit / unfinalized / post-commit revocations, live <code>evm_revert</code> reorgs,
+          out-of-order duplicate replays, and forged EIP-712 attestations) directly against deployed Solidity contracts.
+        </p>
+        <div id="fuzz-results">Click <b>Run Live EVM Fuzzing (180 Traces)</b> to verify 1:1 TLA+ conformance on live EVMs.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>4. Public Testnet Telemetry &amp; Empirical Calibration (Sepolia ↔ Polygon Amoy)</h2>
+          <button class="btn btn-success" id="btn-probe-testnet">Probe Live Sepolia &amp; Polygon Amoy Finality</button>
+        </div>
+        <p class="muted">
+          Queries live public Sepolia Execution/Beacon finality checkpoints and Polygon Amoy Bor + L1 <code>RootChainProxy</code> checkpoint lag (no private key needed),
+          and recalibrates <code>E1–E3</code> sweeps against measured block-time &amp; finality distributions (<code>E6</code>).
+        </p>
+        <div id="testnet-calibration-view">Loading saved testnet calibration...</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>5. Threshold Multi-Sig Issuer &amp; Witness Quorum Scaling (t-of-n, n ∈ {1, 3, 5, 7})</h2>
+          <button class="btn btn-primary" id="btn-run-quorum">Run Live EVM Quorum Scaling Benchmark</button>
+        </div>
+        <p class="muted">
+          Executes live <code>paySellerWithQuorum</code> and <code>refundBuyerWithQuorum</code> on <code>CrossChainSettlementEscrow.sol</code>
+          for Majority CFT (<code>1/1, 2/3, 3/5, 4/7</code>) and BFT Supermajority (<code>3/3, 4/5, 5/7</code>), measuring ECDSA gas scaling vs. crash/Byzantine tolerance.
+        </p>
+        <div class="chart-card" style="margin-bottom:12px">
+          <h3>Pay Quorum Gas vs. 20%-Crash Liveness (Majority CFT)</h3>
+          <div id="chart-quorum" class="chart-box muted">Click Run Live EVM Quorum Scaling Benchmark to render chart.</div>
+        </div>
+        <div id="quorum-results">Click <b>Run Live EVM Quorum Scaling Benchmark</b> to run live t-of-n EVM benchmarks.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>6. RQ5 Extension: Hold-Timeout Custodian Escalation &amp; Multi-Buyer Inventory Contention (E8)</h2>
+          <button class="btn btn-primary" id="btn-run-rq5-ext">Run Hold-Timeout &amp; Contention Suite</button>
+        </div>
+        <p class="muted">
+          Tests silent-issuer recovery via <code>escalateHoldTimeout</code> + Witness-Quorum <code>resolveEscalatedHold</code> after <code>maxHoldReviewWindowBlocks</code> (20 blocks),
+          and oversubscribed concurrent multi-buyer contention (4 buyers × 350 tUSTB vs. 1,000 tUSTB supply) with and without atomic share reservation.
+        </p>
+        <div id="rq5-ext-results">Click <b>Run Hold-Timeout &amp; Contention Suite</b> to execute live dual-EVM contention &amp; timeout escalation runs.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>7. L1 EIP-1186 MPT vs. BN254 ZK State-Proof vs. Witness Quorum Benchmark (E9)</h2>
+          <button class="btn btn-primary" id="btn-run-state-proofs">Run L1 State-Proof Benchmark</button>
+        </div>
+        <p class="muted">
+          Benchmarks <code>paySellerWithMptProof</code> (pure-Solidity RLP EIP-1186 trie verification against live Ethereum <code>eth_getProof</code>),
+          <code>refundBuyerWithMptExclusionProof</code>, and <code>paySellerWithZkStateProof</code> (BN254 <code>ecPairing</code>) against <code>t-of-n</code> Witness Quorums and amortized L1 headers.
+        </p>
+        <div id="state-proofs-results">Click <b>Run L1 State-Proof Benchmark</b> to benchmark live MPT, BN254 ZK, and Witness Quorums.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>8. Publication-Ready IEEE Vector Figures (PDF / 300-DPI PNG / LaTeX)</h2>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="btn-refresh-figures">Refresh Figures</button>
+            <a class="btn btn-secondary" href="/api/figures/file/ieee-figures.tex" target="_blank">View IEEE Figures LaTeX</a>
+          </div>
+        </div>
+        <p class="muted">
+          Vector <code>.pdf</code> and 300-DPI <code>.png</code> figures generated from <code>results.csv</code>, <code>rq-comparison.json</code>, and <code>scaling-benchmark.json</code>
+          via <code>npm run figures</code>.
+        </p>
+        <div id="publication-figures-view">Loading publication figures...</div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AUDIT EVIDENCE STORE -->
+    <section id="tab-audit" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Tamper-Evident Audit Evidence Store (SHA-256 Chained)</h2>
+          <button class="btn btn-secondary" id="btn-refresh-audit">Verify &amp; Refresh Chain</button>
+        </div>
+        <div id="audit-summary-bar" class="muted"></div>
+        <div id="audit-records-container">Loading audit records...</div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

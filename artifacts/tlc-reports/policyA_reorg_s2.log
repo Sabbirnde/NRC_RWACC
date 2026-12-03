@@ -1,0 +1,205 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 100 and seed 3640227957371887931 with 1 worker on 8 cores with 1762MB heap and 64MB offheap memory [pid: 18876] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file E:\Projects\NRC_SH\tla\PolicyA_OrderTime.tla
+Parsing file E:\Projects\NRC_SH\tla\SettlementCommon.tla
+Parsing file C:\Users\USER\AppData\Local\Temp\Naturals.tla
+Parsing file C:\Users\USER\AppData\Local\Temp\FiniteSets.tla
+Parsing file C:\Users\USER\AppData\Local\Temp\Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module SettlementCommon
+Semantic processing of module PolicyA_OrderTime
+Starting... (2026-12-04 00:58:35)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-04 00:58:35.
+Error: Invariant S2_ReorgRollbackLeakageInvariant is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ shareOwner = "SELLER"
+/\ commitEpoch = 0
+/\ ethFinalized = FALSE
+/\ refundCount = 0
+/\ msgs = {}
+/\ receiptIssued = "NONE"
+/\ paidCount = 0
+/\ verifiedAbortEpoch = 0
+/\ buyerEligible = TRUE
+/\ preCommitRevoked = FALSE
+/\ orderPlaced = FALSE
+/\ orderEpoch = 0
+/\ decisionEpoch = 0
+/\ authorityEpoch = 1
+/\ decisionFinalized = FALSE
+/\ escrowFinalized = FALSE
+/\ reorgsUsed = 0
+/\ holdReviewLogged = FALSE
+/\ verifiedCommitEpoch = 0
+/\ orderApproved = FALSE
+/\ escrowState = "UNFUNDED"
+/\ ethPending = FALSE
+/\ issuerDecision = "NONE"
+
+State 2: <PlaceOrder line 22, col 5 to line 34, col 93 of module PolicyA_OrderTime>
+/\ shareOwner = "SELLER"
+/\ commitEpoch = 0
+/\ ethFinalized = FALSE
+/\ refundCount = 0
+/\ msgs = {[kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE]}
+/\ receiptIssued = "NONE"
+/\ paidCount = 0
+/\ verifiedAbortEpoch = 0
+/\ buyerEligible = TRUE
+/\ preCommitRevoked = FALSE
+/\ orderPlaced = TRUE
+/\ orderEpoch = 1
+/\ decisionEpoch = 1
+/\ authorityEpoch = 1
+/\ decisionFinalized = TRUE
+/\ escrowFinalized = FALSE
+/\ reorgsUsed = 0
+/\ holdReviewLogged = FALSE
+/\ verifiedCommitEpoch = 0
+/\ orderApproved = TRUE
+/\ escrowState = "UNFUNDED"
+/\ ethPending = FALSE
+/\ issuerDecision = "COMMIT_AUTH"
+
+State 3: <FundEscrowUnfinalized line 37, col 5 to line 45, col 78 of module PolicyA_OrderTime>
+/\ shareOwner = "SELLER"
+/\ commitEpoch = 0
+/\ ethFinalized = FALSE
+/\ refundCount = 0
+/\ msgs = {[kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE]}
+/\ receiptIssued = "NONE"
+/\ paidCount = 0
+/\ verifiedAbortEpoch = 0
+/\ buyerEligible = TRUE
+/\ preCommitRevoked = FALSE
+/\ orderPlaced = TRUE
+/\ orderEpoch = 1
+/\ decisionEpoch = 1
+/\ authorityEpoch = 1
+/\ decisionFinalized = TRUE
+/\ escrowFinalized = FALSE
+/\ reorgsUsed = 0
+/\ holdReviewLogged = FALSE
+/\ verifiedCommitEpoch = 0
+/\ orderApproved = TRUE
+/\ escrowState = "HELD"
+/\ ethPending = FALSE
+/\ issuerDecision = "COMMIT_AUTH"
+
+State 4: <FinalizeEscrowFunding line 48, col 5 to line 56, col 78 of module PolicyA_OrderTime>
+/\ shareOwner = "SELLER"
+/\ commitEpoch = 0
+/\ ethFinalized = FALSE
+/\ refundCount = 0
+/\ msgs = { [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ESCROW_FUNDED_FINAL", epoch |-> 1, dup |-> FALSE] }
+/\ receiptIssued = "NONE"
+/\ paidCount = 0
+/\ verifiedAbortEpoch = 0
+/\ buyerEligible = TRUE
+/\ preCommitRevoked = FALSE
+/\ orderPlaced = TRUE
+/\ orderEpoch = 1
+/\ decisionEpoch = 1
+/\ authorityEpoch = 1
+/\ decisionFinalized = TRUE
+/\ escrowFinalized = TRUE
+/\ reorgsUsed = 0
+/\ holdReviewLogged = FALSE
+/\ verifiedCommitEpoch = 0
+/\ orderApproved = TRUE
+/\ escrowState = "HELD"
+/\ ethPending = FALSE
+/\ issuerDecision = "COMMIT_AUTH"
+
+State 5: <EthProposeCommitUnderOrderSnapshot line 124, col 5 to line 136, col 78 of module PolicyA_OrderTime>
+/\ shareOwner = "SELLER"
+/\ commitEpoch = 1
+/\ ethFinalized = FALSE
+/\ refundCount = 0
+/\ msgs = { [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ESCROW_FUNDED_FINAL", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ETH_COMMIT_UNFINALIZED", epoch |-> 1, dup |-> FALSE] }
+/\ receiptIssued = "NONE"
+/\ paidCount = 0
+/\ verifiedAbortEpoch = 0
+/\ buyerEligible = TRUE
+/\ preCommitRevoked = FALSE
+/\ orderPlaced = TRUE
+/\ orderEpoch = 1
+/\ decisionEpoch = 1
+/\ authorityEpoch = 1
+/\ decisionFinalized = TRUE
+/\ escrowFinalized = TRUE
+/\ reorgsUsed = 0
+/\ holdReviewLogged = FALSE
+/\ verifiedCommitEpoch = 0
+/\ orderApproved = TRUE
+/\ escrowState = "HELD"
+/\ ethPending = TRUE
+/\ issuerDecision = "COMMIT_AUTH"
+
+State 6: <EthReorgRollback line 140, col 5 to line 150, col 78 of module PolicyA_OrderTime>
+/\ shareOwner = "SELLER"
+/\ commitEpoch = 0
+/\ ethFinalized = FALSE
+/\ refundCount = 0
+/\ msgs = { [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ESCROW_FUNDED_FINAL", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ETH_COMMIT_UNFINALIZED", epoch |-> 1, dup |-> FALSE] }
+/\ receiptIssued = "NONE"
+/\ paidCount = 0
+/\ verifiedAbortEpoch = 0
+/\ buyerEligible = TRUE
+/\ preCommitRevoked = FALSE
+/\ orderPlaced = TRUE
+/\ orderEpoch = 1
+/\ decisionEpoch = 1
+/\ authorityEpoch = 1
+/\ decisionFinalized = TRUE
+/\ escrowFinalized = TRUE
+/\ reorgsUsed = 1
+/\ holdReviewLogged = FALSE
+/\ verifiedCommitEpoch = 0
+/\ orderApproved = TRUE
+/\ escrowState = "HELD"
+/\ ethPending = FALSE
+/\ issuerDecision = "COMMIT_AUTH"
+
+State 7: <EscrowPayUnderPolicyA line 192, col 5 to line 205, col 78 of module PolicyA_OrderTime>
+/\ shareOwner = "SELLER"
+/\ commitEpoch = 0
+/\ ethFinalized = FALSE
+/\ refundCount = 0
+/\ msgs = { [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ESCROW_FUNDED_FINAL", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ETH_COMMIT_UNFINALIZED", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "RECEIPT_PAID", epoch |-> 1, dup |-> FALSE] }
+/\ receiptIssued = "PAID"
+/\ paidCount = 1
+/\ verifiedAbortEpoch = 0
+/\ buyerEligible = TRUE
+/\ preCommitRevoked = FALSE
+/\ orderPlaced = TRUE
+/\ orderEpoch = 1
+/\ decisionEpoch = 1
+/\ authorityEpoch = 1
+/\ decisionFinalized = TRUE
+/\ escrowFinalized = TRUE
+/\ reorgsUsed = 1
+/\ holdReviewLogged = FALSE
+/\ verifiedCommitEpoch = 0
+/\ orderApproved = TRUE
+/\ escrowState = "PAID"
+/\ ethPending = FALSE
+/\ issuerDecision = "COMMIT_AUTH"
+
+266 states generated, 140 distinct states found, 91 states left on queue.
+The depth of the complete state graph search is 7.
+The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 8 and the 95th percentile is 8).
+Finished in 00s at (2026-12-04 00:58:35)
+

@@ -1,0 +1,35 @@
+{
+  "name": "rwa-cross-chain-settlement",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Formal verification (TLA+/TLC) and finality-aware runtime architecture for issuer authorization changes in cross-chain RWA settlement (Ethereum fund shares + Polygon PoS USDC escrow).",
+  "workspaces": [
+    "packages/*",
+    "contracts",
+    "apps/*"
+  ],
+  "scripts": {
+    "setup:tla": "powershell -ExecutionPolicy Bypass -File tools/setup-tla.ps1",
+    "verify:tlc": "node tools/run-tlc.mjs",
+    "verify:unbounded": "uv run --python 3.12 --with z3-solver python tools/verify-inductive.py",
+    "verify:refinement": "uv run --python 3.12 --with z3-solver python tools/verify-refinement.py",
+    "benchmark:tlc": "node tools/benchmark-tlc.mjs",
+    "export:rules": "npm run export-rules --workspace=@rwa/shared",
+    "build": "npm run build --workspace=@rwa/shared && npm run compile --workspace=@rwa/contracts && npm run build --workspace=@rwa/runtime && npm run build --workspace=@rwa/experiments && npm run build --workspace=@rwa/dashboard",
+    "test:contracts": "npm test --workspace=@rwa/contracts",
+    "test:runtime": "npm test --workspace=@rwa/runtime",
+    "fuzz:evm": "npm test --workspace=@rwa/experiments",
+    "test": "npm run test:contracts && npm run test:runtime && npm run fuzz:evm",
+    "experiments": "npm run start --workspace=@rwa/experiments",
+    "figures": "uv run --python 3.12 --with matplotlib python tools/generate_figures.py",
+    "check:paper": "uv run --python 3.12 python tools/check_latex.py",
+    "probe:testnet": "npm run probe:testnet --workspace=@rwa/experiments",
+    "deploy:sepolia": "npm run deploy:sepolia --workspace=@rwa/contracts",
+    "deploy:amoy": "npm run deploy:amoy --workspace=@rwa/contracts",
+    "testnet:settle": "npm run testnet:settle --workspace=@rwa/contracts",
+    "dashboard": "npm run start --workspace=@rwa/dashboard"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}

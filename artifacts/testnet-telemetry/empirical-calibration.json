@@ -1,0 +1,49 @@
+{
+  "measuredAtIso": "2026-12-02T19:09:50.342Z",
+  "source": "LIVE_PUBLIC_TESTNET",
+  "endpoints": {
+    "sepoliaRpcUrl": "https://ethereum-sepolia-rpc.publicnode.com",
+    "sepoliaBeaconApiUrl": "https://ethereum-sepolia-beacon-api.publicnode.com",
+    "amoyRpcUrl": "https://polygon-amoy-bor-rpc.publicnode.com",
+    "sepoliaRootChainProxy": "0xbd07D7E1E93c8d4b2a261327F3C28a8EA7167209"
+  },
+  "sepolia": {
+    "chainId": 11155111,
+    "latestBlock": 12258493,
+    "safeBlock": 12258452,
+    "finalizedBlock": 12258423,
+    "safeLagBlocks": 41,
+    "safeLagSeconds": 552,
+    "finalizedLagBlocks": 70,
+    "finalizedLagSeconds": 924,
+    "beaconJustifiedEpoch": 365897,
+    "beaconFinalizedEpoch": 365896,
+    "blockTimeSamples": 15,
+    "blockTimeMeanSec": 14.4,
+    "blockTimeStdSec": 6.499,
+    "rpcLatencyMeanMs": 412.105
+  },
+  "amoy": {
+    "chainId": 80002,
+    "latestBlock": 54415795,
+    "borFinalizedBlock": 54415793,
+    "borFinalizedLagBlocks": 2,
+    "borFinalizedLagSeconds": 2,
+    "blockTimeSamples": 15,
+    "blockTimeMeanSec": 1,
+    "blockTimeStdSec": 0,
+    "rpcLatencyMeanMs": 320.333,
+    "rootChainLastChildBlock": 54413170,
+    "rootChainCurrentHeaderBlock": 544590000,
+    "rootChainCheckpointLagBlocks": 2625,
+    "rootChainCheckpointLagSeconds": 2625,
+    "observedCheckpointIntervalsSec": [
+      444,
+      1392,
+      264,
+      1116,
+      696
+    ],
+    "meanCheckpointIntervalSec": 782.4
+  }
+}

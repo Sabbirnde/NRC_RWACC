@@ -1,0 +1,46 @@
+{
+  "generatedAtIso": "2026-12-03T20:02:15.159116+00:00",
+  "sources": {
+    "rqComparison": "artifacts/experiment-reports/rq-comparison.json",
+    "resultsCsv": "artifacts/experiment-reports/results.csv",
+    "tlcScaling": "artifacts/tlc-reports/scaling-benchmark.json"
+  },
+  "latexInclude": "ieee-figures.tex",
+  "figures": [
+    {
+      "stem": "fig1_safety_violation_breakdown",
+      "pdf": "fig1_safety_violation_breakdown.pdf",
+      "png": "fig1_safety_violation_breakdown.png",
+      "pdfBytes": 69156,
+      "pngBytes": 337491
+    },
+    {
+      "stem": "fig2_finality_pareto_and_testnet",
+      "pdf": "fig2_finality_pareto_and_testnet.pdf",
+      "png": "fig2_finality_pareto_and_testnet.png",
+      "pdfBytes": 51702,
+      "pngBytes": 274467
+    },
+    {
+      "stem": "fig3_gas_and_quorum_scaling",
+      "pdf": "fig3_gas_and_quorum_scaling.pdf",
+      "png": "fig3_gas_and_quorum_scaling.png",
+      "pdfBytes": 52003,
+      "pngBytes": 386756
+    },
+    {
+      "stem": "fig4_tlc_scaling_and_liveness",
+      "pdf": "fig4_tlc_scaling_and_liveness.pdf",
+      "png": "fig4_tlc_scaling_and_liveness.png",
+      "pdfBytes": 55536,
+      "pngBytes": 448142
+    },
+    {
+      "stem": "fig5_mpt_zk_vs_quorum_tradeoff",
+      "pdf": "fig5_mpt_zk_vs_quorum_tradeoff.pdf",
+      "png": "fig5_mpt_zk_vs_quorum_tradeoff.png",
+      "pdfBytes": 44584,
+      "pngBytes": 339605
+    }
+  ]
+}

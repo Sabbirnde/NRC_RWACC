@@ -1,0 +1,133 @@
+{
+  "version": "1.0.0",
+  "generatedAtIso": "2026-12-03T17:58:45.922Z",
+  "recommendedPolicy": "POLICY_C_VERSIONED_EPOCH",
+  "sourceConfigVersion": "1.0.0",
+  "finalityRequirements": {
+    "ethereumFinalityDepthBlocks": 3,
+    "polygonPosFinalityDepthBlocks": 3,
+    "requireFinalizedCommitForPay": true,
+    "requireFinalizedAbortAndNoShareCommitForRefund": true
+  },
+  "livenessConditions": {
+    "requireBoundedChainFinality": true,
+    "requireEventualMessageDelivery": true,
+    "requireBoundedIssuerResolution": true,
+    "maxHoldReviewWindowBlocks": 20
+  },
+  "tlcVerificationSummary": {
+    "policyA": {
+      "safetyPassed": false,
+      "violatedProperties": [
+        "S2_NoPayWithoutFinalValidCommit",
+        "S4_IssuerAuthorizationCompliance"
+      ],
+      "summary": "TLC counterexamples on shared adversarial harness (6-state unfinalized S2; 7-state L1-reorg S2; 7-state compliance S4; 6595 total distinct TypeOK states) violate S2_NoPayWithoutFinalValidCommit, S4_IssuerAuthorizationCompliance."
+    },
+    "policyB": {
+      "safetyPassed": false,
+      "violatedProperties": [
+        "S2_NoPayWithoutFinalValidCommit",
+        "S3_NoRefundAfterOwnershipTransfer"
+      ],
+      "summary": "TLC counterexamples on shared adversarial harness (6-state unfinalized S2; 7-state L1-reorg S2; 8-state unfinalized/post-commit S3; 9-state hold-override S3; 12099 total distinct TypeOK states) violate S2_NoPayWithoutFinalValidCommit, S3_NoRefundAfterOwnershipTransfer."
+    },
+    "policyC": {
+      "safetyPassed": true,
+      "conditionalLivenessPassed": true,
+      "verifiedProperties": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6_Conservation",
+        "S2_BlockDepth_K_GT_D",
+        "S4_SymmetricSellerFreeze",
+        "FormalCodeRefinement_INSTANCE",
+        "L1",
+        "L1_UnboundedTimeoutRecovery"
+      ],
+      "summary": "TLC verified S1-S5 across 7163 distinct states, conditional liveness L1 across 7163 states, finite-inventory contention + timeout recovery across 9013 distinct states, PolicyC_Unified across 112916 + 588553 distinct states, concrete block-depth & L1 mempool race safety (K_ETH=2 > D=1) across 322 distinct states (with S2 leakage at shallow K_ETH=1 in 8 steps), symmetric buyer+seller compliance across 128725 safety states and 4637 unconditional-liveness states (while naive post-commit seller refund fails S3 in 8 steps), formal TLA+ INSTANCE code refinement (SpecImpl => PolicyC_VersionedEpoch!Spec) across 12259 distinct states, and PolicyC_UnboundedProof IndInv finite-slice across 11103 states (plus Z3 unbounded SMT proof: 127/127 obligations proved in 4670.03 ms) and 49/49 solc-BMC + BuildInfo AST + TypeScript Z3 refinement obligations in 3982.08 ms."
+    }
+  },
+  "rules": [
+    {
+      "ruleId": "R-HOLD-ALREADY-TERMINAL",
+      "action": "HOLD_REVIEW",
+      "label": "Idempotent Terminal Guard",
+      "description": "If an on-chain PAID or REFUNDED receipt already exists for tradeId, ignore duplicate/late triggers and emit no second escrow execution.",
+      "requiredSafetyProperties": [
+        "S1",
+        "S5"
+      ],
+      "appliesToPolicies": [
+        "POLICY_A_ORDER_TIME",
+        "POLICY_B_TRANSFER_RECHECK",
+        "POLICY_C_VERSIONED_EPOCH"
+      ]
+    },
+    {
+      "ruleId": "R-HOLD-UNFUNDED-OR-UNFINALIZED",
+      "action": "HOLD_REVIEW",
+      "label": "Finality & Funding Gate",
+      "description": "Hold funds when Polygon PoS escrow is not finalized or Ethereum events remain unfinalized / subject to reorg.",
+      "requiredSafetyProperties": [
+        "S2",
+        "S3",
+        "S5"
+      ],
+      "appliesToPolicies": [
+        "POLICY_C_VERSIONED_EPOCH"
+      ]
+    },
+    {
+      "ruleId": "R-PAY-VERSIONED-COMMIT",
+      "action": "PAY_SELLER",
+      "label": "Pay Seller (Finalized Valid Commit)",
+      "description": "Under Policy C, pay seller when escrow is finalized, Ethereum share transfer is finalized under a valid authorized epoch (>= orderEpoch), and no finalized ABORT_FINAL preceded commit.",
+      "requiredSafetyProperties": [
+        "S1",
+        "S2",
+        "S4",
+        "S5"
+      ],
+      "appliesToPolicies": [
+        "POLICY_C_VERSIONED_EPOCH"
+      ]
+    },
+    {
+      "ruleId": "R-REFUND-FINAL-ABORT",
+      "action": "REFUND_BUYER",
+      "label": "Refund Buyer (Finalized Abort, No Share Commit)",
+      "description": "Under Policy C, refund buyer only when finalized issuer ABORT_FINAL exists at epoch >= orderEpoch AND finalized Ethereum state proves share ownership did NOT transfer.",
+      "requiredSafetyProperties": [
+        "S1",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "appliesToPolicies": [
+        "POLICY_C_VERSIONED_EPOCH"
+      ]
+    },
+    {
+      "ruleId": "R-HOLD-UNRESOLVED",
+      "action": "HOLD_REVIEW",
+      "label": "Hold / Review (Unresolved Authority or Ambiguity)",
+      "description": "Hold USDC safely in escrow whenever authority decision is HOLD_REVIEW, missing, stale-epoch, or conflicting with unfinalized chain state.",
+      "requiredSafetyProperties": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "appliesToPolicies": [
+        "POLICY_A_ORDER_TIME",
+        "POLICY_B_TRANSFER_RECHECK",
+        "POLICY_C_VERSIONED_EPOCH"
+      ]
+    }
+  ]
+}

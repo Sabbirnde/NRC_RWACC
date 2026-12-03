@@ -1,0 +1,23 @@
+{
+  "name": "@rwa/runtime",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test dist/**/*.test.js"
+  },
+  "dependencies": {
+    "@rwa/shared": "1.0.0",
+    "circomlibjs": "^0.1.7",
+    "ethers": "^6.13.4",
+    "hardhat": "^2.22.17",
+    "snarkjs": "^0.7.6",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.3"
+  }
+}

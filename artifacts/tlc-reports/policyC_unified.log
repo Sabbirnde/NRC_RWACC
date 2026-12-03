@@ -1,0 +1,29 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 112 and seed -1722065761878058765 with 4 workers on 8 cores with 1762MB heap and 64MB offheap memory [pid: 21332] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file E:\Projects\NRC_SH\tla\PolicyC_Unified.tla
+Parsing file C:\Users\USER\AppData\Local\Temp\Naturals.tla
+Parsing file C:\Users\USER\AppData\Local\Temp\FiniteSets.tla
+Parsing file C:\Users\USER\AppData\Local\Temp\Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module PolicyC_Unified
+Starting... (2026-12-04 00:59:16)
+Implied-temporal checking--satisfiability problem has 2 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-04 00:59:16.
+Progress(10) at 2026-12-04 00:59:19: 103,143 states generated (103,143 s/min), 25,972 distinct states found (25,972 ds/min), 14,009 states left on queue.
+Progress(18) at 2026-12-04 01:00:19: 2,781,247 states generated (2,678,104 s/min), 501,368 distinct states found (475,396 ds/min), 69,493 states left on queue.
+Progress(21) at 2026-12-04 01:00:36: 3,372,213 states generated, 588,553 distinct states found, 0 states left on queue.
+Checking 2 branches of temporal properties for the complete state space with 1177106 total distinct states at (2026-12-04 01:00:36)
+Finished checking temporal properties in 37s at 2026-12-04 01:01:14
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 8.9E-8
+  based on the actual fingerprints:  val = 3.0E-8
+3372213 states generated, 588553 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 21.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 14 and the 95th percentile is 3).
+Finished in 01min 58s at (2026-12-04 01:01:14)
+

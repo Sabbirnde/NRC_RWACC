@@ -1,0 +1,331 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 59 and seed 8600035240888396047 with 1 worker on 8 cores with 1762MB heap and 64MB offheap memory [pid: 11168] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file E:\Projects\NRC_SH\tla\PolicyB_TransferRecheck.tla
+Parsing file E:\Projects\NRC_SH\tla\SettlementCommon.tla
+Parsing file C:\Users\USER\AppData\Local\Temp\Naturals.tla
+Parsing file C:\Users\USER\AppData\Local\Temp\FiniteSets.tla
+Parsing file C:\Users\USER\AppData\Local\Temp\Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module SettlementCommon
+Semantic processing of module PolicyB_TransferRecheck
+Starting... (2026-12-04 01:01:44)
+Implied-temporal checking--satisfiability problem has 1 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-04 01:01:44.
+Progress(20) at 2026-12-04 01:01:45: 100,722 states generated, 12,099 distinct states found, 0 states left on queue.
+Checking temporal properties for the complete state space with 12099 total distinct states at (2026-12-04 01:01:45)
+Error: Temporal properties were violated.
+
+Error: The following behavior constitutes a counter-example:
+
+State 1: <Initial predicate>
+/\ buyerEligible = TRUE
+/\ shareOwner = "SELLER"
+/\ refundCount = 0
+/\ escrowFinalized = FALSE
+/\ authorityEpoch = 1
+/\ decisionFinalized = FALSE
+/\ orderPlaced = FALSE
+/\ escrowState = "UNFUNDED"
+/\ reorgsUsed = 0
+/\ commitEpoch = 0
+/\ decisionEpoch = 0
+/\ preCommitRevoked = FALSE
+/\ paidCount = 0
+/\ holdReviewLogged = FALSE
+/\ msgs = {}
+/\ ethPending = FALSE
+/\ orderEpoch = 0
+/\ verifiedAbortEpoch = 0
+/\ issuerDecision = "NONE"
+/\ orderApproved = FALSE
+/\ receiptIssued = "NONE"
+/\ ethFinalized = FALSE
+/\ verifiedCommitEpoch = 0
+
+State 2: <PlaceOrder line 23, col 5 to line 35, col 93 of module PolicyB_TransferRecheck>
+/\ buyerEligible = TRUE
+/\ shareOwner = "SELLER"
+/\ refundCount = 0
+/\ escrowFinalized = FALSE
+/\ authorityEpoch = 1
+/\ decisionFinalized = TRUE
+/\ orderPlaced = TRUE
+/\ escrowState = "UNFUNDED"
+/\ reorgsUsed = 0
+/\ commitEpoch = 0
+/\ decisionEpoch = 1
+/\ preCommitRevoked = FALSE
+/\ paidCount = 0
+/\ holdReviewLogged = FALSE
+/\ msgs = {[kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE]}
+/\ ethPending = FALSE
+/\ orderEpoch = 1
+/\ verifiedAbortEpoch = 0
+/\ issuerDecision = "COMMIT_AUTH"
+/\ orderApproved = TRUE
+/\ receiptIssued = "NONE"
+/\ ethFinalized = FALSE
+/\ verifiedCommitEpoch = 0
+
+State 3: <FundEscrowUnfinalized line 38, col 5 to line 46, col 78 of module PolicyB_TransferRecheck>
+/\ buyerEligible = TRUE
+/\ shareOwner = "SELLER"
+/\ refundCount = 0
+/\ escrowFinalized = FALSE
+/\ authorityEpoch = 1
+/\ decisionFinalized = TRUE
+/\ orderPlaced = TRUE
+/\ escrowState = "HELD"
+/\ reorgsUsed = 0
+/\ commitEpoch = 0
+/\ decisionEpoch = 1
+/\ preCommitRevoked = FALSE
+/\ paidCount = 0
+/\ holdReviewLogged = FALSE
+/\ msgs = {[kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE]}
+/\ ethPending = FALSE
+/\ orderEpoch = 1
+/\ verifiedAbortEpoch = 0
+/\ issuerDecision = "COMMIT_AUTH"
+/\ orderApproved = TRUE
+/\ receiptIssued = "NONE"
+/\ ethFinalized = FALSE
+/\ verifiedCommitEpoch = 0
+
+State 4: <DeliverAdversarialMessage line 171, col 5 to line 179, col 78 of module PolicyB_TransferRecheck>
+/\ buyerEligible = TRUE
+/\ shareOwner = "SELLER"
+/\ refundCount = 0
+/\ escrowFinalized = FALSE
+/\ authorityEpoch = 1
+/\ decisionFinalized = TRUE
+/\ orderPlaced = TRUE
+/\ escrowState = "HELD"
+/\ reorgsUsed = 0
+/\ commitEpoch = 0
+/\ decisionEpoch = 1
+/\ preCommitRevoked = FALSE
+/\ paidCount = 0
+/\ holdReviewLogged = FALSE
+/\ msgs = { [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> TRUE] }
+/\ ethPending = FALSE
+/\ orderEpoch = 1
+/\ verifiedAbortEpoch = 0
+/\ issuerDecision = "COMMIT_AUTH"
+/\ orderApproved = TRUE
+/\ receiptIssued = "NONE"
+/\ ethFinalized = FALSE
+/\ verifiedCommitEpoch = 0
+
+State 5: <GuardHoldReview line 183, col 5 to line 190, col 66 of module PolicyB_TransferRecheck>
+/\ buyerEligible = TRUE
+/\ shareOwner = "SELLER"
+/\ refundCount = 0
+/\ escrowFinalized = FALSE
+/\ authorityEpoch = 1
+/\ decisionFinalized = TRUE
+/\ orderPlaced = TRUE
+/\ escrowState = "HELD"
+/\ reorgsUsed = 0
+/\ commitEpoch = 0
+/\ decisionEpoch = 1
+/\ preCommitRevoked = FALSE
+/\ paidCount = 0
+/\ holdReviewLogged = TRUE
+/\ msgs = { [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> TRUE] }
+/\ ethPending = FALSE
+/\ orderEpoch = 1
+/\ verifiedAbortEpoch = 0
+/\ issuerDecision = "COMMIT_AUTH"
+/\ orderApproved = TRUE
+/\ receiptIssued = "NONE"
+/\ ethFinalized = FALSE
+/\ verifiedCommitEpoch = 0
+
+State 6: <FinalizeEscrowFunding line 49, col 5 to line 57, col 78 of module PolicyB_TransferRecheck>
+/\ buyerEligible = TRUE
+/\ shareOwner = "SELLER"
+/\ refundCount = 0
+/\ escrowFinalized = TRUE
+/\ authorityEpoch = 1
+/\ decisionFinalized = TRUE
+/\ orderPlaced = TRUE
+/\ escrowState = "HELD"
+/\ reorgsUsed = 0
+/\ commitEpoch = 0
+/\ decisionEpoch = 1
+/\ preCommitRevoked = FALSE
+/\ paidCount = 0
+/\ holdReviewLogged = TRUE
+/\ msgs = { [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> TRUE],
+  [kind |-> "ESCROW_FUNDED_FINAL", epoch |-> 1, dup |-> FALSE] }
+/\ ethPending = FALSE
+/\ orderEpoch = 1
+/\ verifiedAbortEpoch = 0
+/\ issuerDecision = "COMMIT_AUTH"
+/\ orderApproved = TRUE
+/\ receiptIssued = "NONE"
+/\ ethFinalized = FALSE
+/\ verifiedCommitEpoch = 0
+
+State 7: <RevokeBuyer line 61, col 5 to line 83, col 78 of module PolicyB_TransferRecheck>
+/\ buyerEligible = FALSE
+/\ shareOwner = "SELLER"
+/\ refundCount = 0
+/\ escrowFinalized = TRUE
+/\ authorityEpoch = 2
+/\ decisionFinalized = FALSE
+/\ orderPlaced = TRUE
+/\ escrowState = "HELD"
+/\ reorgsUsed = 0
+/\ commitEpoch = 0
+/\ decisionEpoch = 2
+/\ preCommitRevoked = TRUE
+/\ paidCount = 0
+/\ holdReviewLogged = TRUE
+/\ msgs = { [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> TRUE],
+  [kind |-> "ESCROW_FUNDED_FINAL", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ISSUER_HOLD", epoch |-> 2, dup |-> FALSE] }
+/\ ethPending = FALSE
+/\ orderEpoch = 1
+/\ verifiedAbortEpoch = 0
+/\ issuerDecision = "HOLD"
+/\ orderApproved = TRUE
+/\ receiptIssued = "NONE"
+/\ ethFinalized = FALSE
+/\ verifiedCommitEpoch = 0
+
+State 8: <DeliverAdversarialMessage line 171, col 5 to line 179, col 78 of module PolicyB_TransferRecheck>
+/\ buyerEligible = FALSE
+/\ shareOwner = "SELLER"
+/\ refundCount = 0
+/\ escrowFinalized = TRUE
+/\ authorityEpoch = 2
+/\ decisionFinalized = FALSE
+/\ orderPlaced = TRUE
+/\ escrowState = "HELD"
+/\ reorgsUsed = 0
+/\ commitEpoch = 0
+/\ decisionEpoch = 2
+/\ preCommitRevoked = TRUE
+/\ paidCount = 0
+/\ holdReviewLogged = TRUE
+/\ msgs = { [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> TRUE],
+  [kind |-> "ESCROW_FUNDED_FINAL", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ESCROW_FUNDED_FINAL", epoch |-> 1, dup |-> TRUE],
+  [kind |-> "ISSUER_HOLD", epoch |-> 2, dup |-> FALSE] }
+/\ ethPending = FALSE
+/\ orderEpoch = 1
+/\ verifiedAbortEpoch = 0
+/\ issuerDecision = "HOLD"
+/\ orderApproved = TRUE
+/\ receiptIssued = "NONE"
+/\ ethFinalized = FALSE
+/\ verifiedCommitEpoch = 0
+
+State 9: <DeliverAdversarialMessage line 171, col 5 to line 179, col 78 of module PolicyB_TransferRecheck>
+/\ buyerEligible = FALSE
+/\ shareOwner = "SELLER"
+/\ refundCount = 0
+/\ escrowFinalized = TRUE
+/\ authorityEpoch = 2
+/\ decisionFinalized = FALSE
+/\ orderPlaced = TRUE
+/\ escrowState = "HELD"
+/\ reorgsUsed = 0
+/\ commitEpoch = 0
+/\ decisionEpoch = 2
+/\ preCommitRevoked = TRUE
+/\ paidCount = 0
+/\ holdReviewLogged = TRUE
+/\ msgs = { [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> TRUE],
+  [kind |-> "ESCROW_FUNDED_FINAL", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ESCROW_FUNDED_FINAL", epoch |-> 1, dup |-> TRUE],
+  [kind |-> "ISSUER_HOLD", epoch |-> 2, dup |-> FALSE],
+  [kind |-> "ISSUER_HOLD", epoch |-> 2, dup |-> TRUE] }
+/\ ethPending = FALSE
+/\ orderEpoch = 1
+/\ verifiedAbortEpoch = 0
+/\ issuerDecision = "HOLD"
+/\ orderApproved = TRUE
+/\ receiptIssued = "NONE"
+/\ ethFinalized = FALSE
+/\ verifiedCommitEpoch = 0
+
+State 10: <IssuerResolveHoldToCommit line 106, col 5 to line 120, col 78 of module PolicyB_TransferRecheck>
+/\ buyerEligible = TRUE
+/\ shareOwner = "SELLER"
+/\ refundCount = 0
+/\ escrowFinalized = TRUE
+/\ authorityEpoch = 3
+/\ decisionFinalized = TRUE
+/\ orderPlaced = TRUE
+/\ escrowState = "HELD"
+/\ reorgsUsed = 0
+/\ commitEpoch = 0
+/\ decisionEpoch = 3
+/\ preCommitRevoked = TRUE
+/\ paidCount = 0
+/\ holdReviewLogged = TRUE
+/\ msgs = { [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> TRUE],
+  [kind |-> "ESCROW_FUNDED_FINAL", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ESCROW_FUNDED_FINAL", epoch |-> 1, dup |-> TRUE],
+  [kind |-> "ISSUER_HOLD", epoch |-> 2, dup |-> FALSE],
+  [kind |-> "ISSUER_HOLD", epoch |-> 2, dup |-> TRUE],
+  [kind |-> "COMMIT_AUTH_OVERRIDE", epoch |-> 3, dup |-> FALSE] }
+/\ ethPending = FALSE
+/\ orderEpoch = 1
+/\ verifiedAbortEpoch = 0
+/\ issuerDecision = "COMMIT_AUTH"
+/\ orderApproved = TRUE
+/\ receiptIssued = "NONE"
+/\ ethFinalized = FALSE
+/\ verifiedCommitEpoch = 0
+
+State 11: <DeliverAdversarialMessage line 171, col 5 to line 179, col 78 of module PolicyB_TransferRecheck>
+/\ buyerEligible = TRUE
+/\ shareOwner = "SELLER"
+/\ refundCount = 0
+/\ escrowFinalized = TRUE
+/\ authorityEpoch = 3
+/\ decisionFinalized = TRUE
+/\ orderPlaced = TRUE
+/\ escrowState = "HELD"
+/\ reorgsUsed = 0
+/\ commitEpoch = 0
+/\ decisionEpoch = 3
+/\ preCommitRevoked = TRUE
+/\ paidCount = 0
+/\ holdReviewLogged = TRUE
+/\ msgs = { [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> TRUE],
+  [kind |-> "ESCROW_FUNDED_FINAL", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ESCROW_FUNDED_FINAL", epoch |-> 1, dup |-> TRUE],
+  [kind |-> "ISSUER_HOLD", epoch |-> 2, dup |-> FALSE],
+  [kind |-> "ISSUER_HOLD", epoch |-> 2, dup |-> TRUE],
+  [kind |-> "COMMIT_AUTH_OVERRIDE", epoch |-> 3, dup |-> FALSE],
+  [kind |-> "COMMIT_AUTH_OVERRIDE", epoch |-> 3, dup |-> TRUE] }
+/\ ethPending = FALSE
+/\ orderEpoch = 1
+/\ verifiedAbortEpoch = 0
+/\ issuerDecision = "COMMIT_AUTH"
+/\ orderApproved = TRUE
+/\ receiptIssued = "NONE"
+/\ ethFinalized = FALSE
+/\ verifiedCommitEpoch = 0
+
+State 12: Stuttering
+Finished checking temporal properties in 00s at 2026-12-04 01:01:46
+100722 states generated, 12099 distinct states found, 0 states left on queue.
+Finished in 02s at (2026-12-04 01:01:46)
+

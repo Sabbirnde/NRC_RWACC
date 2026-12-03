@@ -1,0 +1,1204 @@
+{
+  "generatedAtIso": "2026-12-03T18:58:31Z",
+  "solver": "z3-solver",
+  "scope": "Unbounded authorityEpoch >= 1, unbounded reorgsUsed >= 0, unbounded InitialSupply >= 0, unbounded dups/forgeries >= 0, and arbitrary uninterpreted Trade sort (|Trade| >= 1)",
+  "totalObligations": 149,
+  "passedCount": 149,
+  "failedCount": 0,
+  "allPassed": true,
+  "totalSolverMs": 2038.59,
+  "obligations": [
+    {
+      "name": "BaseCase: Init => IndInv",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 4.16,
+      "detail": null
+    },
+    {
+      "name": "Entailment: IndInv => SafetyInvariantUnified (S1-S6)",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 10.15,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ PlaceOrder => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 21.83,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ PlaceOrder => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 24.85,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ PlaceOrder)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 22.49,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ ReserveShares => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 15.68,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ ReserveShares => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 15.18,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ ReserveShares)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 13.78,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ FundEscrowUnfinalized => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 14.64,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ FundEscrowUnfinalized => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 12.8,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ FundEscrowUnfinalized)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 17.04,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ FinalizeEscrowFunding => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 21.48,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ FinalizeEscrowFunding => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 13.02,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ FinalizeEscrowFunding)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 17.83,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ PolReorgFunding => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 21.42,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ PolReorgFunding => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 12.04,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ PolReorgFunding)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 15.36,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ RevokeBuyer_PreCommit => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 23.19,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ RevokeBuyer_PreCommit => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 11.6,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ RevokeBuyer_PreCommit)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 16.26,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ RevokeBuyer_PendingWindow => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 22.5,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ RevokeBuyer_PendingWindow => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 17.92,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ RevokeBuyer_PendingWindow)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 21.75,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ RevokeBuyer_PostFinalOrAborted => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 18.67,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ RevokeBuyer_PostFinalOrAborted => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 21.58,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ RevokeBuyer_PostFinalOrAborted)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 22.23,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ IssuerBecomesSilent => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 17.53,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ IssuerBecomesSilent => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 13.97,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ IssuerBecomesSilent)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 17.63,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ IssuerResolveHoldToAbort => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 29.57,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ IssuerResolveHoldToAbort => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 19.56,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ IssuerResolveHoldToAbort)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 20.89,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ IssuerResolveHoldToCommit => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 21.34,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ IssuerResolveHoldToCommit => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 13.66,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ IssuerResolveHoldToCommit)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 15.89,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ EthProposeCommit => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 29.0,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ EthProposeCommit => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 21.06,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ EthProposeCommit)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 15.91,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ EthReorgCommit => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 25.93,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ EthReorgCommit => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 20.58,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ EthReorgCommit)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 17.48,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTradeSelf: IndInv /\\ EthFinalizeCommit /\\ t_chk=t_act => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 14.62,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTradeOther: IndInv /\\ EthFinalizeCommit /\\ t_chk!=t_act => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 14.89,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ EthFinalizeCommit => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 15.5,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ EthFinalizeCommit)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 17.64,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ DeliverAdversarialMessage => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 18.99,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ DeliverAdversarialMessage => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 13.13,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ DeliverAdversarialMessage)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 16.03,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ InjectForgedAttestation => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 18.33,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ InjectForgedAttestation => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 15.98,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ InjectForgedAttestation)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 15.6,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ InjectStaleEpochCommit => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 19.05,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ InjectStaleEpochCommit => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 15.18,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ InjectStaleEpochCommit)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 18.55,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ RejectTamperedMessage => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 17.9,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ RejectTamperedMessage => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 15.1,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ RejectTamperedMessage)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 23.3,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ VerifyFinalCommit => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 16.1,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ VerifyFinalCommit => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 12.3,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ VerifyFinalCommit)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 19.62,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ VerifyFinalAbort => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 23.62,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ VerifyFinalAbort => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 13.43,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ VerifyFinalAbort)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 20.55,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ GuardPaySeller => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 22.3,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ GuardPaySeller => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 13.34,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ GuardPaySeller)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 17.8,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ GuardRefundBuyer => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 19.25,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ GuardRefundBuyer => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 10.69,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ GuardRefundBuyer)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 20.36,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ EscalateHoldTimeout => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 20.42,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ EscalateHoldTimeout => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 10.56,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ EscalateHoldTimeout)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 13.63,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ EthCancelEscalatedOrder => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 24.6,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ EthCancelEscalatedOrder => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 16.41,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ EthCancelEscalatedOrder)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 15.44,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ VerifyTimeoutCancel => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 19.7,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ VerifyTimeoutCancel => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 12.63,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ VerifyTimeoutCancel)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 20.38,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ CustodianRecoverPaid => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 17.16,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ CustodianRecoverPaid => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 11.94,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ CustodianRecoverPaid)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 17.62,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepTrade: IndInv /\\ CustodianRecoverRefund => Global&TradeInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 20.31,
+      "detail": null
+    },
+    {
+      "name": "InductiveStepMsg: IndInv /\\ CustodianRecoverRefund => MsgInv'",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 14.4,
+      "detail": null
+    },
+    {
+      "name": "NonVacuity: SAT(IndInv /\\ CustodianRecoverRefund)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 24.79,
+      "detail": null
+    },
+    {
+      "name": "LivenessRank: HeldOrEscalated => Phi >= 1",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 15.98,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under PlaceOrder",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 14.89,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under ReserveShares",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 5.96,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under FundEscrowUnfinalized",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 15.17,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under FinalizeEscrowFunding",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 16.88,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under PolReorgFunding",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 13.65,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under RevokeBuyer_PreCommit",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 15.74,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under RevokeBuyer_PendingWindow",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 20.52,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under RevokeBuyer_PostFinalOrAborted",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 5.92,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under IssuerBecomesSilent",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 7.65,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under IssuerResolveHoldToAbort",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 15.48,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under IssuerResolveHoldToCommit",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 15.49,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under EthProposeCommit",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 22.26,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under EthReorgCommit",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 13.84,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under EthFinalizeCommit",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 16.14,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under DeliverAdversarialMessage",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 4.45,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under InjectForgedAttestation",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 4.83,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under InjectStaleEpochCommit",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 6.75,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under RejectTamperedMessage",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 5.88,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under VerifyFinalCommit",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 19.57,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under VerifyFinalAbort",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 20.8,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under GuardPaySeller",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 13.58,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under GuardRefundBuyer",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 18.09,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under EscalateHoldTimeout",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 17.18,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under EthCancelEscalatedOrder",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 17.69,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under VerifyTimeoutCancel",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 15.89,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under CustodianRecoverPaid",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 16.51,
+      "detail": null
+    },
+    {
+      "name": "LivenessNonIncrease: Phi(s') <= Phi(s) under CustodianRecoverRefund",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 15.25,
+      "detail": null
+    },
+    {
+      "name": "LivenessEnabled: HELD_FINAL => EscalateHoldTimeout [all-states enabled]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 0.43,
+      "detail": null
+    },
+    {
+      "name": "LivenessEnabled: HELD_FINAL => EscalateHoldTimeout [strict descent]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 11.01,
+      "detail": null
+    },
+    {
+      "name": "LivenessEnabled: ESCALATED & PENDING => EthFinalizeCommit [all-states enabled]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 0.33,
+      "detail": null
+    },
+    {
+      "name": "LivenessEnabled: ESCALATED & PENDING => EthFinalizeCommit [strict descent]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 12.23,
+      "detail": null
+    },
+    {
+      "name": "LivenessEnabled: ESCALATED & FINAL & VER_NONE => VerifyFinalCommit [all-states enabled]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 10.56,
+      "detail": null
+    },
+    {
+      "name": "LivenessEnabled: ESCALATED & FINAL & VER_NONE => VerifyFinalCommit [strict descent]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 5.39,
+      "detail": null
+    },
+    {
+      "name": "LivenessEnabled: ESCALATED & FINAL & VER_COMMIT => CustodianRecoverPaid [all-states enabled]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 10.03,
+      "detail": null
+    },
+    {
+      "name": "LivenessEnabled: ESCALATED & FINAL & VER_COMMIT => CustodianRecoverPaid [strict descent]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 2.91,
+      "detail": null
+    },
+    {
+      "name": "LivenessEnabled: ESCALATED & ETH_NONE & ~oce & VER_NONE => EthCancelEscalatedOrder [all-states enabled]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 0.92,
+      "detail": null
+    },
+    {
+      "name": "LivenessEnabled: ESCALATED & ETH_NONE & ~oce & VER_NONE => EthCancelEscalatedOrder [strict descent]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 4.52,
+      "detail": null
+    },
+    {
+      "name": "LivenessEnabled: ESCALATED & ETH_NONE & oce & VER_NONE => VerifyTimeoutCancel [all-states enabled]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 8.58,
+      "detail": null
+    },
+    {
+      "name": "LivenessEnabled: ESCALATED & ETH_NONE & oce & VER_NONE => VerifyTimeoutCancel [strict descent]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 2.41,
+      "detail": null
+    },
+    {
+      "name": "LivenessEnabled: ESCALATED & ETH_NONE & VER_{ABORT,TIMEOUT} => CustodianRecoverRefund [all-states enabled]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 9.13,
+      "detail": null
+    },
+    {
+      "name": "LivenessEnabled: ESCALATED & ETH_NONE & VER_{ABORT,TIMEOUT} => CustodianRecoverRefund [strict descent]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 6.71,
+      "detail": null
+    },
+    {
+      "name": "LivenessPartition: {HELD_FINAL, ESCALATED} covers 100% of reachable states without deadlock",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 41.62,
+      "detail": null
+    },
+    {
+      "name": "PolicyA_LivenessRank: HELD_FINAL => Phi_A >= 1",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 1.76,
+      "detail": null
+    },
+    {
+      "name": "PolicyA_LivenessNonIncrease: Phi_A' <= Phi_A under EthProposeCommitA",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 0.94,
+      "detail": null
+    },
+    {
+      "name": "PolicyA_LivenessNonIncrease: Phi_A' <= Phi_A under EthFinalizeCommitA",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 0.88,
+      "detail": null
+    },
+    {
+      "name": "PolicyA_LivenessNonIncrease: Phi_A' <= Phi_A under EthReorgCommitA",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 1.57,
+      "detail": null
+    },
+    {
+      "name": "PolicyA_LivenessNonIncrease: Phi_A' <= Phi_A under EscrowPayA",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 1.8,
+      "detail": null
+    },
+    {
+      "name": "PolicyA_FairDescent [enabled]: HELD_FINAL & ETH_NONE & AvailInventory => EthProposeCommitA",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 0.36,
+      "detail": null
+    },
+    {
+      "name": "PolicyA_FairDescent [strict descent]: HELD_FINAL & ETH_NONE => EthProposeCommitA drops Phi_A",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 1.23,
+      "detail": null
+    },
+    {
+      "name": "PolicyA_FairDescent: HELD_FINAL & CommitMsg => EscrowPayA drops Phi_A",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 1.26,
+      "detail": null
+    },
+    {
+      "name": "PolicyA_StallDeadlockWitness: HELD_FINAL stalls permanently if Seller/L1 never commits",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 2.56,
+      "detail": null
+    },
+    {
+      "name": "PolicyA_UncoordinatedTimeoutS3Counterexample: TimeoutRefundA then EthProposeCommitA breaches S3",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 2.23,
+      "detail": null
+    },
+    {
+      "name": "PolicyB_LivenessRank: HELD_FINAL => Phi_B >= 1",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 1.59,
+      "detail": null
+    },
+    {
+      "name": "PolicyB_LivenessNonIncrease: Phi_B' <= Phi_B under EthProposeCommitB",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 0.94,
+      "detail": null
+    },
+    {
+      "name": "PolicyB_LivenessNonIncrease: Phi_B' <= Phi_B under EthFinalizeCommitB",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 0.91,
+      "detail": null
+    },
+    {
+      "name": "PolicyB_LivenessNonIncrease: Phi_B' <= Phi_B under EthReorgCommitB",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 0.93,
+      "detail": null
+    },
+    {
+      "name": "PolicyB_LivenessNonIncrease: Phi_B' <= Phi_B under EscrowPayB",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 1.31,
+      "detail": null
+    },
+    {
+      "name": "PolicyB_LivenessNonIncrease: Phi_B' <= Phi_B under EscrowRefundLiveB",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 0.75,
+      "detail": null
+    },
+    {
+      "name": "PolicyB_FairDescent: Eligible & ETH_NONE => EthProposeCommitB drops Phi_B",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 1.05,
+      "detail": null
+    },
+    {
+      "name": "PolicyB_FairDescent: Eligible & CommitMsg => EscrowPayB drops Phi_B",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 1.83,
+      "detail": null
+    },
+    {
+      "name": "PolicyB_FairDescent: Ineligible => EscrowRefundLiveB drops Phi_B",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 0.94,
+      "detail": null
+    },
+    {
+      "name": "PolicyB_EligibleStallDeadlockWitness: Eligible HELD_FINAL stalls if Seller/L1 never commits",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 1.66,
+      "detail": null
+    },
+    {
+      "name": "PolicyB_LiveRefundAndOverrideS3Counterexample: EscrowRefundLiveB on ETH_FINAL breaches S3",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 1.72,
+      "detail": null
+    },
+    {
+      "name": "PolicyB_ComplianceChurnRankIncreaseWitness: Override churn increases Phi_B (requires finite MaxEpoch)",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "elapsedMs": 2.96,
+      "detail": null
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 102 and seed -4850123773176102834 with 4 workers on 8 cores with 1762MB heap and 64MB offheap memory [pid: 2700] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file E:\Projects\NRC_SH\tla\PolicyC_BlockAndMempoolRace.tla
+Parsing file C:\Users\USER\AppData\Local\Temp\Naturals.tla
+Semantic processing of module Naturals
+Semantic processing of module PolicyC_BlockAndMempoolRace
+Starting... (2026-12-04 01:01:23)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-04 01:01:24.
+Error: Invariant SafetyInvariantBlockRace is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ transferReverted = FALSE
+/\ commitEpoch = 0
+/\ refundCount = 0
+/\ ethHead = 1
+/\ paidCount = 0
+/\ buyerEligible = TRUE
+/\ revokeBlock = 0
+/\ preCommitRevoked = FALSE
+/\ polHead = 1
+/\ orderPlaced = FALSE
+/\ commitBlock = 0
+/\ orderEpoch = 0
+/\ depositBlock = 0
+/\ decisionEpoch = 0
+/\ revokeInMempool = FALSE
+/\ authorityEpoch = 1
+/\ reorgsUsed = 0
+/\ escrowState = "UNFUNDED"
+/\ abortBlock = 0
+/\ issuerDecision = "NONE"
+/\ transferInMempool = FALSE
+
+State 2: <PlaceOrder line 117, col 5 to line 126, col 68 of module PolicyC_BlockAndMempoolRace>
+/\ transferReverted = FALSE
+/\ commitEpoch = 0
+/\ refundCount = 0
+/\ ethHead = 1
+/\ paidCount = 0
+/\ buyerEligible = TRUE
+/\ revokeBlock = 0
+/\ preCommitRevoked = FALSE
+/\ polHead = 1
+/\ orderPlaced = TRUE
+/\ commitBlock = 0
+/\ orderEpoch = 1
+/\ depositBlock = 0
+/\ decisionEpoch = 1
+/\ revokeInMempool = FALSE
+/\ authorityEpoch = 1
+/\ reorgsUsed = 0
+/\ escrowState = "UNFUNDED"
+/\ abortBlock = 0
+/\ issuerDecision = "COMMIT_AUTH"
+/\ transferInMempool = FALSE
+
+State 3: <MinePolDeposit line 130, col 5 to line 141, col 55 of module PolicyC_BlockAndMempoolRace>
+/\ transferReverted = FALSE
+/\ commitEpoch = 0
+/\ refundCount = 0
+/\ ethHead = 1
+/\ paidCount = 0
+/\ buyerEligible = TRUE
+/\ revokeBlock = 0
+/\ preCommitRevoked = FALSE
+/\ polHead = 2
+/\ orderPlaced = TRUE
+/\ commitBlock = 0
+/\ orderEpoch = 1
+/\ depositBlock = 2
+/\ decisionEpoch = 1
+/\ revokeInMempool = FALSE
+/\ authorityEpoch = 1
+/\ reorgsUsed = 0
+/\ escrowState = "HELD"
+/\ abortBlock = 0
+/\ issuerDecision = "COMMIT_AUTH"
+/\ transferInMempool = FALSE
+
+State 4: <MinePolEmptyBlock line 145, col 5 to line 152, col 68 of module PolicyC_BlockAndMempoolRace>
+/\ transferReverted = FALSE
+/\ commitEpoch = 0
+/\ refundCount = 0
+/\ ethHead = 1
+/\ paidCount = 0
+/\ buyerEligible = TRUE
+/\ revokeBlock = 0
+/\ preCommitRevoked = FALSE
+/\ polHead = 3
+/\ orderPlaced = TRUE
+/\ commitBlock = 0
+/\ orderEpoch = 1
+/\ depositBlock = 2
+/\ decisionEpoch = 1
+/\ revokeInMempool = FALSE
+/\ authorityEpoch = 1
+/\ reorgsUsed = 0
+/\ escrowState = "HELD"
+/\ abortBlock = 0
+/\ issuerDecision = "COMMIT_AUTH"
+/\ transferInMempool = FALSE
+
+State 5: <SubmitTransferToMempool line 172, col 5 to line 184, col 68 of module PolicyC_BlockAndMempoolRace>
+/\ transferReverted = FALSE
+/\ commitEpoch = 0
+/\ refundCount = 0
+/\ ethHead = 1
+/\ paidCount = 0
+/\ buyerEligible = TRUE
+/\ revokeBlock = 0
+/\ preCommitRevoked = FALSE
+/\ polHead = 3
+/\ orderPlaced = TRUE
+/\ commitBlock = 0
+/\ orderEpoch = 1
+/\ depositBlock = 2
+/\ decisionEpoch = 1
+/\ revokeInMempool = FALSE
+/\ authorityEpoch = 1
+/\ reorgsUsed = 0
+/\ escrowState = "HELD"
+/\ abortBlock = 0
+/\ issuerDecision = "COMMIT_AUTH"
+/\ transferInMempool = TRUE
+
+State 6: <MineEthTransferWin line 202, col 5 to line 215, col 68 of module PolicyC_BlockAndMempoolRace>
+/\ transferReverted = FALSE
+/\ commitEpoch = 1
+/\ refundCount = 0
+/\ ethHead = 2
+/\ paidCount = 0
+/\ buyerEligible = TRUE
+/\ revokeBlock = 0
+/\ preCommitRevoked = FALSE
+/\ polHead = 3
+/\ orderPlaced = TRUE
+/\ commitBlock = 2
+/\ orderEpoch = 1
+/\ depositBlock = 2
+/\ decisionEpoch = 1
+/\ revokeInMempool = FALSE
+/\ authorityEpoch = 1
+/\ reorgsUsed = 0
+/\ escrowState = "HELD"
+/\ abortBlock = 0
+/\ issuerDecision = "COMMIT_AUTH"
+/\ transferInMempool = FALSE
+
+State 7: <GuardPaySeller line 328, col 5 to line 341, col 44 of module PolicyC_BlockAndMempoolRace>
+/\ transferReverted = FALSE
+/\ commitEpoch = 1
+/\ refundCount = 0
+/\ ethHead = 2
+/\ paidCount = 1
+/\ buyerEligible = TRUE
+/\ revokeBlock = 0
+/\ preCommitRevoked = FALSE
+/\ polHead = 3
+/\ orderPlaced = TRUE
+/\ commitBlock = 2
+/\ orderEpoch = 1
+/\ depositBlock = 2
+/\ decisionEpoch = 1
+/\ revokeInMempool = FALSE
+/\ authorityEpoch = 1
+/\ reorgsUsed = 0
+/\ escrowState = "PAID"
+/\ abortBlock = 0
+/\ issuerDecision = "COMMIT_AUTH"
+/\ transferInMempool = FALSE
+
+State 8: <ReorgEthFork line 305, col 5 to line 324, col 89 of module PolicyC_BlockAndMempoolRace>
+/\ transferReverted = FALSE
+/\ commitEpoch = 0
+/\ refundCount = 0
+/\ ethHead = 1
+/\ paidCount = 1
+/\ buyerEligible = TRUE
+/\ revokeBlock = 0
+/\ preCommitRevoked = FALSE
+/\ polHead = 3
+/\ orderPlaced = TRUE
+/\ commitBlock = 0
+/\ orderEpoch = 1
+/\ depositBlock = 2
+/\ decisionEpoch = 1
+/\ revokeInMempool = FALSE
+/\ authorityEpoch = 1
+/\ reorgsUsed = 1
+/\ escrowState = "PAID"
+/\ abortBlock = 0
+/\ issuerDecision = "COMMIT_AUTH"
+/\ transferInMempool = TRUE
+
+270 states generated, 134 distinct states found, 44 states left on queue.
+The depth of the complete state graph search is 9.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 4 and the 95th percentile is 3).
+Finished in 00s at (2026-12-04 01:01:24)
+

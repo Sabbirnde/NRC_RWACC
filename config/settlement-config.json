@@ -1,0 +1,54 @@
+{
+  "version": "1.0.0",
+  "fundTerms": {
+    "fundId": "FUND-USTB-RWA-01",
+    "fundName": "Tokenized US Treasury & Money Market Fund Share",
+    "shareSymbol": "tUSTB",
+    "shareDecimals": 18,
+    "minimumHoldingShares": "1000000000000000000",
+    "transferRestrictions": {
+      "requireKycWhitelist": true,
+      "enforceEligibilityPolicy": true
+    }
+  },
+  "routeConfig": {
+    "assetChain": {
+      "name": "Ethereum",
+      "chainId": 1,
+      "simulationChainId": 31337,
+      "finalityDepthBlocks": 3,
+      "productionFinalityDepthBlocks": 64,
+      "blockTimeSeconds": 12
+    },
+    "escrowChain": {
+      "name": "Polygon PoS",
+      "chainId": 137,
+      "simulationChainId": 31338,
+      "escrowAssetSymbol": "USDC",
+      "escrowAssetDecimals": 6,
+      "finalityDepthBlocks": 3,
+      "productionFinalityDepthBlocks": 128,
+      "blockTimeSeconds": 2
+    },
+    "messaging": {
+      "allowOutOfOrderDelivery": true,
+      "allowDuplicateDelivery": true,
+      "maxHoldReviewWindowBlocks": 20,
+      "requireIdempotentEscrowReceipt": true
+    }
+  },
+  "issuerPolicy": {
+    "defaultPolicy": "POLICY_C_VERSIONED_EPOCH",
+    "supportedPolicies": [
+      "POLICY_A_ORDER_TIME",
+      "POLICY_B_TRANSFER_RECHECK",
+      "POLICY_C_VERSIONED_EPOCH"
+    ],
+    "authorityModel": {
+      "requireTradeIdBinding": true,
+      "requireMonotonicAuthorityEpoch": true,
+      "retroactiveRevocationAfterFinalizedCommitAllowed": false,
+      "unresolvedDefaultsToHold": true
+    }
+  }
+}

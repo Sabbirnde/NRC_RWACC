@@ -1,0 +1,21 @@
+{
+  "name": "@rwa/dashboard",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc && node -e \"const fs=require('fs'),path=require('path');fs.mkdirSync('dist/public',{recursive:true});for(const f of fs.readdirSync('src/public'))fs.copyFileSync(path.join('src/public',f),path.join('dist/public',f));\"",
+    "start": "npm run build && node dist/server.js"
+  },
+  "dependencies": {
+    "@rwa/experiments": "1.0.0",
+    "@rwa/runtime": "1.0.0",
+    "@rwa/shared": "1.0.0",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.3"
+  }
+}

@@ -1,0 +1,444 @@
+{
+  "generatedAtIso": "2026-12-03T20:07:35Z",
+  "solver": "z3-solver + solc-0.8.24-smtchecker",
+  "rulesSourceSha256": "9deb0912a9b338297a8f995c8a5a9c8d34988456eb9b0bbd2dbe59fa7dcb55a3",
+  "totalMs": 3618.62,
+  "obligationsPassed": 52,
+  "obligationsTotal": 52,
+  "allPassed": true,
+  "solcSmtChecker": {
+    "available": true,
+    "solcBinary": "solc-windows-amd64-v0.8.24+commit.e11b9ed9.exe",
+    "contracts": [
+      {
+        "source": "contracts/ethereum/IssuerAuthorityRegistry.sol",
+        "contract": "IssuerAuthorityRegistry",
+        "engine": "BMC",
+        "queryCount": 8,
+        "unsatCount": 8,
+        "unknownCount": 0,
+        "satCount": 0,
+        "statuses": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "elapsedMs": 833.34,
+        "passed": true
+      },
+      {
+        "source": "contracts/ethereum/TokenizedFundShare.sol",
+        "contract": "TokenizedFundShare",
+        "engine": "BMC",
+        "queryCount": 4,
+        "unsatCount": 4,
+        "unknownCount": 0,
+        "satCount": 0,
+        "statuses": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "elapsedMs": 1055.42,
+        "passed": true
+      },
+      {
+        "source": "contracts/polygon/CrossChainSettlementEscrowCore.sol",
+        "contract": "CrossChainSettlementEscrowCore",
+        "engine": "BMC",
+        "queryCount": 9,
+        "unsatCount": 9,
+        "unknownCount": 0,
+        "satCount": 0,
+        "statuses": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "elapsedMs": 1272.35,
+        "passed": true
+      }
+    ],
+    "allDischarged": true
+  },
+  "buildInfoAstAndStorage": {
+    "tradeCommitsSlot": 7,
+    "shareCommitRecordFirstTwoFields": [
+      "committed",
+      "commitEpoch"
+    ],
+    "storageSlotAligned": true,
+    "unexpectedTerminalMutators": [],
+    "expectedEntrypointsRoutedToSinks": true,
+    "nonCommitCheckedOnPermissionlessRefunds": true,
+    "onChainFinalityEnforcedOnAllPermissionlessPaths": true,
+    "onChainHoldAndZkPoseidonRootEnforced": true,
+    "policyModeEnforced": true,
+    "sinkRoutingMap": {
+      "paySeller": [
+        "_settlePay"
+      ],
+      "refundBuyer": [
+        "_settleRefund"
+      ],
+      "resolveEscalatedHold": [
+        "_settlePay",
+        "_settleRefund"
+      ],
+      "paySellerWithProof": [
+        "_settlePay"
+      ],
+      "refundBuyerWithProof": [
+        "_settleRefund"
+      ],
+      "paySellerWithQuorum": [
+        "_settlePay"
+      ],
+      "refundBuyerWithQuorum": [
+        "_settleRefund"
+      ],
+      "paySellerWithMptProof": [
+        "_settlePay"
+      ],
+      "refundBuyerWithMptExclusionProof": [
+        "_settleRefund"
+      ],
+      "paySellerWithMptTimeoutRecovery": [
+        "_settlePay"
+      ],
+      "refundBuyerWithMptTimeoutExclusion": [
+        "_settleRefund"
+      ],
+      "paySellerWithZkStateProof": [
+        "_settlePay"
+      ]
+    },
+    "deployedBytecodeSha256": {
+      "IssuerAuthorityRegistry": "cad9df7f1706097cca6eb8256871b6ee565d32343936d056b750f1b77a74adfb",
+      "TokenizedFundShare": "318604334fcac24c0123ec428d1948d8f0a99c79e85b6a7662357281d3854795",
+      "CrossChainSettlementEscrow": "7fe48dbb6b0a54f69e1e3bade508c8ea28453fd8e2ebacc8021d8711f3d5ab17",
+      "EthereumL1LightClient": "adf066a69f7bb09ce1de8f6ffed74799abc9f792d187ad265555dd23c70e9e18"
+    },
+    "passed": true
+  },
+  "symbolicSolidityObligations": [
+    {
+      "name": "Solidity_Escrow_S1_NoReplayAfterTerminal",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "solverMs": 11.66
+    },
+    {
+      "name": "Solidity_Escrow_S5_EpochAndEvidenceGuard",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "solverMs": 10.43
+    },
+    {
+      "name": "Solidity_Escrow_PolicyC_ProofPaths_Require_PolicyMode2",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "solverMs": 4.1
+    },
+    {
+      "name": "Solidity_Escrow_HoldReview_NonTerminal_And_Monotonic",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "solverMs": 3.01
+    },
+    {
+      "name": "Solidity_Escrow_S2_S3_MptProofDisjointness",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "solverMs": 1.04
+    },
+    {
+      "name": "Solidity_Escrow_S3_PermissionlessRefundRequiresNonCommitProof",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "solverMs": 8.57
+    },
+    {
+      "name": "Solidity_Escrow_S2_S3_OnChainFinalityDepthRequired",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "solverMs": 3.78
+    },
+    {
+      "name": "Solidity_Share_S4_PolicyCBlocksRevokedOrFrozenActor",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "solverMs": 2.71
+    },
+    {
+      "name": "Solidity_Share_S4_PolicyALeaksRevokedOrFrozenContrast",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "solverMs": 3.81,
+      "counterexampleModel": {
+        "eligible_at_order": "True",
+        "live_buyer_eligible": "True",
+        "order_cancelled": "False",
+        "order_epoch": "1",
+        "policy_mode": "0",
+        "seller_frozen": "True"
+      }
+    },
+    {
+      "name": "Solidity_Escrow_S3_PolicyBLeaksPostCommitRefundContrast",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "solverMs": 11.64,
+      "counterexampleModel": {
+        "buyer_frozen": "False",
+        "escrow_state_pre": "1",
+        "evidence_hash": "1",
+        "live_buyer_eligible": "True",
+        "order_cancelled": "False",
+        "order_epoch": "1",
+        "policy_mode": "1",
+        "receipt_exists_pre": "False",
+        "reg_epoch": "1",
+        "s3_b_buyer_frozen_post": "False",
+        "s3_b_live_buyer_post": "True",
+        "s3_b_post_epoch": "1",
+        "s3_b_seller_frozen_post": "True",
+        "s3_l1_committed": "True",
+        "s3_witness_non_commit_verified": "False",
+        "seller_frozen": "False"
+      }
+    },
+    {
+      "name": "Solidity_Share_S3_PolicyBTemporaryHoldOverrideLeakContrast",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "solverMs": 2.37,
+      "counterexampleModel": {
+        "auth_epoch": "1",
+        "dec_code": "0",
+        "escrow_policy_mode": "1",
+        "escrow_state_pre": "1",
+        "evidence_hash": "1",
+        "order_cancelled": "False",
+        "order_epoch": "1",
+        "policy_mode": "1",
+        "receipt_exists_pre": "False",
+        "s3_b_buyer_frozen_after_override": "False",
+        "s3_b_live_buyer_after_override": "True",
+        "s3_b_revoked_during_hold": "True",
+        "s3_b_seller_frozen_after_override": "False",
+        "s3_l1_committed": "True"
+      }
+    },
+    {
+      "name": "Solidity_Share_S6_InductiveBalanceAndReservationConservation",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "solverMs": 3.48
+    }
+  ],
+  "symbolicTypeScriptObligations": [
+    {
+      "name": "TS_PolicyC_PaySeller_Refines_S2_S4_Symmetric",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "solverMs": 3.15
+    },
+    {
+      "name": "TS_PolicyC_RefundBuyer_Refines_S3_S5",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "solverMs": 2.71
+    },
+    {
+      "name": "TS_PolicyC_MutualExclusion_And_Totality",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "solverMs": 2.86
+    },
+    {
+      "name": "TS_PolicyC_SellerFreezeQuarantineNeverRefunds",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "solverMs": 2.56
+    },
+    {
+      "name": "TS_PolicyA_MutualExclusion_And_Totality",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "solverMs": 2.07
+    },
+    {
+      "name": "TS_PolicyA_Counterexample_Violates_S2_UnfinalizedPay",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "solverMs": 9.07,
+      "counterexampleModel": {
+        "ts_buyerEligibleAtOrder": "True",
+        "ts_escrowFunded": "True",
+        "ts_escrowFundingFinalized": "True",
+        "ts_escrowTerminal": "False",
+        "ts_issuerDecision": "-1",
+        "ts_issuerDecisionEpoch": "0",
+        "ts_issuerDecisionEpochPresent": "False",
+        "ts_orderEpoch": "1",
+        "ts_shareCommitEpoch": "1",
+        "ts_shareCommitEpochPresent": "True",
+        "ts_shareTransferCommitted": "True",
+        "ts_shareTransferFinalized": "False"
+      }
+    },
+    {
+      "name": "TS_PolicyA_Counterexample_Violates_S4_Compliance",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "solverMs": 5.45,
+      "counterexampleModel": {
+        "ts_buyerCurrentlyEligible": "False",
+        "ts_buyerEligibleAtOrder": "True",
+        "ts_escrowFunded": "True",
+        "ts_escrowFundingFinalized": "True",
+        "ts_escrowTerminal": "False",
+        "ts_issuerDecision": "-1",
+        "ts_issuerDecisionEpoch": "2",
+        "ts_issuerDecisionEpochPresent": "False",
+        "ts_issuerDecisionFinalized": "True",
+        "ts_orderEpoch": "1",
+        "ts_sellerCurrentlyFrozen": "False",
+        "ts_shareCommitEpoch": "1",
+        "ts_shareCommitEpochPresent": "True",
+        "ts_shareTransferCommitted": "True"
+      }
+    },
+    {
+      "name": "TS_PolicyB_MutualExclusion_And_Totality",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "solverMs": 2.85
+    },
+    {
+      "name": "TS_PolicyB_Counterexample_Violates_S2_UnfinalizedPay",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "solverMs": 10.09,
+      "counterexampleModel": {
+        "ts_buyerCurrentlyEligible": "True",
+        "ts_escrowFunded": "True",
+        "ts_escrowFundingFinalized": "True",
+        "ts_escrowTerminal": "False",
+        "ts_issuerDecision": "-1",
+        "ts_issuerDecisionEpoch": "0",
+        "ts_issuerDecisionEpochPresent": "False",
+        "ts_orderEpoch": "1",
+        "ts_sellerCurrentlyFrozen": "False",
+        "ts_shareCommitEpoch": "1",
+        "ts_shareCommitEpochPresent": "True",
+        "ts_shareTransferCommitted": "True",
+        "ts_shareTransferFinalized": "False"
+      }
+    },
+    {
+      "name": "TS_PolicyB_Counterexample_Violates_S3_PostCommitAndFreezeRefund",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "solverMs": 8.85,
+      "counterexampleModel": {
+        "ts_buyerCurrentlyEligible": "False",
+        "ts_escrowFunded": "True",
+        "ts_escrowFundingFinalized": "True",
+        "ts_escrowTerminal": "False",
+        "ts_issuerDecision": "-1",
+        "ts_issuerDecisionEpoch": "0",
+        "ts_issuerDecisionEpochPresent": "False",
+        "ts_orderEpoch": "1",
+        "ts_sellerCurrentlyFrozen": "False",
+        "ts_shareCommitEpoch": "1",
+        "ts_shareCommitEpochPresent": "True",
+        "ts_shareTransferCommitted": "True",
+        "ts_shareTransferFinalized": "True"
+      }
+    },
+    {
+      "name": "TS_ThreeWay_PolicyC_HoldsSafe_Where_PolicyA_PaysUnsafely",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "solverMs": 5.34,
+      "counterexampleModel": {
+        "ts_buyerEligibleAtOrder": "True",
+        "ts_escrowFunded": "True",
+        "ts_escrowFundingFinalized": "True",
+        "ts_escrowTerminal": "False",
+        "ts_hasUnfinalizedActivity": "False",
+        "ts_issuerDecision": "-1",
+        "ts_issuerDecisionEpoch": "0",
+        "ts_issuerDecisionEpochPresent": "False",
+        "ts_issuerDecisionFinalized": "True",
+        "ts_orderEpoch": "2",
+        "ts_sellerCurrentlyFrozen": "False",
+        "ts_shareCommitEpoch": "1",
+        "ts_shareCommitEpochPresent": "True",
+        "ts_shareTransferCommitted": "True",
+        "ts_shareTransferFinalized": "True"
+      }
+    },
+    {
+      "name": "TS_ThreeWay_PolicyC_PreservesSafety_Where_PolicyB_RefundsUnsafely",
+      "expected": "SAT",
+      "result": "SAT",
+      "passed": true,
+      "solverMs": 4.37,
+      "counterexampleModel": {
+        "ts_buyerCurrentlyEligible": "False",
+        "ts_escrowFunded": "True",
+        "ts_escrowFundingFinalized": "True",
+        "ts_escrowTerminal": "False",
+        "ts_hasUnfinalizedActivity": "True",
+        "ts_issuerDecision": "-1",
+        "ts_issuerDecisionEpoch": "0",
+        "ts_issuerDecisionEpochPresent": "False",
+        "ts_issuerDecisionFinalized": "True",
+        "ts_orderEpoch": "1",
+        "ts_sellerCurrentlyFrozen": "False",
+        "ts_shareCommitEpoch": "0",
+        "ts_shareCommitEpochPresent": "False",
+        "ts_shareTransferCommitted": "False",
+        "ts_shareTransferFinalized": "False"
+      }
+    }
+  ]
+}

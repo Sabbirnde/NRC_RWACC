@@ -1,0 +1,24 @@
+{
+  "name": "@rwa/contracts",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "compile:zk": "node scripts/compile-zk-circuits.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "hardhat test",
+    "clean": "hardhat clean",
+    "deploy:sepolia": "hardhat run scripts/deploy-sepolia.ts --network sepolia",
+    "deploy:amoy": "hardhat run scripts/deploy-amoy.ts --network amoy",
+    "testnet:settle": "npx ts-node scripts/run-testnet-settlement.ts"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "circom2": "^0.2.23",
+    "circomlib": "^2.0.5",
+    "circomlibjs": "^0.1.7",
+    "hardhat": "^2.22.17",
+    "snarkjs": "^0.7.6",
+    "typescript": "^5.7.3"
+  }
+}

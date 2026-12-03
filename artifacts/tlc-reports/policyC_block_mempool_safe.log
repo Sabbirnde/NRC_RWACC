@@ -1,0 +1,18 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 34 and seed 2344938781405355603 with 4 workers on 8 cores with 1762MB heap and 64MB offheap memory [pid: 15788] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file E:\Projects\NRC_SH\tla\PolicyC_BlockAndMempoolRace.tla
+Parsing file C:\Users\USER\AppData\Local\Temp\Naturals.tla
+Semantic processing of module Naturals
+Semantic processing of module PolicyC_BlockAndMempoolRace
+Starting... (2026-12-04 01:01:22)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-04 01:01:22.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 8.9E-15
+830 states generated, 322 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 4 and the 95th percentile is 3).
+Finished in 00s at (2026-12-04 01:01:22)
+
