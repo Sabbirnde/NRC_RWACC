@@ -28,3 +28,6 @@ tools/tla/tla2tools.jar
 # Runtime generated audit logs (keep sample/reports if committed, ignore temp runs)
 .runtime-data/
 .env
+
+# Local manuscript and submission files
+/paper/
