@@ -585,11 +585,11 @@ SafetyInvariant ==
         /\ (escrowStage[t] = "REFUNDED") => (EscrowFinalized(t) /\ receiptIssued[t] = "REFUNDED" /\ ethStage[t] = "NONE")
         /\ (escrowStage[t] \in {"PAID", "REFUNDED"}) => orderPlaced[t]
         /\ (verifiedKind[t] = "COMMIT") =>
-            (\E m \in msgs : m.kind = "ETH_COMMIT_FINAL" /\ m.trade = t /\ m.sigValid /\ m.epoch = commitEpoch[t] /\ m.epoch >= orderEpoch[t] /\ ethStage[t] = "FINAL")
+            (\E m \in msgs : m.kind = "ETH_COMMIT_FINAL" /\ m.trade = t /\ m.sigValid /\ m.epoch = commitEpoch[t] /\ m.epoch >= orderEpoch[t] /\ verifiedEpoch[t] = commitEpoch[t] /\ verifiedEpoch[t] >= orderEpoch[t] /\ verifiedEpoch[t] > 0 /\ ethStage[t] = "FINAL")
         /\ (verifiedKind[t] = "ABORT") =>
-            (\E m \in msgs : m.kind = "ABORT_FINAL" /\ m.trade = t /\ m.sigValid /\ decisionFinalized[t] /\ m.epoch = decisionEpoch[t] /\ m.epoch >= orderEpoch[t] /\ ethStage[t] = "NONE")
+            (\E m \in msgs : m.kind = "ABORT_FINAL" /\ m.trade = t /\ m.sigValid /\ decisionFinalized[t] /\ m.epoch = decisionEpoch[t] /\ m.epoch >= orderEpoch[t] /\ verifiedEpoch[t] = decisionEpoch[t] /\ verifiedEpoch[t] >= orderEpoch[t] /\ verifiedEpoch[t] > 0 /\ ethStage[t] = "NONE")
         /\ (verifiedKind[t] = "TIMEOUT_CANCEL") =>
-            (\E m \in msgs : m.kind = "ETH_CANCEL_FINAL" /\ m.trade = t /\ m.sigValid /\ orderCancelledEth[t] /\ m.epoch = verifiedEpoch[t] /\ m.epoch >= orderEpoch[t] /\ ethStage[t] = "NONE")
+            (\E m \in msgs : m.kind = "ETH_CANCEL_FINAL" /\ m.trade = t /\ m.sigValid /\ orderCancelledEth[t] /\ m.epoch = verifiedEpoch[t] /\ m.epoch >= orderEpoch[t] /\ verifiedEpoch[t] >= orderEpoch[t] /\ verifiedEpoch[t] > 0 /\ ethStage[t] = "NONE")
 
 \* Strengthened Inductive Invariant (Machine-checked UNSAT by Z3 across unbounded parameters)
 IndInv ==

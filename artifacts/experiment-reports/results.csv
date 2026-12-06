@@ -92,7 +92,7 @@ E3_Bound_RELAYER_CRASH,POLICY_C_VERSIONED_EPOCH,relayerCrashProbability,1,1,0.99
 GasProfile,POLICY_A_ORDER_TIME,scenario,"Happy Path (Guard Relayed)",,,,,,,,504794,429591,934385
 GasProfile,POLICY_B_TRANSFER_RECHECK,scenario,"Happy Path (Guard Relayed)",,,,,,,,538891,429603,968494
 GasProfile,POLICY_C_VERSIONED_EPOCH,scenario,"Happy Path (Guard Relayed)",,,,,,,,556234,429591,985825
-GasProfile,POLICY_C_VERSIONED_EPOCH,scenario,"Happy Path (EIP-712 + Attestation Proof)",,,,,,,,556234,620472,1176706
+GasProfile,POLICY_C_VERSIONED_EPOCH,scenario,"Happy Path (EIP-712 + Attestation Proof)",,,,,,,,556234,620492,1176726
 GasProfile,POLICY_B_TRANSFER_RECHECK,scenario,"Mid-Flight Revocation -> Refund (Guard Relayed)",,,,,,,,328616,414752,743368
 GasProfile,POLICY_C_VERSIONED_EPOCH,scenario,"Mid-Flight Revocation -> ABORT_FINAL (Guard Relayed)",,,,,,,,383307,414752,798059
 GasProfile,POLICY_C_VERSIONED_EPOCH,scenario,"Mid-Flight Revocation -> ABORT_FINAL (EIP-712 Proof)",,,,,,,,383307,602238,985545
@@ -145,19 +145,20 @@ E8_ContentionEscalation,E8_RELAYER_CRASH_POL_B,total_trades,1,1,,,1,,,,,731624,7
 E8_ContentionEscalation,E8_RELAYER_CRASH_POL_C,total_trades,1,1,,,1,,,,,0,0
 E8_ContentionEscalation,E8_RELAYER_CRASH_HTLC,total_trades,1,0,,,1,,,,,0,0
 E8_ContentionEscalation,E8_MSG_DROP_POL_A,total_trades,1,1,,,1,,,,,853779,853779
-E8_ContentionEscalation,E8_MSG_DROP_POL_B,total_trades,1,1,,,1,,,,,885401,885401
-E8_ContentionEscalation,E8_MSG_DROP_POL_C,total_trades,1,1,,,1,,,,,899978,899978
+E8_ContentionEscalation,E8_MSG_DROP_POL_B,total_trades,1,1,,,1,,,,,885369,885369
+E8_ContentionEscalation,E8_MSG_DROP_POL_C,total_trades,1,1,,,1,,,,,899966,899966
 E8_ContentionEscalation,E8_MSG_DROP_HTLC,total_trades,1,0,,,1,,,,,0,0
 E9_StateProofBenchmark,GUARD_RELAYED,calldata_bytes,100,,,,,,,,0,248132,248132
 E9_StateProofBenchmark,WITNESS_QUORUM_1_OF_1,calldata_bytes,644,,,,,,,,0,275064,275064
 E9_StateProofBenchmark,WITNESS_QUORUM_2_OF_3,calldata_bytes,964,,,,,,,,0,290240,290240
 E9_StateProofBenchmark,WITNESS_QUORUM_5_OF_7,calldata_bytes,1924,,,,,,,,0,336041,336041
-E9_StateProofBenchmark,L1_MPT_STORAGE_PROOF,calldata_bytes,3908,,,,,,,,120141,773674,893815
-E9_StateProofBenchmark,L1_MPT_EXCLUSION_REFUND,calldata_bytes,2212,,,,,,,,120141,535807,655948
-E9_StateProofBenchmark,L1_ZK_SNARK_BN254,calldata_bytes,676,,,,,,,,145837,579390,725227
-E9_StateProofBenchmark,L1_BEACON_ZK_AND_MPT,calldata_bytes,3684,,,,,,,,593700,710293,1303993
-E10_Rq2Ablation,RQ2_CTRL_PAY_COMPLETE,target_and_ablated_requirement,"PAY:None (Complete Issuer + Witness + K_ETH)",1,0,1,1,,,,556222,438973,995195
-E10_Rq2Ablation,RQ2_CTRL_REFUND_COMPLETE,target_and_ablated_requirement,"REFUND:None (Complete ABORT + NonCommit + K_ETH)",1,0,1,1,,,,289873,386559,676432
+E9_StateProofBenchmark,L1_MPT_STORAGE_PROOF,calldata_bytes,3908,,,,,,,,120161,773674,893835
+E9_StateProofBenchmark,L1_MPT_EXCLUSION_REFUND,calldata_bytes,2212,,,,,,,,120161,535807,655968
+E9_StateProofBenchmark,L1_ZK_SNARK_BN254,calldata_bytes,676,,,,,,,,145881,579390,725271
+E9_StateProofBenchmark,L1_BEACON_ZK_AND_MPT,calldata_bytes,3684,,,,,,,,593784,710359,1304143
+E9_StateProofBenchmark,L1_BEACON_BLS12381_AND_MPT,calldata_bytes,4004,,,,,,,,4777392,779687,5557079
+E10_Rq2Ablation,RQ2_CTRL_PAY_COMPLETE,target_and_ablated_requirement,"PAY:None (Complete Issuer + Witness + K_ETH)",1,0,1,1,,,,556222,439005,995227
+E10_Rq2Ablation,RQ2_CTRL_REFUND_COMPLETE,target_and_ablated_requirement,"REFUND:None (Complete ABORT + NonCommit + K_ETH)",1,0,1,1,,,,289873,386591,676464
 E10_Rq2Ablation,RQ2_PAY_OMIT_WITNESS_ATTESTATION,target_and_ablated_requirement,"PAY:Omit witness EthereumCommitAttestation",1,1,1,0,,,,539122,0,539122
 E10_Rq2Ablation,RQ2_PAY_FORGE_ISSUER_SIG,target_and_ablated_requirement,"PAY:Forged EIP-712 issuer decision sig",1,1,1,0,,,,539122,0,539122
 E10_Rq2Ablation,RQ2_PAY_STALE_AUTHORITY_EPOCH,target_and_ablated_requirement,"PAY:Stale authorityEpoch < orderEpoch replay",1,1,1,0,,,,539074,0,539074

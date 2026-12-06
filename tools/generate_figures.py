@@ -1179,6 +1179,7 @@ def generate_fig5_state_proof_tradeoff(rq_data: dict[str, Any]) -> dict[str, Any
         "L1_MPT_EXCLUSION_REFUND": "MPT Excl.\nRefund",
         "L1_ZK_SNARK_BN254": "BN254\nGroth16",
         "L1_BEACON_ZK_AND_MPT": "Beacon\nZK+MPT",
+        "L1_BEACON_BLS12381_AND_MPT": "BLS12-381\nSSZ+MPT",
     }
 
     fig, (ax_gas, ax_cd) = plt.subplots(
@@ -1264,6 +1265,8 @@ def generate_fig5_state_proof_tradeoff(rq_data: dict[str, Any]) -> dict[str, Any
             return "#0072B2", "Witness Committee ECDSA"
         if mid == "L1_BEACON_ZK_AND_MPT":
             return "#7C3AED", "Beacon ZK + RLP Header + MPT"
+        if mid == "L1_BEACON_BLS12381_AND_MPT":
+            return "#BE185D", "512 BLS12-381 + SSZ + MPT"
         if mid == "L1_ZK_SNARK_BN254":
             return "#009E73", "Synced L1 Root + BN254 SNARK"
         return "#D55E00", "Synced L1 Root + RLP MPT Trie"
@@ -1310,6 +1313,7 @@ def generate_fig5_state_proof_tradeoff(rq_data: dict[str, Any]) -> dict[str, Any
         Patch(facecolor="#D55E00", edgecolor="#1E293B", label="EIP-1186 MPT Trie"),
         Patch(facecolor="#009E73", edgecolor="#1E293B", label="O(1) BN254 ZK-SNARK"),
         Patch(facecolor="#7C3AED", edgecolor="#1E293B", label="Beacon ZK + RLP + MPT"),
+        Patch(facecolor="#BE185D", edgecolor="#1E293B", label="512 BLS12-381 + SSZ + MPT"),
     ]
     ax_cd.legend(
         handles=legend_patches,

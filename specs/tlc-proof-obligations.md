@@ -1,6 +1,6 @@
 # TLC Counterexamples & Proof Obligations
 
-Generated: 2026-12-03T19:01:47.925Z
+Generated: 2026-12-06T11:58:37.058Z
 
 ## 1. Safety & Liveness Summary (S1–S5, L1)
 
@@ -28,10 +28,10 @@ Generated: 2026-12-03T19:01:47.925Z
 | Policy C (Unified Override & Reorgs) | `PolicyC_Unified_Override` | 112916 | PASS (S1–S6 + Unconditional L1) | Exercises epoch-3 override re-authorization, dual-chain reorgs ($R=2$), forged/stale attestations, duplicate msgs, and timeout recovery |
 | Policy C (Unified Multi-Buyer Adversarial) | `PolicyC_Unified_Contention` | 588553 | PASS (S1–S6 + Unconditional L1) | Unifies per-trade revocations, duplicate/forged/stale msgs, finite-supply contention ($S=1 < |T|=2$), silent issuers, and timeout recovery |
 | Policy C (Block Depth & L1 Mempool Race Safe) | `PolicyC_BlockAndMempoolRace` | 322 | PASS (S1–S5 + Mempool) | Concrete `ethHead`/`polHead` heights ($K_{\text{ETH}}=2 > D=1$), mempool front-running revert, and fork re-injection safety |
-| Policy C (Shallow Confirmation Depth Counterexample) | `PolicyC_BlockAndMempool_ShallowFail` | 134 | COUNTEREXAMPLE (Expected S2) | Proves $K_{\text{ETH}}=1 \le D=1$ permits fork-dropped `commitBlock` after `PAID` payout (violates `SafetyInvariantBlockRace`) |
+| Policy C (Shallow Confirmation Depth Counterexample) | `PolicyC_BlockAndMempool_ShallowFail` | 141 | COUNTEREXAMPLE (Expected S2) | Proves $K_{\text{ETH}}=1 \le D=1$ permits fork-dropped `commitBlock` after `PAID` payout (violates `SafetyInvariantBlockRace`) |
 | Policy C (Symmetric Buyer + Seller Sanctions Safe) | `PolicyC_SymmetricActors` | 128725 | PASS (Symmetric S1–S5) | Models concurrent buyer revocations, seller freezes, partial unfreezes (conjunctive gate), and post-commit seller quarantine |
 | Policy C (Symmetric Actors Unconditional Liveness) | `PolicyC_SymmetricLiveness` | 4637 | PASS (Symmetric L1) | Proves unconditional termination even under concurrent seller freeze, silent issuers, and post-commit payout quarantine |
-| Policy B Contrast (Naive Post-Commit Seller Refund) | `PolicyC_Symmetric_NaiveFail` | 392 | COUNTEREXAMPLE (Expected S3) | Proves naive unversioned seller-freeze refund after finalized share transfer leaks S3 (violates `SafetyInvariantSymmetric`) |
+| Policy B Contrast (Naive Post-Commit Seller Refund) | `PolicyC_Symmetric_NaiveFail` | 396 | COUNTEREXAMPLE (Expected S3) | Proves naive unversioned seller-freeze refund after finalized share transfer leaks S3 (violates `SafetyInvariantSymmetric`) |
 | Policy C (Formal TLA+ INSTANCE Code Refinement) | `PolicyC_CodeRefinement` | 12259 | PASS (SpecImpl => Abs!Spec) | Verifies Lamport refinement mapping from concrete Solidity/Runtime state ($K_{\text{ETH}}=K_{\text{POL}}=3$) to `PolicyC_VersionedEpoch!Spec` |
 | Policy C (IndInv Finite-Slice Check) | `PolicyC_UnboundedProof` | 11103 | PASS (IndInv + S1–S6) | Verifies strengthened inductive invariant `IndInv` & `SafetyInvariant` directly on the unbounded-spec TLA+ transition relation |
 
@@ -39,15 +39,15 @@ Generated: 2026-12-03T19:01:47.925Z
 
 - **Module & Verifier**: `tla/PolicyC_UnboundedProof.tla` + `tools/verify-inductive.py` (z3-solver)
 - **Scope**: Unbounded authorityEpoch >= 1, unbounded reorgsUsed >= 0, unbounded InitialSupply >= 0, unbounded dups/forgeries >= 0, and arbitrary uninterpreted Trade sort (|Trade| >= 1)
-- **Result**: **149/149 obligations passed** in `2038.59 ms` (`allPassed=true`): `BaseCase` (`Init => IndInv`), `SafetyEntailment` (`IndInv => SafetyInvariant` S1–S6), all 25 per-action `InductiveStep`s (`UNSAT`), all 25 `NonVacuity` checks (`SAT`), and well-founded RQ5 termination potential descent (`Phi` non-increase, enabledness, and partition completeness over arbitrary `reorgsRemaining >= 0`).
+- **Result**: **217/217 obligations passed** in `9740.32 ms` (`allPassed=true`): `BaseCase` (`Init => IndInv`), `SafetyEntailment` (`IndInv => SafetyInvariant` S1–S6), all 25 per-action `InductiveStep`s (`UNSAT`), all 25 `NonVacuity` checks (`SAT`), and well-founded RQ5 termination potential descent (`Phi` non-increase, enabledness, and partition completeness over arbitrary `reorgsRemaining >= 0`).
 
 ## 1c. Formal Code-to-Spec Refinement Verification (solc SMTChecker + BuildInfo AST + TypeScript Z3)
 
 - **Verifier & Solvers**: `tools/verify-refinement.py` (z3-solver + solc-0.8.24-smtchecker)
-- **Result**: **49/49 obligations passed** in `3982.08 ms` (`allPassed=true`):
-  - **BMC SMTChecker (`IssuerAuthorityRegistry`)**: **5/5 UNSAT** (521.9 ms)
-  - **BMC SMTChecker (`TokenizedFundShare`)**: **4/4 UNSAT** (1140.52 ms)
-  - **BMC SMTChecker (`CrossChainSettlementEscrowCore`)**: **9/9 UNSAT** (1904.01 ms)
+- **Result**: **52/52 obligations passed** in `5154 ms` (`allPassed=true`):
+  - **BMC SMTChecker (`IssuerAuthorityRegistry`)**: **8/8 UNSAT** (1017.1 ms)
+  - **BMC SMTChecker (`TokenizedFundShare`)**: **4/4 UNSAT** (1526.38 ms)
+  - **BMC SMTChecker (`CrossChainSettlementEscrowCore`)**: **9/9 UNSAT** (1840.93 ms)
   - **Compiled Hardhat `build-info` AST & `storageLayout`**: `TokenizedFundShare.tradeCommits` verified at `slot=7`, all 10 `CrossChainSettlementEscrow` settlement entrypoints confined exclusively to `_settlePay` / `_settleRefund` (`unexpectedTerminalMutators=[]`).
   - **Symbolic Solidity + TypeScript (`packages/shared/src/rules.ts`) Z3 Refinement**: Verified S1 idempotency, S2/S3 MPT & permissionless non-commit disjointness, S4 Policy C compliance (paired with Policy A S4 and Policy B S3 post-commit / temporary-hold override SAT counterexamples), S6 inductive conservation, and full three-policy symbolic equivalence/counterexample proofs across all `evaluateDecisionWithRules` branches (`POLICY_A_ORDER_TIME`, `POLICY_B_TRANSFER_RECHECK`, `POLICY_C_VERSIONED_EPOCH`).
 
@@ -1416,75 +1416,22 @@ State 2: <PlaceOrder line 16, col 5 to line 28, col 93 of module PolicyC_Version
 /\ escrowState = "UNFUNDED"
 /\ ethPending = FALSE
 /\ issuerDecision = "COMMIT_AUTH"
-State 3: <RevokeBuyer line 54, col 5 to line 78, col 78 of module PolicyC_VersionedEpoch>
+State 3: <FundEscrowUnfinalized line 31, col 5 to line 39, col 78 of module PolicyC_VersionedEpoch>
 /\ shareOwner = "SELLER"
 /\ commitEpoch = 0
 /\ ethFinalized = FALSE
 /\ refundCount = 0
-/\ msgs = { [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE],
-  [kind |-> "ISSUER_HOLD", epoch |-> 2, dup |-> FALSE] }
+/\ msgs = {[kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE]}
 /\ receiptIssued = "NONE"
 /\ paidCount = 0
 /\ verifiedAbortEpoch = 0
-/\ buyerEligible = FALSE
-/\ preCommitRevoked = TRUE
+/\ buyerEligible = TRUE
+/\ preCommitRevoked = FALSE
 /\ orderPlaced = TRUE
 /\ orderEpoch = 1
-/\ decisionEpoch = 2
-/\ authorityEpoch = 2
-/\ decisionFinalized = FALSE
-/\ escrowFinalized = FALSE
-/\ reorgsUsed = 0
-/\ holdReviewLogged = FALSE
-/\ verifiedCommitEpoch = 0
-/\ orderApproved = TRUE
-/\ escrowState = "UNFUNDED"
-/\ ethPending = FALSE
-/\ issuerDecision = "HOLD"
-State 4: <DeliverAdversarialMessage line 166, col 5 to line 174, col 78 of module PolicyC_VersionedEpoch>
-/\ shareOwner = "SELLER"
-/\ commitEpoch = 0
-/\ ethFinalized = FALSE
-/\ refundCount = 0
-/\ msgs = { [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE],
-  [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> TRUE],
-  [kind |-> "ISSUER_HOLD", epoch |-> 2, dup |-> FALSE] }
-/\ receiptIssued = "NONE"
-/\ paidCount = 0
-/\ verifiedAbortEpoch = 0
-/\ buyerEligible = FALSE
-/\ preCommitRevoked = TRUE
-/\ orderPlaced = TRUE
-/\ orderEpoch = 1
-/\ decisionEpoch = 2
-/\ authorityEpoch = 2
-/\ decisionFinalized = FALSE
-/\ escrowFinalized = FALSE
-/\ reorgsUsed = 0
-/\ holdReviewLogged = FALSE
-/\ verifiedCommitEpoch = 0
-/\ orderApproved = TRUE
-/\ escrowState = "UNFUNDED"
-/\ ethPending = FALSE
-/\ issuerDecision = "HOLD"
-State 5: <FundEscrowUnfinalized line 31, col 5 to line 39, col 78 of module PolicyC_VersionedEpoch>
-/\ shareOwner = "SELLER"
-/\ commitEpoch = 0
-/\ ethFinalized = FALSE
-/\ refundCount = 0
-/\ msgs = { [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE],
-  [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> TRUE],
-  [kind |-> "ISSUER_HOLD", epoch |-> 2, dup |-> FALSE] }
-/\ receiptIssued = "NONE"
-/\ paidCount = 0
-/\ verifiedAbortEpoch = 0
-/\ buyerEligible = FALSE
-/\ preCommitRevoked = TRUE
-/\ orderPlaced = TRUE
-/\ orderEpoch = 1
-/\ decisionEpoch = 2
-/\ authorityEpoch = 2
-/\ decisionFinalized = FALSE
+/\ decisionEpoch = 1
+/\ authorityEpoch = 1
+/\ decisionFinalized = TRUE
 /\ escrowFinalized = FALSE
 /\ reorgsUsed = 0
 /\ holdReviewLogged = FALSE
@@ -1492,25 +1439,49 @@ State 5: <FundEscrowUnfinalized line 31, col 5 to line 39, col 78 of module Poli
 /\ orderApproved = TRUE
 /\ escrowState = "HELD"
 /\ ethPending = FALSE
-/\ issuerDecision = "HOLD"
-State 6: <GuardHoldReview line 211, col 5 to line 220, col 66 of module PolicyC_VersionedEpoch>
+/\ issuerDecision = "COMMIT_AUTH"
+State 4: <DeliverAdversarialMessage line 166, col 5 to line 174, col 78 of module PolicyC_VersionedEpoch>
 /\ shareOwner = "SELLER"
 /\ commitEpoch = 0
 /\ ethFinalized = FALSE
 /\ refundCount = 0
 /\ msgs = { [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE],
-  [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> TRUE],
-  [kind |-> "ISSUER_HOLD", epoch |-> 2, dup |-> FALSE] }
+  [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> TRUE] }
 /\ receiptIssued = "NONE"
 /\ paidCount = 0
 /\ verifiedAbortEpoch = 0
-/\ buyerEligible = FALSE
-/\ preCommitRevoked = TRUE
+/\ buyerEligible = TRUE
+/\ preCommitRevoked = FALSE
 /\ orderPlaced = TRUE
 /\ orderEpoch = 1
-/\ decisionEpoch = 2
-/\ authorityEpoch = 2
-/\ decisionFinalized = FALSE
+/\ decisionEpoch = 1
+/\ authorityEpoch = 1
+/\ decisionFinalized = TRUE
+/\ escrowFinalized = FALSE
+/\ reorgsUsed = 0
+/\ holdReviewLogged = FALSE
+/\ verifiedCommitEpoch = 0
+/\ orderApproved = TRUE
+/\ escrowState = "HELD"
+/\ ethPending = FALSE
+/\ issuerDecision = "COMMIT_AUTH"
+State 5: <GuardHoldReview line 211, col 5 to line 220, col 66 of module PolicyC_VersionedEpoch>
+/\ shareOwner = "SELLER"
+/\ commitEpoch = 0
+/\ ethFinalized = FALSE
+/\ refundCount = 0
+/\ msgs = { [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> TRUE] }
+/\ receiptIssued = "NONE"
+/\ paidCount = 0
+/\ verifiedAbortEpoch = 0
+/\ buyerEligible = TRUE
+/\ preCommitRevoked = FALSE
+/\ orderPlaced = TRUE
+/\ orderEpoch = 1
+/\ decisionEpoch = 1
+/\ authorityEpoch = 1
+/\ decisionFinalized = TRUE
 /\ escrowFinalized = FALSE
 /\ reorgsUsed = 0
 /\ holdReviewLogged = TRUE
@@ -1518,7 +1489,33 @@ State 6: <GuardHoldReview line 211, col 5 to line 220, col 66 of module PolicyC_
 /\ orderApproved = TRUE
 /\ escrowState = "HELD"
 /\ ethPending = FALSE
-/\ issuerDecision = "HOLD"
+/\ issuerDecision = "COMMIT_AUTH"
+State 6: <FinalizeEscrowFunding line 42, col 5 to line 50, col 78 of module PolicyC_VersionedEpoch>
+/\ shareOwner = "SELLER"
+/\ commitEpoch = 0
+/\ ethFinalized = FALSE
+/\ refundCount = 0
+/\ msgs = { [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> TRUE],
+  [kind |-> "ESCROW_FUNDED_FINAL", epoch |-> 1, dup |-> FALSE] }
+/\ receiptIssued = "NONE"
+/\ paidCount = 0
+/\ verifiedAbortEpoch = 0
+/\ buyerEligible = TRUE
+/\ preCommitRevoked = FALSE
+/\ orderPlaced = TRUE
+/\ orderEpoch = 1
+/\ decisionEpoch = 1
+/\ authorityEpoch = 1
+/\ decisionFinalized = TRUE
+/\ escrowFinalized = TRUE
+/\ reorgsUsed = 0
+/\ holdReviewLogged = TRUE
+/\ verifiedCommitEpoch = 0
+/\ orderApproved = TRUE
+/\ escrowState = "HELD"
+/\ ethPending = FALSE
+/\ issuerDecision = "COMMIT_AUTH"
 State 7: <DeliverAdversarialMessage line 166, col 5 to line 174, col 78 of module PolicyC_VersionedEpoch>
 /\ shareOwner = "SELLER"
 /\ commitEpoch = 0
@@ -1526,27 +1523,27 @@ State 7: <DeliverAdversarialMessage line 166, col 5 to line 174, col 78 of modul
 /\ refundCount = 0
 /\ msgs = { [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE],
   [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> TRUE],
-  [kind |-> "ISSUER_HOLD", epoch |-> 2, dup |-> FALSE],
-  [kind |-> "ISSUER_HOLD", epoch |-> 2, dup |-> TRUE] }
+  [kind |-> "ESCROW_FUNDED_FINAL", epoch |-> 1, dup |-> FALSE],
+  [kind |-> "ESCROW_FUNDED_FINAL", epoch |-> 1, dup |-> TRUE] }
 /\ receiptIssued = "NONE"
 /\ paidCount = 0
 /\ verifiedAbortEpoch = 0
-/\ buyerEligible = FALSE
-/\ preCommitRevoked = TRUE
+/\ buyerEligible = TRUE
+/\ preCommitRevoked = FALSE
 /\ orderPlaced = TRUE
 /\ orderEpoch = 1
-/\ decisionEpoch = 2
-/\ authorityEpoch = 2
-/\ decisionFinalized = FALSE
-/\ escrowFinalized = FALSE
+/\ decisionEpoch = 1
+/\ authorityEpoch = 1
+/\ decisionFinalized = TRUE
+/\ escrowFinalized = TRUE
 /\ reorgsUsed = 0
 /\ holdReviewLogged = TRUE
 /\ verifiedCommitEpoch = 0
 /\ orderApproved = TRUE
 /\ escrowState = "HELD"
 /\ ethPending = FALSE
-/\ issuerDecision = "HOLD"
-State 8: <FinalizeEscrowFunding line 42, col 5 to line 50, col 78 of module PolicyC_VersionedEpoch>
+/\ issuerDecision = "COMMIT_AUTH"
+State 8: <RevokeBuyer line 54, col 5 to line 78, col 78 of module PolicyC_VersionedEpoch>
 /\ shareOwner = "SELLER"
 /\ commitEpoch = 0
 /\ ethFinalized = FALSE
@@ -1554,8 +1551,8 @@ State 8: <FinalizeEscrowFunding line 42, col 5 to line 50, col 78 of module Poli
 /\ msgs = { [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> FALSE],
   [kind |-> "ORDER_AUTH", epoch |-> 1, dup |-> TRUE],
   [kind |-> "ESCROW_FUNDED_FINAL", epoch |-> 1, dup |-> FALSE],
-  [kind |-> "ISSUER_HOLD", epoch |-> 2, dup |-> FALSE],
-  [kind |-> "ISSUER_HOLD", epoch |-> 2, dup |-> TRUE] }
+  [kind |-> "ESCROW_FUNDED_FINAL", epoch |-> 1, dup |-> TRUE],
+  [kind |-> "ISSUER_HOLD", epoch |-> 2, dup |-> FALSE] }
 /\ receiptIssued = "NONE"
 /\ paidCount = 0
 /\ verifiedAbortEpoch = 0
@@ -1604,7 +1601,7 @@ State 9: <DeliverAdversarialMessage line 166, col 5 to line 174, col 78 of modul
 /\ ethPending = FALSE
 /\ issuerDecision = "HOLD"
 State 10: Stuttering
-Finished checking temporal properties in 00s at 2026-12-04 00:58:54
+Finished checking temporal properties in 00s at 2026-12-06 17:55:24
 ```
 
 ## 6. Policy C Shallow Confirmation Depth Counterexample Trace ($K_{\text{ETH}} = 1 \le D_{\max} = 1$)

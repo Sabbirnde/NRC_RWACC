@@ -1,9 +1,11 @@
 import { ethers } from "ethers";
 import { resolveWorkspaceRoot } from "@rwa/shared";
 import {
+  buildMainnetBlsAttestation512,
   computeTradeCommitSlots,
   createIndependentEvmProvider,
   deriveBeaconSyncCommittee,
+  deriveMainnetBlsSyncCommittee512,
   EIP712_COMMIT_TYPES,
   EIP712_DECISION_TYPES,
   EIP712_POSEIDON_ROOT_TYPES,
@@ -25,7 +27,8 @@ export type StateProofMechanismId =
   | "L1_MPT_STORAGE_PROOF"
   | "L1_MPT_EXCLUSION_REFUND"
   | "L1_ZK_SNARK_BN254"
-  | "L1_BEACON_ZK_AND_MPT";
+  | "L1_BEACON_ZK_AND_MPT"
+  | "L1_BEACON_BLS12381_AND_MPT";
 
 export interface StateProofBenchmarkRow {
   mechanismId: StateProofMechanismId;
@@ -857,7 +860,114 @@ export async function runStateProofBenchmark(
       mptStorageNodes:
         mptBeaconBundle.committedSlotProof.length + mptBeaconBundle.commitEpochSlotProof.length,
       proverSourceNote:
-        "Zero witness root trust: BN254 Beacon ZK proof + 3 real L1 RLP headers decoded on-chain (K_ETH=3) + EIP-1186 MPT.",
+        "Zero witness root trust: 512-validator PSE-PPoT BN254 Beacon ZK proof + 3 real L1 RLP headers decoded on-chain (K_ETH=3) + EIP-1186 MPT.",
+    });
+
+    // 9. Native Mainnet 512-validator BLS12-381 Sync Committee (EIP-2537 0x0c/0x0d/0x0f/0x11 + RFC 9380 + SSZ) + RLP + EIP-1186 MPT
+    const blsComm = deriveMainnetBlsSyncCommittee512("BEACON_BLS12381_E9");
+    await (await lightClient.setBlsSyncCommittee(blsComm.syncCommitteeSszRoot, 1n)).wait();
+
+    const tidBls = ethers.id("E9-BEACON-BLS12381-MPT-PAY");
+    await (
+      await registry.authorizeOrder(tidBls, buyerAddr, sellerAddr, shareUnit, usdcUnit, 2)
+    ).wait();
+    await (
+      await (escrow.connect(polBuyer) as ethers.Contract).fundEscrow(
+        tidBls,
+        sellerAddr,
+        usdcUnit,
+        2,
+        epochMpt
+      )
+    ).wait();
+    const txBlsCommit = await (
+      await (fundShare.connect(ethSeller) as ethers.Contract).executeTradeTransfer(tidBls)
+    ).wait();
+    const blkBls = txBlsCommit.blockNumber;
+    await eth.eip1193.request({ method: "hardhat_mine", params: ["0x2"] });
+    const blsChain = await extractEthereumHeaderChain(eth.eip1193, blkBls, blkBls + 2);
+    const blsBuilt = buildMainnetBlsAttestation512({
+      committee: blsComm,
+      slot: BigInt(9_000_000 + blkBls + 2),
+      executionBlockNumber: BigInt(blkBls + 2),
+      executionBlockHash: blsChain.headBlock.hash,
+      executionStateRoot: blsChain.headBlock.stateRoot,
+    });
+    const popBlsSync = await (
+      lightClient.connect(polRelayer) as ethers.Contract
+    ).submitBeaconBls12381HeaderChain.populateTransaction(
+      blsChain.rlpHeaders,
+      0,
+      blsBuilt.attestation
+    );
+    const blsSyncRcpt = await (
+      await (lightClient.connect(polRelayer) as ethers.Contract).submitBeaconBls12381HeaderChain(
+        blsChain.rlpHeaders,
+        0,
+        blsBuilt.attestation
+      )
+    ).wait();
+    const blsSyncGas = Number(blsSyncRcpt.gasUsed);
+
+    const mptBlsBundle = await extractEthereumMptCommitProof(
+      eth.eip1193,
+      fundShareAddr,
+      tidBls,
+      blkBls,
+      7
+    );
+    const issuerSigBls = await ethIssuer.signTypedData(domain, EIP712_DECISION_TYPES, {
+      tradeId: tidBls,
+      buyer: buyerAddr,
+      seller: sellerAddr,
+      usdcAmount: usdcUnit,
+      authorityEpoch: epochMpt,
+      decision: 1,
+    });
+    const evHashBls = ethers.id("e9-ev-bls12381-mpt");
+    const popBlsMpt = await (
+      escrow.connect(polRelayer) as ethers.Contract
+    ).paySellerWithMptProof.populateTransaction(
+      tidBls,
+      epochMpt,
+      evHashBls,
+      [issuerSigBls],
+      {
+        ethBlockNumber: BigInt(blkBls),
+        accountProof: mptBlsBundle.accountProof,
+        committedSlotProof: mptBlsBundle.committedSlotProof,
+        commitEpochSlotProof: mptBlsBundle.commitEpochSlotProof,
+      }
+    );
+    const blsPayRcpt = await (
+      await (escrow.connect(polRelayer) as ethers.Contract).paySellerWithMptProof(
+        tidBls,
+        epochMpt,
+        evHashBls,
+        [issuerSigBls],
+        {
+          ethBlockNumber: BigInt(blkBls),
+          accountProof: mptBlsBundle.accountProof,
+          committedSlotProof: mptBlsBundle.committedSlotProof,
+          commitEpochSlotProof: mptBlsBundle.commitEpochSlotProof,
+        }
+      )
+    ).wait();
+    const blsVerifyGas = Number(blsPayRcpt.gasUsed);
+    rows.push({
+      mechanismId: "L1_BEACON_BLS12381_AND_MPT",
+      label: "Mainnet BLS12-381 + MPT",
+      trustModel: "EIP-2537 512 BLS12-381 + SSZ + RLP + MPT",
+      headerSyncGas: blsSyncGas,
+      verifySettleGas: blsVerifyGas,
+      totalSingleTxGas: blsSyncGas + blsVerifyGas,
+      amortizedBatch4Gas: Math.round(blsSyncGas / 4) + blsVerifyGas,
+      amortizedBatch16Gas: Math.round(blsSyncGas / 16) + blsVerifyGas,
+      calldataBytes: hexByteLength(popBlsMpt.data),
+      mptAccountNodes: mptBlsBundle.accountProof.length,
+      mptStorageNodes:
+        mptBlsBundle.committedSlotProof.length + mptBlsBundle.commitEpochSlotProof.length,
+      proverSourceNote: `Mainnet 512 BLS12-381 (EIP-2537 0x0c/0x0d/0x0f/0x11, 342/512 signers, ${hexByteLength(popBlsSync.data)} B sync calldata) + SSZ + MPT.`,
     });
   }
 

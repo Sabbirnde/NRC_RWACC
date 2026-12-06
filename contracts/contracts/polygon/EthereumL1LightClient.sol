@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
+import "./EthereumBeaconBlsVerifier.sol";
+
 interface IBeaconZkVerifier {
     function verifyProof(
         uint256[2] calldata a,
@@ -33,6 +35,8 @@ contract EthereumL1LightClient {
     IBeaconZkVerifier public beaconZkVerifier;
     bytes32 public syncCommitteeRoot;
     uint256 public syncCommitteePeriod;
+    bytes32 public blsSyncCommitteeSszRoot;
+    uint256 public blsSyncCommitteePeriod;
     uint256 public ethFinalityDepthBlocks;
 
     uint256 public l1FinalizedBlock;
@@ -50,6 +54,18 @@ contract EthereumL1LightClient {
         bytes32 indexed stateRoot,
         uint256 attestedHeadBlock,
         uint256 recordedPolBlock
+    );
+
+    event BeaconBlsCheckpointFinalized(
+        uint256 indexed ethBlockNumber,
+        bytes32 indexed beaconHeaderRoot,
+        bytes32 indexed signingRoot,
+        uint256 attestedHeadBlock
+    );
+
+    event BlsSyncCommitteeConfigured(
+        bytes32 indexed sszCommitteeRoot,
+        uint256 indexed period
     );
 
     event SyncCommitteeRotated(
@@ -86,6 +102,77 @@ contract EthereumL1LightClient {
         require(_ethFinalityDepthBlocks >= 1, "LightClient: invalid finality depth");
         ethFinalityDepthBlocks = _ethFinalityDepthBlocks;
         emit EthFinalityDepthUpdated(_ethFinalityDepthBlocks);
+    }
+
+    function setBlsSyncCommittee(
+        bytes32 _blsSyncCommitteeSszRoot,
+        uint256 _period
+    ) external onlyOwner {
+        require(_blsSyncCommitteeSszRoot != bytes32(0), "LightClient: zero BLS committee root");
+        blsSyncCommitteeSszRoot = _blsSyncCommitteeSszRoot;
+        blsSyncCommitteePeriod = _period;
+        emit BlsSyncCommitteeConfigured(_blsSyncCommitteeSszRoot, _period);
+    }
+
+    /**
+     * @notice Verifies a real Ethereum Consensus-Spec 512-validator BLS12-381 Sync-Committee
+     *         signature (>= 342 / 512 quorum) + SSZ SHA-256 BeaconBlockHeader / ExecutionPayload
+     *         Merkle branches via EIP-2537 precompiles (`0x0c`, `0x0d`, `0x0f`, `0x11`), anchored
+     *         directly to the contiguous RLP header chain `[target ... head]` (`K_ETH` lag enforced).
+     */
+    function submitBeaconBls12381HeaderChain(
+        bytes[] calldata rlpHeaders,
+        uint256 targetIndex,
+        EthereumBeaconBlsVerifier.BeaconBlsAttestation calldata blsAtt
+    ) external {
+        require(blsSyncCommitteeSszRoot != bytes32(0), "LightClient: BLS committee unconfigured");
+        require(rlpHeaders.length >= ethFinalityDepthBlocks, "LightClient: chain shorter than K_ETH");
+        require(targetIndex < rlpHeaders.length, "LightClient: invalid targetIndex");
+
+        DecodedExecutionHeader[] memory decoded = new DecodedExecutionHeader[](rlpHeaders.length);
+        for (uint256 i = 0; i < rlpHeaders.length; i++) {
+            decoded[i] = decodeExecutionHeader(rlpHeaders[i]);
+            require(decoded[i].blockNumber >= 1, "LightClient: genesis header disallowed");
+            if (i > 0) {
+                require(
+                    decoded[i].blockNumber == decoded[i - 1].blockNumber + 1,
+                    "LightClient: non-contiguous blockNumber"
+                );
+                require(
+                    decoded[i].parentHash == decoded[i - 1].blockHash,
+                    "LightClient: broken parentHash link"
+                );
+            }
+        }
+
+        DecodedExecutionHeader memory headHdr = decoded[rlpHeaders.length - 1];
+        DecodedExecutionHeader memory targetHdr = decoded[targetIndex];
+        require(
+            (headHdr.blockNumber - targetHdr.blockNumber + 1) >= ethFinalityDepthBlocks,
+            "LightClient: insufficient L1 finality lag"
+        );
+        require(
+            uint256(blsAtt.executionBlockNumber) == headHdr.blockNumber &&
+                blsAtt.executionBlockHash == headHdr.blockHash &&
+                blsAtt.executionStateRoot == headHdr.stateRoot,
+            "LightClient: SSZ execution payload mismatch"
+        );
+
+        (bytes32 beaconHeaderRoot, bytes32 signingRoot) =
+            EthereumBeaconBlsVerifier.verifyMainnetBeaconBls(blsSyncCommitteeSszRoot, blsAtt);
+
+        for (uint256 i = 0; i <= targetIndex; i++) {
+            if ((headHdr.blockNumber - decoded[i].blockNumber + 1) >= ethFinalityDepthBlocks) {
+                _recordFinalizedHeader(decoded[i], headHdr.blockNumber);
+            }
+        }
+
+        emit BeaconBlsCheckpointFinalized(
+            targetHdr.blockNumber,
+            beaconHeaderRoot,
+            signingRoot,
+            headHdr.blockNumber
+        );
     }
 
     /**

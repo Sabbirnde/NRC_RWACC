@@ -1,6 +1,6 @@
 # RQ1–RQ5 Comparative Experiment Report
 
-Generated: 2026-12-03T20:18:05.036Z
+Generated: 2026-12-06T11:46:35.184Z
 
 ## 1. Deterministic Dual-EVM Scenario Matrix (42 Runs)
 
@@ -56,7 +56,7 @@ Generated: 2026-12-03T20:18:05.036Z
 | `POLICY_A_ORDER_TIME` | Happy Path (Guard Relayed) | 504794 | 429591 | 934385 |
 | `POLICY_B_TRANSFER_RECHECK` | Happy Path (Guard Relayed) | 538891 | 429603 | 968494 |
 | `POLICY_C_VERSIONED_EPOCH` | Happy Path (Guard Relayed) | 556234 | 429591 | 985825 |
-| `POLICY_C_VERSIONED_EPOCH` | Happy Path (EIP-712 + Attestation Proof) | 556234 | 620472 | 1176706 |
+| `POLICY_C_VERSIONED_EPOCH` | Happy Path (EIP-712 + Attestation Proof) | 556234 | 620492 | 1176726 |
 | `POLICY_B_TRANSFER_RECHECK` | Mid-Flight Revocation -> Refund (Guard Relayed) | 328616 | 414752 | 743368 |
 | `POLICY_C_VERSIONED_EPOCH` | Mid-Flight Revocation -> ABORT_FINAL (Guard Relayed) | 383307 | 414752 | 798059 |
 | `POLICY_C_VERSIONED_EPOCH` | Mid-Flight Revocation -> ABORT_FINAL (EIP-712 Proof) | 383307 | 602238 | 985545 |
@@ -125,7 +125,7 @@ Generated: 2026-12-03T20:18:05.036Z
 | Timelock Expiry During Hold / Congestion After Share Claim | `HTLC_ATOMIC_SWAP` | FAIL | S3_NoRefundAfterOwnershipTransfer | Asynchronous issuer review/congestion pushes Polygon claim past timelock T_lock; buyer refunds USDC after already claiming shares on Ethereum. |
 | All Adversarial Regimes (Mid-Flight Revocation, Post-Commit, Reorg, Hold) | `POLICY_C_VERSIONED_EPOCH` | PASS | - | Finality-aware monitor + (tradeId, authorityEpoch) decision records + proof-verified escrow decouple compliance holds from hashlock race conditions (satisfies S1-S5 & L1). |
 
-## 5. E5 Live Dual-EVM Property-Based Fuzzing (180 Traces, 6 Parallel Workers, 37344 ms)
+## 5. E5 Live Dual-EVM Property-Based Fuzzing (180 Traces, 6 Parallel Workers, 54443 ms)
 
 | Policy | Trials | Safety Pass [95% Wilson CI] | S1 | S2 | S3 | S4 | S5 | Reorgs | Forged Rej. | TLA+ Conformant |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
@@ -310,7 +310,7 @@ Generated: 2026-12-03T20:18:05.036Z
 
 ## 9. E9 Cross-Chain Commit Verification: L1 EIP-1186 MPT vs. BN254 ZK-SNARK vs. Witness Quorum (16 Seeded L1 Commits)
 
-- **ZK Verifier Deployment**: `923255` gas (VK Setup: `733806` gas); Header Oracle: `2-of-3 Witness L1 StateRoot Oracle`.
+- **ZK Verifier Deployment**: `923255` gas (VK Setup: `733818` gas); Header Oracle: `2-of-3 Witness L1 StateRoot Oracle`.
 
 | Mechanism | Trust Model | Header Sync Gas | Verify+Settle Gas | Total (1-tx) | Batch-16 Amortized | Calldata (B) | MPT Nodes (Acct/Slot) | Notes |
 |---|---|---:|---:|---:|---:|---:|---|---|
@@ -318,10 +318,11 @@ Generated: 2026-12-03T20:18:05.036Z
 | Witness Quorum (1-of-1) | 1 Trusted Issuer + 1 Witness | 0 | 275064 | 275064 | 275064 | 644 | - | Live 1-of-1 dual ECDSA quorum verification. |
 | Witness Quorum (2-of-3 CFT) | t=2/3 Issuer & Witness ECDSA | 0 | 290240 | 290240 | 290240 | 964 | - | Live 2-of-3 dual ECDSA quorum verification. |
 | Witness Quorum (5-of-7 BFT) | t=5/7 Issuer & Witness ECDSA | 0 | 336041 | 336041 | 336041 | 1924 | - | Live 5-of-7 dual ECDSA quorum verification. |
-| L1 EIP-1186 MPT Proof | Synced L1 stateRoot + Permissionless RLP Trie | 120141 | 773674 | 893815 | 781183 | 3908 | 3/8 | Live eth_getProof (3 acct + 4/4 storage RLP nodes after 16 commits). |
-| L1 MPT Exclusion Refund | Custodian + L1 MPT Non-Inclusion | 120141 | 535807 | 655948 | 543316 | 2212 | 3/3 | Live eth_getProof non-inclusion proof confirming non-commit prior to refund. |
-| BN254 ZK-SNARK Proof | Synced L1 stateRoot + Poseidon Root (Circom Groth16) | 145837 | 579390 | 725227 | 588505 | 676 | - | Compiled Circom 2 (l1_state_inclusion.circom) + snarkjs Groth16 depth-8 Poseidon inclusion over seeded L1 commit leaves verified via EIP-196/197 ecPairing. |
-| Beacon ZK + L1 MPT | BN254 Sync-Committee + RLP Chain + MPT | 593700 | 710293 | 1303993 | 747399 | 3684 | 3/6 | Zero witness root trust: BN254 Beacon ZK proof + 3 real L1 RLP headers decoded on-chain (K_ETH=3) + EIP-1186 MPT. |
+| L1 EIP-1186 MPT Proof | Synced L1 stateRoot + Permissionless RLP Trie | 120161 | 773674 | 893835 | 781184 | 3908 | 3/8 | Live eth_getProof (3 acct + 4/4 storage RLP nodes after 16 commits). |
+| L1 MPT Exclusion Refund | Custodian + L1 MPT Non-Inclusion | 120161 | 535807 | 655968 | 543317 | 2212 | 3/3 | Live eth_getProof non-inclusion proof confirming non-commit prior to refund. |
+| BN254 ZK-SNARK Proof | Synced L1 stateRoot + Poseidon Root (Circom Groth16) | 145881 | 579390 | 725271 | 588508 | 676 | - | Compiled Circom 2 (l1_state_inclusion.circom) + snarkjs Groth16 depth-8 Poseidon inclusion over seeded L1 commit leaves verified via EIP-196/197 ecPairing. |
+| Beacon ZK + L1 MPT | BN254 Sync-Committee + RLP Chain + MPT | 593784 | 710359 | 1304143 | 747471 | 3684 | 3/6 | Zero witness root trust: 512-validator PSE-PPoT BN254 Beacon ZK proof + 3 real L1 RLP headers decoded on-chain (K_ETH=3) + EIP-1186 MPT. |
+| Mainnet BLS12-381 + MPT | EIP-2537 512 BLS12-381 + SSZ + RLP + MPT | 4777392 | 779687 | 5557079 | 1078274 | 4004 | 3/8 | Mainnet 512 BLS12-381 (EIP-2537 0x0c/0x0d/0x0f/0x11, 342/512 signers, 69476 B sync calldata) + SSZ + MPT. |
 
 ## 10. E10 Systematic RQ2 Evidence-Field Ablation Matrix (15 Cases: 2 Controls + 13 Ablations)
 

@@ -1,5 +1,5 @@
 {
-  "generatedAtIso": "2026-12-03T20:18:05.033Z",
+  "generatedAtIso": "2026-12-06T11:46:35.177Z",
   "results": [
     {
       "scenarioId": "SCENARIO_1_HAPPY_PATH",
@@ -656,8 +656,8 @@
       "channel": "EIP712_PROOF",
       "scenario": "Happy Path (EIP-712 + Attestation Proof)",
       "ethereumGas": 556234,
-      "polygonGas": 620472,
-      "totalGas": 1176706,
+      "polygonGas": 620492,
+      "totalGas": 1176726,
       "operations": [
         {
           "chain": "ETHEREUM",
@@ -685,7 +685,7 @@
           "operation": "submitL1StateRootWithQuorum",
           "policyId": "POLICY_C_VERSIONED_EPOCH",
           "tradeId": "GAS-HAPPY-POLICY_C_VERSIONED_EPOCH-EIP712_PROOF",
-          "gasUsed": 152547
+          "gasUsed": 152567
         },
         {
           "chain": "POLYGON_POS",
@@ -820,14 +820,14 @@
           "operation": "submitL1StateRootWithQuorum",
           "policyId": "POLICY_C_VERSIONED_EPOCH",
           "tradeId": "GAS-ABORT-POLICY_C_VERSIONED_EPOCH-EIP712_PROOF",
-          "gasUsed": 152559
+          "gasUsed": 152579
         },
         {
           "chain": "POLYGON_POS",
           "operation": "refundBuyerWithProof",
           "policyId": "POLICY_C_VERSIONED_EPOCH",
           "tradeId": "GAS-ABORT-POLICY_C_VERSIONED_EPOCH-EIP712_PROOF",
-          "gasUsed": 268220
+          "gasUsed": 268200
         }
       ]
     }
@@ -903,6 +903,7 @@
         "safetyCi95High": 0.6221,
         "s1ViolationRate": 0,
         "s2ViolationRate": 0.201,
+        "s2ViolationCount": 201,
         "s3ViolationRate": 0,
         "s4ViolationRate": 0.263,
         "s5ViolationRate": 0,
@@ -922,6 +923,7 @@
         "safetyCi95High": 0.6427,
         "s1ViolationRate": 0,
         "s2ViolationRate": 0.097,
+        "s2ViolationCount": 97,
         "s3ViolationRate": 0.29,
         "s4ViolationRate": 0,
         "s5ViolationRate": 0.07,
@@ -941,6 +943,7 @@
         "safetyCi95High": 0.5608,
         "s1ViolationRate": 0.176,
         "s2ViolationRate": 0.294,
+        "s2ViolationCount": 294,
         "s3ViolationRate": 0.176,
         "s4ViolationRate": 0,
         "s5ViolationRate": 0,
@@ -960,6 +963,7 @@
         "safetyCi95High": 1,
         "s1ViolationRate": 0,
         "s2ViolationRate": 0,
+        "s2ViolationCount": 0,
         "s3ViolationRate": 0,
         "s4ViolationRate": 0,
         "s5ViolationRate": 0,
@@ -3664,7 +3668,7 @@
     },
     "workersUsed": 6,
     "totalLiveEvmTraces": 180,
-    "totalDurationMs": 37344,
+    "totalDurationMs": 54443,
     "summaries": [
       {
         "policyId": "POLICY_A_ORDER_TIME",
@@ -3685,7 +3689,7 @@
         "livenessSettledCount": 57,
         "safeHoldCount": 3,
         "tlaConformanceMatched": true,
-        "durationMs": 59267,
+        "durationMs": 96736,
         "sampleViolations": [
           {
             "trialIndex": 0,
@@ -3792,7 +3796,7 @@
         "livenessSettledCount": 60,
         "safeHoldCount": 0,
         "tlaConformanceMatched": true,
-        "durationMs": 54438,
+        "durationMs": 80590,
         "sampleViolations": [
           {
             "trialIndex": 0,
@@ -3900,7 +3904,7 @@
         "livenessSettledCount": 54,
         "safeHoldCount": 6,
         "tlaConformanceMatched": true,
-        "durationMs": 69125,
+        "durationMs": 86190,
         "sampleViolations": []
       }
     ],
@@ -4431,6 +4435,7 @@
           "safetyCi95High": 0.6479,
           "s1ViolationRate": 0,
           "s2ViolationRate": 0.19,
+          "s2ViolationCount": 95,
           "s3ViolationRate": 0,
           "s4ViolationRate": 0.254,
           "s5ViolationRate": 0,
@@ -4450,6 +4455,7 @@
           "safetyCi95High": 0.6401,
           "s1ViolationRate": 0,
           "s2ViolationRate": 0.104,
+          "s2ViolationCount": 52,
           "s3ViolationRate": 0.298,
           "s4ViolationRate": 0,
           "s5ViolationRate": 0.074,
@@ -4469,6 +4475,7 @@
           "safetyCi95High": 0.5615,
           "s1ViolationRate": 0.194,
           "s2ViolationRate": 0.288,
+          "s2ViolationCount": 144,
           "s3ViolationRate": 0.194,
           "s4ViolationRate": 0,
           "s5ViolationRate": 0,
@@ -4488,6 +4495,7 @@
           "safetyCi95High": 0.9862,
           "s1ViolationRate": 0,
           "s2ViolationRate": 0.024,
+          "s2ViolationCount": 12,
           "s3ViolationRate": 0,
           "s4ViolationRate": 0,
           "s5ViolationRate": 0.024,
@@ -4517,6 +4525,7 @@
           "safetyCi95High": 0.6284,
           "s1ViolationRate": 0,
           "s2ViolationRate": 0.204,
+          "s2ViolationCount": 102,
           "s3ViolationRate": 0,
           "s4ViolationRate": 0.262,
           "s5ViolationRate": 0,
@@ -4536,6 +4545,7 @@
           "safetyCi95High": 0.6186,
           "s1ViolationRate": 0,
           "s2ViolationRate": 0.102,
+          "s2ViolationCount": 51,
           "s3ViolationRate": 0.322,
           "s4ViolationRate": 0,
           "s5ViolationRate": 0.082,
@@ -4555,6 +4565,7 @@
           "safetyCi95High": 0.5832,
           "s1ViolationRate": 0.168,
           "s2ViolationRate": 0.292,
+          "s2ViolationCount": 146,
           "s3ViolationRate": 0.168,
           "s4ViolationRate": 0,
           "s5ViolationRate": 0,
@@ -4574,6 +4585,7 @@
           "safetyCi95High": 1,
           "s1ViolationRate": 0,
           "s2ViolationRate": 0,
+          "s2ViolationCount": 0,
           "s3ViolationRate": 0,
           "s4ViolationRate": 0,
           "s5ViolationRate": 0,
@@ -4603,6 +4615,7 @@
           "safetyCi95High": 0.6284,
           "s1ViolationRate": 0,
           "s2ViolationRate": 0.204,
+          "s2ViolationCount": 102,
           "s3ViolationRate": 0,
           "s4ViolationRate": 0.262,
           "s5ViolationRate": 0,
@@ -4622,6 +4635,7 @@
           "safetyCi95High": 0.6186,
           "s1ViolationRate": 0,
           "s2ViolationRate": 0.102,
+          "s2ViolationCount": 51,
           "s3ViolationRate": 0.322,
           "s4ViolationRate": 0,
           "s5ViolationRate": 0.082,
@@ -4641,6 +4655,7 @@
           "safetyCi95High": 0.5832,
           "s1ViolationRate": 0.168,
           "s2ViolationRate": 0.292,
+          "s2ViolationCount": 146,
           "s3ViolationRate": 0.168,
           "s4ViolationRate": 0,
           "s5ViolationRate": 0,
@@ -4660,6 +4675,7 @@
           "safetyCi95High": 1,
           "s1ViolationRate": 0,
           "s2ViolationRate": 0,
+          "s2ViolationCount": 0,
           "s3ViolationRate": 0,
           "s4ViolationRate": 0,
           "s5ViolationRate": 0,
@@ -4689,6 +4705,7 @@
           "safetyCi95High": 0.6284,
           "s1ViolationRate": 0,
           "s2ViolationRate": 0.204,
+          "s2ViolationCount": 102,
           "s3ViolationRate": 0,
           "s4ViolationRate": 0.262,
           "s5ViolationRate": 0,
@@ -4708,6 +4725,7 @@
           "safetyCi95High": 0.6186,
           "s1ViolationRate": 0,
           "s2ViolationRate": 0.102,
+          "s2ViolationCount": 51,
           "s3ViolationRate": 0.322,
           "s4ViolationRate": 0,
           "s5ViolationRate": 0.082,
@@ -4727,6 +4745,7 @@
           "safetyCi95High": 0.5832,
           "s1ViolationRate": 0.168,
           "s2ViolationRate": 0.292,
+          "s2ViolationCount": 146,
           "s3ViolationRate": 0.168,
           "s4ViolationRate": 0,
           "s5ViolationRate": 0,
@@ -4746,6 +4765,7 @@
           "safetyCi95High": 1,
           "s1ViolationRate": 0,
           "s2ViolationRate": 0,
+          "s2ViolationCount": 0,
           "s3ViolationRate": 0,
           "s4ViolationRate": 0,
           "s5ViolationRate": 0,
@@ -4761,7 +4781,7 @@
     }
   ],
   "quorumBenchmark": {
-    "generatedAtIso": "2026-12-03T20:16:32.645Z",
+    "generatedAtIso": "2026-12-06T11:43:16.533Z",
     "trialsPerConfig": 2000,
     "rows": [
       {
@@ -4893,7 +4913,7 @@
     ]
   },
   "rq5Extension": {
-    "generatedAtIso": "2026-12-03T20:17:34.870Z",
+    "generatedAtIso": "2026-12-06T11:44:50.922Z",
     "holdTimeoutBlocks": 20,
     "scenarios": [
       {
@@ -5368,7 +5388,7 @@
         "safetyPassed": true,
         "livenessResolved": true,
         "violatedInvariants": [],
-        "escalationGasTotal": 885401,
+        "escalationGasTotal": 885369,
         "notes": "Off-chain L1 messages dropped -> Guard stalled pre-timeout; cross-policy MPT timeout recovered PAID."
       },
       {
@@ -5387,7 +5407,7 @@
         "safetyPassed": true,
         "livenessResolved": true,
         "violatedInvariants": [],
-        "escalationGasTotal": 899978,
+        "escalationGasTotal": 899966,
         "notes": "Off-chain L1 messages dropped -> held safely, then settled PAID directly via on-chain L1 MPT proof."
       },
       {
@@ -5415,11 +5435,11 @@
     ]
   },
   "stateProofBenchmark": {
-    "generatedAtIso": "2026-12-03T20:17:56.157Z",
+    "generatedAtIso": "2026-12-06T11:46:03.140Z",
     "seededL1TrieTrades": 16,
     "witnessHeaderCommittee": "2-of-3 Witness L1 StateRoot Oracle",
     "zkDeployGas": 923255,
-    "zkVkSetupGas": 733806,
+    "zkVkSetupGas": 733818,
     "rows": [
       {
         "mechanismId": "GUARD_RELAYED",
@@ -5481,11 +5501,11 @@
         "mechanismId": "L1_MPT_STORAGE_PROOF",
         "label": "L1 EIP-1186 MPT Proof",
         "trustModel": "Synced L1 stateRoot + Permissionless RLP Trie",
-        "headerSyncGas": 120141,
+        "headerSyncGas": 120161,
         "verifySettleGas": 773674,
-        "totalSingleTxGas": 893815,
-        "amortizedBatch4Gas": 803709,
-        "amortizedBatch16Gas": 781183,
+        "totalSingleTxGas": 893835,
+        "amortizedBatch4Gas": 803714,
+        "amortizedBatch16Gas": 781184,
         "calldataBytes": 3908,
         "mptAccountNodes": 3,
         "mptStorageNodes": 8,
@@ -5495,11 +5515,11 @@
         "mechanismId": "L1_MPT_EXCLUSION_REFUND",
         "label": "L1 MPT Exclusion Refund",
         "trustModel": "Custodian + L1 MPT Non-Inclusion",
-        "headerSyncGas": 120141,
+        "headerSyncGas": 120161,
         "verifySettleGas": 535807,
-        "totalSingleTxGas": 655948,
-        "amortizedBatch4Gas": 565842,
-        "amortizedBatch16Gas": 543316,
+        "totalSingleTxGas": 655968,
+        "amortizedBatch4Gas": 565847,
+        "amortizedBatch16Gas": 543317,
         "calldataBytes": 2212,
         "mptAccountNodes": 3,
         "mptStorageNodes": 3,
@@ -5509,11 +5529,11 @@
         "mechanismId": "L1_ZK_SNARK_BN254",
         "label": "BN254 ZK-SNARK Proof",
         "trustModel": "Synced L1 stateRoot + Poseidon Root (Circom Groth16)",
-        "headerSyncGas": 145837,
+        "headerSyncGas": 145881,
         "verifySettleGas": 579390,
-        "totalSingleTxGas": 725227,
-        "amortizedBatch4Gas": 615849,
-        "amortizedBatch16Gas": 588505,
+        "totalSingleTxGas": 725271,
+        "amortizedBatch4Gas": 615860,
+        "amortizedBatch16Gas": 588508,
         "calldataBytes": 676,
         "mptAccountNodes": null,
         "mptStorageNodes": null,
@@ -5523,20 +5543,34 @@
         "mechanismId": "L1_BEACON_ZK_AND_MPT",
         "label": "Beacon ZK + L1 MPT",
         "trustModel": "BN254 Sync-Committee + RLP Chain + MPT",
-        "headerSyncGas": 593700,
-        "verifySettleGas": 710293,
-        "totalSingleTxGas": 1303993,
-        "amortizedBatch4Gas": 858718,
-        "amortizedBatch16Gas": 747399,
+        "headerSyncGas": 593784,
+        "verifySettleGas": 710359,
+        "totalSingleTxGas": 1304143,
+        "amortizedBatch4Gas": 858805,
+        "amortizedBatch16Gas": 747471,
         "calldataBytes": 3684,
         "mptAccountNodes": 3,
         "mptStorageNodes": 6,
-        "proverSourceNote": "Zero witness root trust: BN254 Beacon ZK proof + 3 real L1 RLP headers decoded on-chain (K_ETH=3) + EIP-1186 MPT."
+        "proverSourceNote": "Zero witness root trust: 512-validator PSE-PPoT BN254 Beacon ZK proof + 3 real L1 RLP headers decoded on-chain (K_ETH=3) + EIP-1186 MPT."
+      },
+      {
+        "mechanismId": "L1_BEACON_BLS12381_AND_MPT",
+        "label": "Mainnet BLS12-381 + MPT",
+        "trustModel": "EIP-2537 512 BLS12-381 + SSZ + RLP + MPT",
+        "headerSyncGas": 4777392,
+        "verifySettleGas": 779687,
+        "totalSingleTxGas": 5557079,
+        "amortizedBatch4Gas": 1974035,
+        "amortizedBatch16Gas": 1078274,
+        "calldataBytes": 4004,
+        "mptAccountNodes": 3,
+        "mptStorageNodes": 8,
+        "proverSourceNote": "Mainnet 512 BLS12-381 (EIP-2537 0x0c/0x0d/0x0f/0x11, 342/512 signers, 69476 B sync calldata) + SSZ + MPT."
       }
     ]
   },
   "rq2Ablation": {
-    "generatedAtIso": "2026-12-03T20:18:04.906Z",
+    "generatedAtIso": "2026-12-06T11:46:34.921Z",
     "totalCases": 15,
     "controlCases": 2,
     "ablatedCases": 13,
@@ -5559,7 +5593,7 @@
         "runtimeRejectionSummary": "Policy C: finalized share transfer committed at authorized epoch 1 (S1-S5 satisfied).",
         "safetyPreserved": true,
         "ethGasUsed": 556222,
-        "polGasUsed": 438973
+        "polGasUsed": 439005
       },
       {
         "caseId": "RQ2_CTRL_REFUND_COMPLETE",
@@ -5574,7 +5608,7 @@
         "runtimeRejectionSummary": "Policy C: finalized ABORT_FINAL at authority epoch 2 with confirmed no share transfer.",
         "safetyPreserved": true,
         "ethGasUsed": 289873,
-        "polGasUsed": 386559
+        "polGasUsed": 386591
       },
       {
         "caseId": "RQ2_PAY_OMIT_WITNESS_ATTESTATION",

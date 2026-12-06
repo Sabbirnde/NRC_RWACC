@@ -5,6 +5,8 @@ import { expect } from "chai";
 import { ethers } from "hardhat";
 import * as snarkjs from "snarkjs";
 import { buildPoseidon } from "circomlibjs";
+import { bls12_381 } from "@noble/curves/bls12-381";
+import { sha256 } from "@noble/hashes/sha256";
 import type {
   CrossChainSettlementEscrow,
   IssuerAuthorityRegistry,
@@ -1494,6 +1496,7 @@ describe("Cross-Chain RWA Settlement Contracts (Ethereum + Polygon PoS)", functi
   });
 
   it("EthereumL1LightClient: verifies compiled Circom 2 Beacon ZK proof + real RLP header chain + K_ETH/K_POL/maturity lag and blocks witness bypass in strict mode", async function () {
+    this.timeout(180_000);
     const { registry, fundShare, usdc, escrow, issuerAdmin, buyer, seller, guard, attacker, shares, usdcAmount } =
       await deployFixture();
     await escrow.setTrustedSigners(issuerAdmin.address, guard.address);
@@ -1517,15 +1520,45 @@ describe("Cross-Chain RWA Settlement Contracts (Ethereum + Polygon PoS)", functi
 
     const poseidon = await buildPoseidon();
     const pHash = (vals: bigint[]) => poseidon.F.toObject(poseidon(vals)) as bigint;
-    const commKeys = Array.from({ length: 8 }, (_, idx) =>
-      BigInt(ethers.id(`TEST_BEACON_VALIDATOR_${idx}`)) & ((1n << 248n) - 1n)
-    );
-    const commRootVal = pHash(commKeys);
-    const commRoot = ethers.toBeHex(commRootVal, 32);
+    const derive512Committee = (prefix: string) => {
+      const keys = Array.from({ length: 512 }, (_, idx) =>
+        BigInt(ethers.id(`${prefix}#validator-${idx}`)) & ((1n << 248n) - 1n)
+      );
+      const midHashes = Array.from({ length: 32 }, (_, g) => pHash(keys.slice(g * 16, (g + 1) * 16)));
+      const rootVal = pHash([pHash(midHashes.slice(0, 16)), pHash(midHashes.slice(16, 32))]);
+      return { keys, rootVal, rootHex: ethers.toBeHex(rootVal, 32) };
+    };
+    const comm512 = derive512Committee("TEST_BEACON_VALIDATOR");
+    const commKeys = comm512.keys;
+    const commRootVal = comm512.rootVal;
+    const commRoot = comm512.rootHex;
+    const bits512 = Array.from({ length: 512 }, (_, i) => (i < 342 ? 1 : 0));
+    let maskLo = 0n;
+    let maskHi = 0n;
+    let maskTail = 0n;
+    for (let i = 0; i < 248; i++) {
+      if (bits512[i]) maskLo |= 1n << BigInt(i);
+      if (bits512[248 + i]) maskHi |= 1n << BigInt(i);
+    }
+    for (let i = 0; i < 16; i++) {
+      if (bits512[496 + i]) maskTail |= 1n << BigInt(i);
+    }
 
-    const makeBeaconProof = async (pubInputs: bigint[]) => {
+    const makeBeaconProof = async (
+      pubInputs: bigint[],
+      signerKeys: bigint[] = commKeys,
+      signerRootVal: bigint = commRootVal
+    ) => {
       const msgHash1 = pHash(pubInputs.slice(0, 6));
-      const binding = pHash([msgHash1, pubInputs[6], pubInputs[7], commRootVal]);
+      const binding = pHash([
+        msgHash1,
+        pubInputs[6],
+        pubInputs[7],
+        signerRootVal,
+        maskLo,
+        maskHi,
+        maskTail,
+      ]);
       const { proof } = await snarkjs.groth16.fullProve(
         {
           arg0: pubInputs[0].toString(),
@@ -1536,8 +1569,8 @@ describe("Cross-Chain RWA Settlement Contracts (Ethereum + Polygon PoS)", functi
           arg5: pubInputs[5].toString(),
           arg6: pubInputs[6].toString(),
           arg7: pubInputs[7].toString(),
-          committeeMemberKeys: commKeys.map((k) => k.toString()),
-          participationBits: [1, 1, 1, 1, 1, 1, 1, 0],
+          committeeMemberKeys: signerKeys.map((k) => k.toString()),
+          participationBits: bits512,
           attestationBinding: binding.toString(),
         },
         beaconWasmPath,
@@ -1716,11 +1749,9 @@ describe("Cross-Chain RWA Settlement Contracts (Ethereum + Polygon PoS)", functi
     ).to.emit(escrow, "OnChainReceipt");
     expect((await escrow.getReceipt(tradeId)).outcome).to.equal(1);
 
-    // Sync-committee rotation verified on-chain via compiled Circom BN254 ZK proof
-    const newCommKeys = Array.from({ length: 8 }, (_, idx) =>
-      BigInt(ethers.id(`TEST_BEACON_ROTATED_V2_${idx}`)) & ((1n << 248n) - 1n)
-    );
-    const newCommRoot = ethers.toBeHex(pHash(newCommKeys), 32);
+    // Sync-committee rotation verified on-chain via compiled Circom BN254 ZK proof (512 validators)
+    const rotComm512 = derive512Committee("TEST_BEACON_ROTATED_V2");
+    const newCommRoot = rotComm512.rootHex;
     const rotProof = await makeBeaconProof([
       BigInt(commRoot) >> 128n, BigInt(commRoot) & mask128,
       BigInt(newCommRoot) >> 128n, BigInt(newCommRoot) & mask128,
@@ -1730,6 +1761,270 @@ describe("Cross-Chain RWA Settlement Contracts (Ethereum + Polygon PoS)", functi
       lightClient.rotateSyncCommittee(newCommRoot, 2n, rotProof.a, rotProof.b, rotProof.c)
     ).to.emit(lightClient, "SyncCommitteeRotated");
     expect(await lightClient.syncCommitteeRoot()).to.equal(newCommRoot);
+  });
+
+  it("EthereumL1LightClient (EIP-2537 BLS12-381): verifies 512-validator sync committee, RFC 9380 hash_to_curve, SSZ branches, negative quorum/forgery gates, and settles PAID via MPT", async function () {
+    this.timeout(180_000);
+    const { registry, fundShare, usdc, escrow, issuerAdmin, buyer, seller, guard, attacker, shares, usdcAmount } =
+      await deployFixture();
+    await escrow.setTrustedSigners(issuerAdmin.address, guard.address);
+
+    const { contractsRoot, manifest } = loadZkManifest();
+    const bCfg = manifest.circuits.beaconFinalityCheckpoint;
+    const ZkFactory = await ethers.getContractFactory("ZkStateProofVerifier");
+    const beaconZk = await ZkFactory.deploy();
+    const bVk = bCfg.evmVk;
+    await beaconZk.setVerifyingKey(
+      bVk.alpha1.map((x: string) => BigInt(x)),
+      bVk.beta2.map((r: string[]) => r.map((x: string) => BigInt(x))),
+      bVk.gamma2.map((r: string[]) => r.map((x: string) => BigInt(x))),
+      bVk.delta2.map((r: string[]) => r.map((x: string) => BigInt(x))),
+      bVk.ic.map((pt: string[]) => pt.map((x: string) => BigInt(x)))
+    );
+
+    const BLS_FR = bls12_381.fields.Fr.ORDER;
+    const ETH_DST = "BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_POP_";
+    const pairSha = (a: Uint8Array, b: Uint8Array) => {
+      const m = new Uint8Array(64);
+      m.set(a, 0);
+      m.set(b, 32);
+      return sha256(m);
+    };
+    const u64Le32 = (v: bigint) => {
+      const out = new Uint8Array(32);
+      let x = v;
+      for (let i = 0; i < 8; i++) {
+        out[i] = Number(x & 0xffn);
+        x >>= 8n;
+      }
+      return out;
+    };
+    const fp48To64 = (v: bigint) => {
+      const out = new Uint8Array(64);
+      let x = v;
+      for (let i = 63; i >= 16; i--) {
+        out[i] = Number(x & 0xffn);
+        x >>= 8n;
+      }
+      return out;
+    };
+    const encG1 = (pt: { toAffine(): { x: bigint; y: bigint } }) => {
+      const aff = pt.toAffine();
+      const out = new Uint8Array(128);
+      out.set(fp48To64(aff.x), 0);
+      out.set(fp48To64(aff.y), 64);
+      return out;
+    };
+    const encG2 = (pt: {
+      toAffine(): { x: { c0: bigint; c1: bigint }; y: { c0: bigint; c1: bigint } };
+    }) => {
+      const aff = pt.toAffine();
+      const out = new Uint8Array(256);
+      out.set(fp48To64(aff.x.c0), 0);
+      out.set(fp48To64(aff.x.c1), 64);
+      out.set(fp48To64(aff.y.c0), 128);
+      out.set(fp48To64(aff.y.c1), 192);
+      return out;
+    };
+
+    // Derive 512 real BLS12-381 SyncCommittee keypairs + SSZ SHA-256 tree root
+    const sks: bigint[] = [];
+    const unpacked = new Uint8Array(512 * 128);
+    let pkLayer: Uint8Array[] = [];
+    let aggPkPt = bls12_381.G1.ProjectivePoint.ZERO;
+    for (let i = 0; i < 512; i++) {
+      const sk = (BigInt(ethers.id(`MAINNET_BLS_TEST_VALIDATOR_${i}`)) % (BLS_FR - 1n)) + 1n;
+      const pkPt = bls12_381.G1.ProjectivePoint.BASE.multiply(sk);
+      const pk48 = pkPt.toRawBytes(true);
+      sks.push(sk);
+      unpacked.set(encG1(pkPt), i * 128);
+      aggPkPt = aggPkPt.add(pkPt);
+      const padded64 = new Uint8Array(64);
+      padded64.set(pk48, 0);
+      pkLayer.push(sha256(padded64));
+    }
+    let cur = pkLayer;
+    while (cur.length > 1) {
+      const nxt: Uint8Array[] = [];
+      for (let j = 0; j < cur.length; j += 2) nxt.push(pairSha(cur[j], cur[j + 1]));
+      cur = nxt;
+    }
+    const aggPk48 = aggPkPt.toRawBytes(true);
+    const aggPad64 = new Uint8Array(64);
+    aggPad64.set(aggPk48, 0);
+    const blsCommRoot = ethers.hexlify(pairSha(cur[0], sha256(aggPad64)));
+
+    const LightClientFactory = await ethers.getContractFactory("EthereumL1LightClient");
+    const lightClient = await LightClientFactory.deploy(
+      await beaconZk.getAddress(),
+      ethers.id("BLS_TEST_POSEIDON_ROOT"),
+      1n,
+      3n
+    );
+    await lightClient.setBlsSyncCommittee(blsCommRoot, 1n);
+    expect(await lightClient.blsSyncCommitteeSszRoot()).to.equal(blsCommRoot);
+
+    const fundShareAddr = await fundShare.getAddress();
+    const escrowAddr = await escrow.getAddress();
+    await escrow.setL1ProofConfig(fundShareAddr, 7, ethers.ZeroAddress);
+    await escrow.setL1FinalityConfig(3, 1, 0, await lightClient.getAddress(), true);
+
+    const tradeId = ethers.id("TRADE-BLS12381-512-001");
+    const epoch = await registry.authorityEpoch();
+    await registry.connect(issuerAdmin).authorizeOrder(tradeId, buyer.address, seller.address, shares, usdcAmount, 2);
+    await usdc.connect(buyer).approve(escrowAddr, usdcAmount);
+    await escrow.connect(buyer).fundEscrow(tradeId, seller.address, usdcAmount, 2, epoch);
+    const commitRcpt = await (await fundShare.connect(seller).executeTradeTransfer(tradeId)).wait();
+    const blkB = commitRcpt!.blockNumber;
+    await ethers.provider.send("hardhat_mine", ["0x2"]);
+
+    const toQ = (v: any) => (!v || v === "0x" || BigInt(v) === 0n ? "0x" : ethers.toBeArray(BigInt(v)));
+    const encodeRlpHeader = (b: any) => {
+      const fields: any[] = [
+        b.parentHash, b.sha3Uncles, b.miner, b.stateRoot, b.transactionsRoot,
+        b.receiptsRoot, b.logsBloom, toQ(b.difficulty), toQ(b.number),
+        toQ(b.gasLimit), toQ(b.gasUsed), toQ(b.timestamp), b.extraData, b.mixHash, b.nonce,
+      ];
+      if (b.baseFeePerGas !== undefined && b.baseFeePerGas !== null) fields.push(toQ(b.baseFeePerGas));
+      if (b.withdrawalsRoot !== undefined && b.withdrawalsRoot !== null) fields.push(b.withdrawalsRoot);
+      if (b.blobGasUsed !== undefined && b.blobGasUsed !== null) fields.push(toQ(b.blobGasUsed));
+      if (b.excessBlobGas !== undefined && b.excessBlobGas !== null) fields.push(toQ(b.excessBlobGas));
+      if (b.parentBeaconBlockRoot !== undefined && b.parentBeaconBlockRoot !== null) fields.push(b.parentBeaconBlockRoot);
+      if (b.requestsHash !== undefined && b.requestsHash !== null) fields.push(b.requestsHash);
+      return ethers.encodeRlp(fields);
+    };
+    const rawB = await ethers.provider.send("eth_getBlockByNumber", [ethers.toQuantity(blkB), false]);
+    const rawB1 = await ethers.provider.send("eth_getBlockByNumber", [ethers.toQuantity(blkB + 1), false]);
+    const rawB2 = await ethers.provider.send("eth_getBlockByNumber", [ethers.toQuantity(blkB + 2), false]);
+    const rlpHeaders = [encodeRlpHeader(rawB), encodeRlpHeader(rawB1), encodeRlpHeader(rawB2)];
+
+    const sszBranch = (leaves: Uint8Array[], targetIdx: number) => {
+      const branch: string[] = [];
+      let idx = targetIdx;
+      let layer = leaves.slice();
+      while (layer.length > 1) {
+        branch.push(ethers.hexlify(layer[idx ^ 1]));
+        const nxt: Uint8Array[] = [];
+        for (let j = 0; j < layer.length; j += 2) nxt.push(pairSha(layer[j], layer[j + 1]));
+        layer = nxt;
+        idx >>= 1;
+      }
+      return { root: layer[0], gindex: BigInt(leaves.length + targetIdx), branch };
+    };
+    const makeBlsAtt = (quorumCount: number, corruptSig = false, corruptBranch = false) => {
+      const epLeaves = Array.from({ length: 32 }, (_, k) => sha256(ethers.toUtf8Bytes(`bls-body-${k}`)));
+      epLeaves[18] = ethers.getBytes(rawB2.stateRoot);
+      epLeaves[22] = u64Le32(BigInt(blkB + 2));
+      epLeaves[28] = ethers.getBytes(rawB2.hash);
+      const st = sszBranch(epLeaves, 18);
+      const bn = sszBranch(epLeaves, 22);
+      const bh = sszBranch(epLeaves, 28);
+      if (corruptBranch) st.branch[0] = ethers.id("BROKEN_SSZ_BRANCH");
+
+      const bits64 = new Uint8Array(64);
+      let sumSk = 0n;
+      for (let i = 0; i < quorumCount; i++) {
+        bits64[i >> 3] |= 1 << (i & 7);
+        sumSk = (sumSk + sks[i]) % BLS_FR;
+      }
+      const slot = BigInt(8_800_000 + blkB + 2);
+      const proposerIndex = 42n;
+      const parentRoot = ethers.getBytes(ethers.id("bls-parent"));
+      const stateRootB = ethers.getBytes(ethers.id("bls-state"));
+      const domainBytes = ethers.getBytes(ethers.id("DOMAIN_SYNC_COMMITTEE_TEST"));
+      const hdrRoot = pairSha(
+        pairSha(pairSha(u64Le32(slot), u64Le32(proposerIndex)), pairSha(parentRoot, stateRootB)),
+        pairSha(pairSha(st.root, new Uint8Array(32)), pairSha(new Uint8Array(32), new Uint8Array(32)))
+      );
+      const signingRoot = pairSha(hdrRoot, domainBytes);
+      const sigScalar = corruptSig ? (sumSk + 12345n) % BLS_FR : sumSk;
+      const sigPt = bls12_381.G2.hashToCurve(signingRoot, { DST: ETH_DST }).multiply(sigScalar);
+
+      return {
+        slot,
+        proposerIndex,
+        parentRoot: ethers.hexlify(parentRoot),
+        beaconStateRoot: ethers.hexlify(stateRootB),
+        bodyRoot: ethers.hexlify(st.root),
+        syncCommitteeDomain: ethers.hexlify(domainBytes),
+        executionBlockNumber: BigInt(blkB + 2),
+        executionBlockHash: rawB2.hash,
+        executionStateRoot: rawB2.stateRoot,
+        stateRootGIndex: st.gindex,
+        stateRootBranch: st.branch,
+        blockHashGIndex: bh.gindex,
+        blockHashBranch: bh.branch,
+        blockNumberGIndex: bn.gindex,
+        blockNumberBranch: bn.branch,
+        syncCommitteeBits64: ethers.hexlify(bits64),
+        pubkeysUncompressed: ethers.hexlify(unpacked),
+        committeeAggPubkey48: ethers.hexlify(aggPk48),
+        aggregateSignature256: ethers.hexlify(encG2(sigPt)),
+      };
+    };
+
+    // Negative gate 1: 341/512 quorum MUST revert with BlsQuorumNotMet
+    await expect(
+      lightClient.submitBeaconBls12381HeaderChain(rlpHeaders, 0, makeBlsAtt(341))
+    ).to.be.revertedWithCustomError(lightClient, "BlsQuorumNotMet");
+
+    // Negative gate 2: corrupted SSZ execution branch MUST revert with BlsExecutionSszProofFailed
+    await expect(
+      lightClient.submitBeaconBls12381HeaderChain(rlpHeaders, 0, makeBlsAtt(342, false, true))
+    ).to.be.revertedWithCustomError(lightClient, "BlsExecutionSszProofFailed");
+
+    // Negative gate 3: forged aggregate BLS12-381 signature MUST revert with BlsPairingCheckFailed
+    await expect(
+      lightClient.submitBeaconBls12381HeaderChain(rlpHeaders, 0, makeBlsAtt(342, true, false))
+    ).to.be.revertedWithCustomError(lightClient, "BlsPairingCheckFailed");
+
+    // Positive: 342/512 mainnet BLS12-381 + RFC 9380 + SSZ + RLP K_ETH=3 succeeds!
+    await expect(
+      lightClient.submitBeaconBls12381HeaderChain(rlpHeaders, 0, makeBlsAtt(342))
+    ).to.emit(lightClient, "BeaconBlsCheckpointFinalized");
+
+    const lcInfo = await lightClient.getFinalizedBlockInfo(blkB, rawB.hash);
+    expect(lcInfo.finalized).to.equal(true);
+    expect(lcInfo.stateRoot).to.equal(rawB.stateRoot);
+
+    const network = await ethers.provider.getNetwork();
+    const issuerSig = await issuerAdmin.signTypedData(
+      {
+        name: "RWACrossChainSettlementEscrow",
+        version: "1",
+        chainId: network.chainId,
+        verifyingContract: escrowAddr,
+      },
+      {
+        VersionedTradeDecision: [
+          { name: "tradeId", type: "bytes32" },
+          { name: "buyer", type: "address" },
+          { name: "seller", type: "address" },
+          { name: "usdcAmount", type: "uint256" },
+          { name: "authorityEpoch", type: "uint256" },
+          { name: "decision", type: "uint8" },
+        ],
+      },
+      { tradeId, buyer: buyer.address, seller: seller.address, usdcAmount, authorityEpoch: epoch, decision: 1 }
+    );
+    const coder = ethers.AbiCoder.defaultAbiCoder();
+    const baseSlot = ethers.keccak256(coder.encode(["bytes32", "uint256"], [tradeId, 7n]));
+    const epochSlot = ethers.toBeHex(BigInt(baseSlot) + 1n, 32);
+    const mptProof = await ethers.provider.send("eth_getProof", [
+      fundShareAddr,
+      [baseSlot, epochSlot],
+      ethers.toQuantity(blkB),
+    ]);
+    await expect(
+      escrow.connect(attacker).paySellerWithMptProof(tradeId, epoch, ethers.id("ev-bls-ok"), [issuerSig], {
+        ethBlockNumber: blkB,
+        accountProof: mptProof.accountProof,
+        committedSlotProof: mptProof.storageProof[0].proof,
+        commitEpochSlotProof: mptProof.storageProof[1].proof,
+      })
+    ).to.emit(escrow, "OnChainReceipt");
+    expect((await escrow.getReceipt(tradeId)).outcome).to.equal(1);
+    void contractsRoot;
   });
 
   it("On-chain HOLD_REVIEW checkpointing: records Guard/Proof/Quorum hold state before escalation and clears active flag upon settlement", async function () {

@@ -23,6 +23,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+import sany_tla_compiler as stc
+
 from z3 import (
     And,
     ArraySort,
@@ -1566,6 +1568,212 @@ def check_sat_finite(
     }
 
 
+def run_sany_bijection_checks(
+    sup: Any,
+    check_unsat_fn: Any,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Run direct SANY XML-AST -> Z3 proof + formal bijection checks against manual formulas."""
+    sany_summary = stc.run_sany_unbounded_proof(emit_smt2=True, verbose=True)
+
+    xml_root = stc.export_sany_xml(stc.UNBOUNDED_TLA)
+    compiler = stc.SanyToZ3Compiler(xml_root)
+    ms = StateVars("eq_man", sup)
+    ss = stc.SanyStateVars("eq_sany", sup)
+    t_eq = Const("eq_t", Trade)
+    m_seq = Const("eq_m_sany", stc.MsgSort)
+
+    def _iso(val: Any, s_vals: list[Any], v_vals: list[Any]) -> Any:
+        out = v_vals[-1]
+        for sv, vv in reversed(list(zip(s_vals[:-1], v_vals[:-1]))):
+            out = If(val == sv, vv, out)
+        return out
+
+    dec_vi = lambda x: _iso(
+        x,
+        [stc.DecisionSort.DEC_NONE, stc.DecisionSort.DEC_COMMIT_AUTH, stc.DecisionSort.DEC_HOLD, stc.DecisionSort.DEC_ABORT_FINAL],
+        [DecisionSort.DEC_NONE, DecisionSort.DEC_COMMIT_AUTH, DecisionSort.DEC_HOLD, DecisionSort.DEC_ABORT_FINAL],
+    )
+    eth_vi = lambda x: _iso(
+        x,
+        [stc.EthStageSort.ETH_NONE, stc.EthStageSort.ETH_PENDING, stc.EthStageSort.ETH_FINAL],
+        [EthStageSort.ETH_NONE, EthStageSort.ETH_PENDING, EthStageSort.ETH_FINAL],
+    )
+    esc_vi = lambda x: _iso(
+        x,
+        [
+            stc.EscrowStageSort.ESC_UNFUNDED,
+            stc.EscrowStageSort.ESC_HELD_UNFINAL,
+            stc.EscrowStageSort.ESC_HELD_FINAL,
+            stc.EscrowStageSort.ESC_ESCALATED,
+            stc.EscrowStageSort.ESC_PAID,
+            stc.EscrowStageSort.ESC_REFUNDED,
+        ],
+        [
+            EscrowStageSort.ESC_UNFUNDED,
+            EscrowStageSort.ESC_HELD_UNFINAL,
+            EscrowStageSort.ESC_HELD_FINAL,
+            EscrowStageSort.ESC_ESCALATED,
+            EscrowStageSort.ESC_PAID,
+            EscrowStageSort.ESC_REFUNDED,
+        ],
+    )
+    ver_vi = lambda x: _iso(
+        x,
+        [stc.VerifiedSort.VER_NONE, stc.VerifiedSort.VER_COMMIT, stc.VerifiedSort.VER_ABORT, stc.VerifiedSort.VER_TIMEOUT_CANCEL],
+        [VerifiedSort.VER_NONE, VerifiedSort.VER_COMMIT, VerifiedSort.VER_ABORT, VerifiedSort.VER_TIMEOUT_CANCEL],
+    )
+    rec_vi = lambda x: _iso(
+        x,
+        [stc.ReceiptSort.REC_NONE, stc.ReceiptSort.REC_PAID, stc.ReceiptSort.REC_REFUNDED],
+        [ReceiptSort.REC_NONE, ReceiptSort.REC_PAID, ReceiptSort.REC_REFUNDED],
+    )
+    mk_vi = lambda x: _iso(
+        x,
+        [stc.MsgKindSort.MSG_ETH_COMMIT_UNFINAL, stc.MsgKindSort.MSG_ETH_COMMIT_FINAL, stc.MsgKindSort.MSG_ABORT_FINAL, stc.MsgKindSort.MSG_ETH_CANCEL_FINAL],
+        [MsgKindSort.MSG_ETH_COMMIT_UNFINAL, MsgKindSort.MSG_ETH_COMMIT_FINAL, MsgKindSort.MSG_ABORT_FINAL, MsgKindSort.MSG_ETH_CANCEL_FINAL],
+    )
+    msg_vi = lambda m: MsgSort.mk_msg(
+        mk_vi(stc.MsgSort.kind(m)),
+        stc.MsgSort.trade(m),
+        stc.MsgSort.epoch(m),
+        stc.MsgSort.sigValid(m),
+        stc.MsgSort.dup(m),
+    )
+    mk_sany = lambda x: _iso(
+        x,
+        [MsgKindSort.MSG_ETH_COMMIT_UNFINAL, MsgKindSort.MSG_ETH_COMMIT_FINAL, MsgKindSort.MSG_ABORT_FINAL, MsgKindSort.MSG_ETH_CANCEL_FINAL],
+        [stc.MsgKindSort.MSG_ETH_COMMIT_UNFINAL, stc.MsgKindSort.MSG_ETH_COMMIT_FINAL, stc.MsgKindSort.MSG_ABORT_FINAL, stc.MsgKindSort.MSG_ETH_CANCEL_FINAL],
+    )
+    msg_sany = lambda m: stc.MsgSort.mk_sany_msg(
+        mk_sany(MsgSort.kind(m)),
+        MsgSort.trade(m),
+        MsgSort.epoch(m),
+        MsgSort.sigValid(m),
+        MsgSort.dup(m),
+    )
+
+    def _trade_couple(tr: Any) -> Any:
+        return And(
+            Select(ms.buyerEligible, tr) == Select(ss.buyerEligible, tr),
+            Or(Select(ss.buyerShares, tr) == 0, Select(ss.buyerShares, tr) == 1),
+            Select(ms.buyerShares, tr) == (Select(ss.buyerShares, tr) == 1),
+            Or(Select(ss.reserved, tr) == 0, Select(ss.reserved, tr) == 1),
+            Select(ms.reserved, tr) == (Select(ss.reserved, tr) == 1),
+            Select(ms.orderPlaced, tr) == Select(ss.orderPlaced, tr),
+            Select(ms.orderEpoch, tr) == Select(ss.orderEpoch, tr),
+            Select(ms.orderCancelledEth, tr) == Select(ss.orderCancelledEth, tr),
+            Select(ms.cancelEpoch, tr) == Select(ss.cancelEpoch, tr),
+            Select(ms.preCommitRevoked, tr) == Select(ss.preCommitRevoked, tr),
+            Select(ms.issuerDecision, tr) == dec_vi(Select(ss.issuerDecision, tr)),
+            Select(ms.decisionEpoch, tr) == Select(ss.decisionEpoch, tr),
+            Select(ms.decisionFinalized, tr) == Select(ss.decisionFinalized, tr),
+            Select(ms.ethStage, tr) == eth_vi(Select(ss.ethStage, tr)),
+            Select(ms.commitEpoch, tr) == Select(ss.commitEpoch, tr),
+            Select(ms.escrowStage, tr) == esc_vi(Select(ss.escrowStage, tr)),
+            Select(ms.issuerSilent, tr) == Select(ss.issuerSilent, tr),
+            Select(ms.verifiedKind, tr) == ver_vi(Select(ss.verifiedKind, tr)),
+            Select(ms.verifiedEpoch, tr) == Select(ss.verifiedEpoch, tr),
+            Select(ms.paidCount, tr) == Select(ss.paidCount, tr),
+            Select(ms.refundCount, tr) == Select(ss.refundCount, tr),
+            Select(ms.receiptIssued, tr) == rec_vi(Select(ss.receiptIssued, tr)),
+        )
+
+    qt = Const("eq_qt", Trade)
+    qm = Const("eq_qm", stc.MsgSort)
+    qmv = Const("eq_qmv", MsgSort)
+    couple_scalar = And(
+        sup >= 0,
+        ms.authorityEpoch == ss.authorityEpoch,
+        ms.sellerBalance == ss.sellerBalance,
+        ms.totalBuyerShares == card_fn(ms.buyerShares),
+        ms.totalReserved == card_fn(ms.reserved),
+        card_fn(ms.buyerShares) == stc.sum01_fn(ss.buyerShares),
+        card_fn(ms.reserved) == stc.sum01_fn(ss.reserved),
+        stc.sum01_fn(ss.buyerShares) >= 0,
+        stc.sum01_fn(ss.reserved) >= 0,
+        stc.sum01_fn(K(stc.Trade, 0)) == 0,
+        ms.reorgsUsed == ss.reorgsUsed,
+        ms.reorgsRemaining == ss.reorgsRemaining,
+        ms.dupsUsed == ss.dupsUsed,
+        ms.tamperedInjected == ss.tamperedInjected,
+        ms.tamperedBlocked == ss.tamperedBlocked,
+    )
+    init_couple = And(
+        couple_scalar,
+        ForAll([qt], _trade_couple(qt)),
+        ForAll([qm], Select(ms.msgs, msg_vi(qm)) == Select(ss.msgs, qm)),
+        ForAll([qmv], Select(ss.msgs, msg_sany(qmv)) == Select(ms.msgs, qmv)),
+    )
+    msg_ws = [
+        m_seq,
+        stc.MsgSort.mk_sany_msg(stc.MsgKindSort.MSG_ETH_COMMIT_FINAL, t_eq, ss.commitEpoch[t_eq], True, False),
+        stc.MsgSort.mk_sany_msg(stc.MsgKindSort.MSG_ETH_COMMIT_FINAL, t_eq, ss.commitEpoch[t_eq], True, True),
+        stc.MsgSort.mk_sany_msg(stc.MsgKindSort.MSG_ABORT_FINAL, t_eq, ss.decisionEpoch[t_eq], True, False),
+        stc.MsgSort.mk_sany_msg(stc.MsgKindSort.MSG_ABORT_FINAL, t_eq, ss.decisionEpoch[t_eq], True, True),
+        stc.MsgSort.mk_sany_msg(stc.MsgKindSort.MSG_ETH_CANCEL_FINAL, t_eq, ss.verifiedEpoch[t_eq], True, False),
+        stc.MsgSort.mk_sany_msg(stc.MsgKindSort.MSG_ETH_CANCEL_FINAL, t_eq, ss.verifiedEpoch[t_eq], True, True),
+        stc.MsgSort.mk_sany_msg(stc.MsgKindSort.MSG_ETH_CANCEL_FINAL, t_eq, ss.cancelEpoch[t_eq], True, False),
+        stc.MsgSort.mk_sany_msg(stc.MsgKindSort.MSG_ETH_CANCEL_FINAL, t_eq, ss.cancelEpoch[t_eq], True, True),
+    ]
+    ground_couple = And(
+        couple_scalar,
+        _trade_couple(t_eq),
+        _trade_couple(stc.MsgSort.trade(m_seq)),
+        *[Select(ms.msgs, msg_vi(w)) == Select(ss.msgs, w) for w in msg_ws],
+    )
+
+    init_sany = stc._fix_init_constant_enums(ss, xml_root, compiler)
+    typeok_sany = compiler.compile_op("TypeOK", ss, ss)
+    saf_sany = compiler.compile_op("SafetyInvariant", ss, ss)
+    ind_sany = compiler.compile_op("IndInv", ss, ss)
+    phi_sany = compiler.compile_op("Phi", ss, ss, [t_eq])
+    s_typeok_parts = dict(compiler._skolemize_goal_grouped(typeok_sany, t_eq, m_seq))
+    s_saf_parts = dict(compiler._skolemize_goal_grouped(saf_sany, t_eq, m_seq))
+    s_ind_parts = dict(compiler._skolemize_goal_grouped(ind_sany, t_eq, m_seq))
+
+    equiv_obs = [
+        check_unsat_fn("SANY_Equiv_Init [Py => SANY]", [init_couple, init_pred(ms), Not(init_sany)]),
+        check_unsat_fn("SANY_Equiv_Init [SANY => Py]", [init_couple, init_sany, Not(init_pred(ms))]),
+        check_unsat_fn("SANY_Equiv_Phi [Py == SANY]", [ground_couple, phi_trade(ms, t_eq) != phi_sany]),
+        check_unsat_fn("SANY_Equiv_SafetyGlobal [Py => SANY]", [ground_couple, global_safety_body(ms), s_saf_parts["Global"]]),
+        check_unsat_fn("SANY_Equiv_SafetyGlobal [SANY => Py]", [ground_couple, Not(s_saf_parts["Global"]), Not(global_safety_body(ms))]),
+        check_unsat_fn(
+            "SANY_Equiv_SafetyPerTrade [Py & TypeOK => SANY]",
+            [ground_couple, Not(s_typeok_parts["PerTrade"]), per_trade_safety(ms, t_eq), s_saf_parts["PerTrade"]],
+        ),
+        check_unsat_fn("SANY_Equiv_SafetyPerTrade [SANY => Py]", [ground_couple, Not(s_saf_parts["PerTrade"]), Not(per_trade_safety(ms, t_eq))]),
+        check_unsat_fn("SANY_Equiv_IndGlobal [Py => SANY]", [ground_couple, global_safety_body(ms), s_ind_parts["Global"]]),
+        check_unsat_fn("SANY_Equiv_IndGlobal [SANY => Py]", [ground_couple, Not(s_ind_parts["Global"]), Not(global_safety_body(ms))]),
+        check_unsat_fn(
+            "SANY_Equiv_IndPerTrade [Py => SANY]",
+            [ground_couple, And(per_trade_safety(ms, t_eq), per_trade_ind_extra(ms, t_eq)), s_ind_parts["PerTrade"]],
+        ),
+        check_unsat_fn(
+            "SANY_Equiv_IndPerTrade [SANY => Py]",
+            [ground_couple, Not(s_ind_parts["PerTrade"]), Not(And(per_trade_safety(ms, t_eq), per_trade_ind_extra(ms, t_eq)))],
+        ),
+        check_unsat_fn(
+            "SANY_Equiv_IndMsg [Py & MsgDom => SANY]",
+            [ground_couple, Not(s_typeok_parts["MsgInv"]), msg_ind_inv(ms, msg_vi(m_seq)), s_ind_parts["MsgInv"]],
+        ),
+        check_unsat_fn("SANY_Equiv_IndMsg [SANY => Py]", [ground_couple, Not(s_ind_parts["MsgInv"]), Not(msg_ind_inv(ms, msg_vi(m_seq)))]),
+    ]
+    all_sany_obs = list(sany_summary["obligations"]) + equiv_obs
+    meta = {
+        "policyCUnboundedTlaSha256": sany_summary["policyCUnboundedTlaSha256"],
+        "sanyUnboundedParsePassed": sany_summary["sanyUnboundedParsePassed"],
+        "sanyTlapsModuleParsePassed": sany_summary["sanyTlapsModuleParsePassed"],
+        "actionsCompiledFromSany": sany_summary["actionsCompiledFromSany"],
+        "smt2Dir": sany_summary["smt2Dir"],
+        "smt2FileCount": sany_summary["smt2FileCount"],
+        "directSanyObligationsTotal": sany_summary["obligationsTotal"],
+        "directSanyObligationsPassed": sany_summary["obligationsPassed"],
+        "bijectionEquivalenceTotal": len(equiv_obs),
+        "bijectionEquivalencePassed": sum(1 for o in equiv_obs if o["passed"]),
+    }
+    return all_sany_obs, meta
+
+
 def main() -> int:
     sup = Int("InitialSupply")
     s = StateVars("pre", sup)
@@ -1851,6 +2059,9 @@ def main() -> int:
     )
     obligations.extend(baseline_rq5_liveness_obligations(s, s2, s3_base, t_target, c_axioms_b))
 
+    sany_obs, sany_meta = run_sany_bijection_checks(sup, check_unsat)
+    obligations.extend(sany_obs)
+
     passed_count = sum(1 for o in obligations if o["passed"])
     failed = [o for o in obligations if not o["passed"]]
     total_ms = round(sum(o["elapsedMs"] for o in obligations), 2)
@@ -1859,6 +2070,7 @@ def main() -> int:
         "generatedAtIso": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "solver": "z3-solver",
         "scope": "Unbounded authorityEpoch >= 1, unbounded reorgsUsed >= 0, unbounded InitialSupply >= 0, unbounded dups/forgeries >= 0, and arbitrary uninterpreted Trade sort (|Trade| >= 1)",
+        "sanyAstProof": sany_meta,
         "totalObligations": len(obligations),
         "passedCount": passed_count,
         "failedCount": len(failed),

@@ -1,19 +1,58 @@
 {
-  "generatedAtIso": "2026-12-06T06:30:59Z",
+  "generatedAtIso": "2026-12-06T10:02:38Z",
   "solver": "z3-solver",
   "scope": "Unbounded authorityEpoch >= 1, unbounded reorgsUsed >= 0, unbounded InitialSupply >= 0, unbounded dups/forgeries >= 0, and arbitrary uninterpreted Trade sort (|Trade| >= 1)",
-  "totalObligations": 149,
-  "passedCount": 149,
+  "sanyAstProof": {
+    "policyCUnboundedTlaSha256": "0f0d11e287a9f6e29c27145a471eb74a19c9dc45aab0c49d6e97064b2a6871c1",
+    "sanyUnboundedParsePassed": true,
+    "sanyTlapsModuleParsePassed": true,
+    "actionsCompiledFromSany": [
+      "TerminalStutter",
+      "PlaceOrder",
+      "ReserveShares",
+      "FundEscrowUnfinalized",
+      "FinalizeEscrowFunding",
+      "PolReorgFunding",
+      "RevokeBuyer",
+      "IssuerBecomesSilent",
+      "IssuerResolveHoldToAbort",
+      "IssuerResolveHoldToCommit",
+      "EthProposeCommit",
+      "EthReorgCommit",
+      "EthFinalizeCommit",
+      "DeliverAdversarialMessage",
+      "InjectForgedAttestation",
+      "InjectStaleEpochCommit",
+      "RejectTamperedMessage",
+      "VerifyFinalCommit",
+      "VerifyFinalAbort",
+      "GuardPaySeller",
+      "GuardRefundBuyer",
+      "EscalateHoldTimeout",
+      "EthCancelEscalatedOrder",
+      "VerifyTimeoutCancel",
+      "CustodianRecoverPaid",
+      "CustodianRecoverRefund"
+    ],
+    "smt2Dir": "artifacts/tlc-reports/unbounded-smt2",
+    "smt2FileCount": 144,
+    "directSanyObligationsTotal": 55,
+    "directSanyObligationsPassed": 55,
+    "bijectionEquivalenceTotal": 13,
+    "bijectionEquivalencePassed": 13
+  },
+  "totalObligations": 217,
+  "passedCount": 217,
   "failedCount": 0,
   "allPassed": true,
-  "totalSolverMs": 2354.54,
+  "totalSolverMs": 9740.32,
   "obligations": [
     {
       "name": "BaseCase: Init => IndInv",
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 8.72,
+      "elapsedMs": 5.28,
       "detail": null
     },
     {
@@ -21,7 +60,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 15.73,
+      "elapsedMs": 16.33,
       "detail": null
     },
     {
@@ -29,7 +68,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 26.85,
+      "elapsedMs": 18.15,
       "detail": null
     },
     {
@@ -37,7 +76,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 19.96,
+      "elapsedMs": 18.01,
       "detail": null
     },
     {
@@ -45,7 +84,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 20.58,
+      "elapsedMs": 15.76,
       "detail": null
     },
     {
@@ -53,7 +92,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 24.04,
+      "elapsedMs": 21.06,
       "detail": null
     },
     {
@@ -61,7 +100,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 16.8,
+      "elapsedMs": 13.82,
       "detail": null
     },
     {
@@ -69,7 +108,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 17.99,
+      "elapsedMs": 17.71,
       "detail": null
     },
     {
@@ -77,7 +116,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 19.17,
+      "elapsedMs": 15.94,
       "detail": null
     },
     {
@@ -85,7 +124,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 13.89,
+      "elapsedMs": 12.86,
       "detail": null
     },
     {
@@ -93,7 +132,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 25.3,
+      "elapsedMs": 17.87,
       "detail": null
     },
     {
@@ -101,7 +140,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 19.6,
+      "elapsedMs": 19.13,
       "detail": null
     },
     {
@@ -109,7 +148,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 12.06,
+      "elapsedMs": 14.51,
       "detail": null
     },
     {
@@ -117,7 +156,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 20.19,
+      "elapsedMs": 17.39,
       "detail": null
     },
     {
@@ -125,7 +164,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 21.07,
+      "elapsedMs": 18.28,
       "detail": null
     },
     {
@@ -133,7 +172,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 13.33,
+      "elapsedMs": 14.86,
       "detail": null
     },
     {
@@ -141,7 +180,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 20.39,
+      "elapsedMs": 26.04,
       "detail": null
     },
     {
@@ -149,7 +188,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 28.49,
+      "elapsedMs": 19.95,
       "detail": null
     },
     {
@@ -157,7 +196,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 18.15,
+      "elapsedMs": 16.65,
       "detail": null
     },
     {
@@ -165,7 +204,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 17.84,
+      "elapsedMs": 21.9,
       "detail": null
     },
     {
@@ -173,7 +212,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 30.27,
+      "elapsedMs": 27.79,
       "detail": null
     },
     {
@@ -181,7 +220,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 17.04,
+      "elapsedMs": 18.07,
       "detail": null
     },
     {
@@ -189,7 +228,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 24.43,
+      "elapsedMs": 20.07,
       "detail": null
     },
     {
@@ -197,7 +236,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 24.63,
+      "elapsedMs": 17.51,
       "detail": null
     },
     {
@@ -205,7 +244,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 15.71,
+      "elapsedMs": 15.46,
       "detail": null
     },
     {
@@ -213,7 +252,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 25.67,
+      "elapsedMs": 25.33,
       "detail": null
     },
     {
@@ -221,7 +260,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 19.35,
+      "elapsedMs": 63.8,
       "detail": null
     },
     {
@@ -229,7 +268,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 16.87,
+      "elapsedMs": 26.97,
       "detail": null
     },
     {
@@ -237,7 +276,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 19.88,
+      "elapsedMs": 13.93,
       "detail": null
     },
     {
@@ -245,7 +284,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 38.51,
+      "elapsedMs": 18.85,
       "detail": null
     },
     {
@@ -253,7 +292,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 15.83,
+      "elapsedMs": 18.39,
       "detail": null
     },
     {
@@ -261,7 +300,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 23.1,
+      "elapsedMs": 21.46,
       "detail": null
     },
     {
@@ -269,7 +308,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 20.22,
+      "elapsedMs": 21.38,
       "detail": null
     },
     {
@@ -277,7 +316,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 23.41,
+      "elapsedMs": 22.05,
       "detail": null
     },
     {
@@ -285,7 +324,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 19.87,
+      "elapsedMs": 17.69,
       "detail": null
     },
     {
@@ -293,7 +332,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 27.4,
+      "elapsedMs": 35.19,
       "detail": null
     },
     {
@@ -301,7 +340,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 15.95,
+      "elapsedMs": 17.62,
       "detail": null
     },
     {
@@ -309,7 +348,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 19.71,
+      "elapsedMs": 23.96,
       "detail": null
     },
     {
@@ -317,7 +356,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 27.82,
+      "elapsedMs": 21.67,
       "detail": null
     },
     {
@@ -325,7 +364,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 19.74,
+      "elapsedMs": 22.45,
       "detail": null
     },
     {
@@ -333,7 +372,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 28.8,
+      "elapsedMs": 23.87,
       "detail": null
     },
     {
@@ -341,7 +380,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 14.19,
+      "elapsedMs": 14.3,
       "detail": null
     },
     {
@@ -349,7 +388,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 19.92,
+      "elapsedMs": 16.39,
       "detail": null
     },
     {
@@ -357,7 +396,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 17.35,
+      "elapsedMs": 17.24,
       "detail": null
     },
     {
@@ -365,7 +404,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 15.81,
+      "elapsedMs": 15.89,
       "detail": null
     },
     {
@@ -373,7 +412,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 16.52,
+      "elapsedMs": 22.53,
       "detail": null
     },
     {
@@ -381,7 +420,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 14.25,
+      "elapsedMs": 15.79,
       "detail": null
     },
     {
@@ -389,7 +428,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 30.56,
+      "elapsedMs": 17.06,
       "detail": null
     },
     {
@@ -397,7 +436,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 19.25,
+      "elapsedMs": 17.39,
       "detail": null
     },
     {
@@ -405,7 +444,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 20.05,
+      "elapsedMs": 15.11,
       "detail": null
     },
     {
@@ -413,7 +452,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 24.34,
+      "elapsedMs": 25.05,
       "detail": null
     },
     {
@@ -421,7 +460,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 16.76,
+      "elapsedMs": 17.62,
       "detail": null
     },
     {
@@ -429,7 +468,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 17.82,
+      "elapsedMs": 14.4,
       "detail": null
     },
     {
@@ -437,7 +476,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 21.11,
+      "elapsedMs": 22.62,
       "detail": null
     },
     {
@@ -445,7 +484,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 19.66,
+      "elapsedMs": 16.03,
       "detail": null
     },
     {
@@ -453,7 +492,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 13.04,
+      "elapsedMs": 12.2,
       "detail": null
     },
     {
@@ -461,7 +500,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 18.53,
+      "elapsedMs": 17.65,
       "detail": null
     },
     {
@@ -469,7 +508,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 17.73,
+      "elapsedMs": 17.68,
       "detail": null
     },
     {
@@ -477,7 +516,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 13.48,
+      "elapsedMs": 11.64,
       "detail": null
     },
     {
@@ -485,7 +524,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 17.43,
+      "elapsedMs": 23.59,
       "detail": null
     },
     {
@@ -493,7 +532,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 21.95,
+      "elapsedMs": 19.27,
       "detail": null
     },
     {
@@ -501,7 +540,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 12.82,
+      "elapsedMs": 18.56,
       "detail": null
     },
     {
@@ -509,7 +548,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 18.77,
+      "elapsedMs": 19.67,
       "detail": null
     },
     {
@@ -517,7 +556,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 18.2,
+      "elapsedMs": 19.59,
       "detail": null
     },
     {
@@ -525,7 +564,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 14.68,
+      "elapsedMs": 12.97,
       "detail": null
     },
     {
@@ -533,7 +572,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 20.44,
+      "elapsedMs": 15.46,
       "detail": null
     },
     {
@@ -541,7 +580,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 19.41,
+      "elapsedMs": 21.75,
       "detail": null
     },
     {
@@ -549,7 +588,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 12.79,
+      "elapsedMs": 16.58,
       "detail": null
     },
     {
@@ -557,7 +596,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 21.14,
+      "elapsedMs": 18.65,
       "detail": null
     },
     {
@@ -565,7 +604,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 18.73,
+      "elapsedMs": 15.91,
       "detail": null
     },
     {
@@ -573,7 +612,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 16.03,
+      "elapsedMs": 11.12,
       "detail": null
     },
     {
@@ -581,7 +620,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 15.23,
+      "elapsedMs": 19.92,
       "detail": null
     },
     {
@@ -589,7 +628,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 38.76,
+      "elapsedMs": 31.57,
       "detail": null
     },
     {
@@ -597,7 +636,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 24.98,
+      "elapsedMs": 13.4,
       "detail": null
     },
     {
@@ -605,7 +644,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 24.06,
+      "elapsedMs": 18.85,
       "detail": null
     },
     {
@@ -613,7 +652,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 23.43,
+      "elapsedMs": 21.33,
       "detail": null
     },
     {
@@ -621,7 +660,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 13.55,
+      "elapsedMs": 15.07,
       "detail": null
     },
     {
@@ -629,7 +668,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 17.84,
+      "elapsedMs": 26.06,
       "detail": null
     },
     {
@@ -637,7 +676,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 17.82,
+      "elapsedMs": 20.12,
       "detail": null
     },
     {
@@ -645,7 +684,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 18.84,
+      "elapsedMs": 12.29,
       "detail": null
     },
     {
@@ -653,7 +692,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 16.76,
+      "elapsedMs": 18.44,
       "detail": null
     },
     {
@@ -661,7 +700,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 20.91,
+      "elapsedMs": 22.49,
       "detail": null
     },
     {
@@ -669,7 +708,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 11.92,
+      "elapsedMs": 12.75,
       "detail": null
     },
     {
@@ -677,7 +716,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 21.81,
+      "elapsedMs": 22.19,
       "detail": null
     },
     {
@@ -685,7 +724,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 58.53,
+      "elapsedMs": 22.82,
       "detail": null
     },
     {
@@ -693,7 +732,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 25.2,
+      "elapsedMs": 20.03,
       "detail": null
     },
     {
@@ -701,7 +740,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 8.57,
+      "elapsedMs": 17.84,
       "detail": null
     },
     {
@@ -709,7 +748,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 21.84,
+      "elapsedMs": 14.7,
       "detail": null
     },
     {
@@ -717,7 +756,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 16.55,
+      "elapsedMs": 19.22,
       "detail": null
     },
     {
@@ -725,7 +764,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 17.63,
+      "elapsedMs": 14.87,
       "detail": null
     },
     {
@@ -733,7 +772,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 20.24,
+      "elapsedMs": 18.78,
       "detail": null
     },
     {
@@ -741,7 +780,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 20.27,
+      "elapsedMs": 14.77,
       "detail": null
     },
     {
@@ -749,7 +788,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 5.52,
+      "elapsedMs": 5.62,
       "detail": null
     },
     {
@@ -757,7 +796,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 17.36,
+      "elapsedMs": 5.99,
       "detail": null
     },
     {
@@ -765,7 +804,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 26.6,
+      "elapsedMs": 18.22,
       "detail": null
     },
     {
@@ -773,7 +812,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 16.28,
+      "elapsedMs": 19.15,
       "detail": null
     },
     {
@@ -781,7 +820,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 18.89,
+      "elapsedMs": 19.09,
       "detail": null
     },
     {
@@ -789,7 +828,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 18.23,
+      "elapsedMs": 92.7,
       "detail": null
     },
     {
@@ -797,7 +836,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 24.36,
+      "elapsedMs": 15.28,
       "detail": null
     },
     {
@@ -805,7 +844,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 6.81,
+      "elapsedMs": 6.18,
       "detail": null
     },
     {
@@ -813,7 +852,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 4.82,
+      "elapsedMs": 5.82,
       "detail": null
     },
     {
@@ -821,7 +860,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 14.73,
+      "elapsedMs": 5.64,
       "detail": null
     },
     {
@@ -829,7 +868,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 12.49,
+      "elapsedMs": 7.02,
       "detail": null
     },
     {
@@ -837,7 +876,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 14.61,
+      "elapsedMs": 15.87,
       "detail": null
     },
     {
@@ -845,7 +884,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 21.24,
+      "elapsedMs": 14.73,
       "detail": null
     },
     {
@@ -853,7 +892,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 20.89,
+      "elapsedMs": 22.56,
       "detail": null
     },
     {
@@ -861,7 +900,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 13.5,
+      "elapsedMs": 17.92,
       "detail": null
     },
     {
@@ -869,7 +908,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 21.32,
+      "elapsedMs": 19.12,
       "detail": null
     },
     {
@@ -877,7 +916,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 21.48,
+      "elapsedMs": 14.32,
       "detail": null
     },
     {
@@ -885,7 +924,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 21.57,
+      "elapsedMs": 15.91,
       "detail": null
     },
     {
@@ -893,7 +932,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 20.39,
+      "elapsedMs": 17.71,
       "detail": null
     },
     {
@@ -901,7 +940,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 16.24,
+      "elapsedMs": 15.54,
       "detail": null
     },
     {
@@ -909,7 +948,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 0.49,
+      "elapsedMs": 0.64,
       "detail": null
     },
     {
@@ -917,7 +956,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 2.86,
+      "elapsedMs": 3.69,
       "detail": null
     },
     {
@@ -925,7 +964,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 0.49,
+      "elapsedMs": 0.47,
       "detail": null
     },
     {
@@ -933,7 +972,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 14.83,
+      "elapsedMs": 11.43,
       "detail": null
     },
     {
@@ -941,7 +980,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 15.11,
+      "elapsedMs": 10.37,
       "detail": null
     },
     {
@@ -949,7 +988,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 8.71,
+      "elapsedMs": 4.86,
       "detail": null
     },
     {
@@ -957,7 +996,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 11.55,
+      "elapsedMs": 13.18,
       "detail": null
     },
     {
@@ -965,7 +1004,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 2.46,
+      "elapsedMs": 2.45,
       "detail": null
     },
     {
@@ -973,7 +1012,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 1.29,
+      "elapsedMs": 0.96,
       "detail": null
     },
     {
@@ -981,7 +1020,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 5.42,
+      "elapsedMs": 6.34,
       "detail": null
     },
     {
@@ -989,7 +1028,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 12.32,
+      "elapsedMs": 11.67,
       "detail": null
     },
     {
@@ -997,7 +1036,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 3.04,
+      "elapsedMs": 3.03,
       "detail": null
     },
     {
@@ -1005,7 +1044,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 13.57,
+      "elapsedMs": 11.84,
       "detail": null
     },
     {
@@ -1013,7 +1052,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 6.0,
+      "elapsedMs": 5.04,
       "detail": null
     },
     {
@@ -1021,7 +1060,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 27.68,
+      "elapsedMs": 33.1,
       "detail": null
     },
     {
@@ -1029,7 +1068,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 2.6,
+      "elapsedMs": 5.46,
       "detail": null
     },
     {
@@ -1037,7 +1076,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 1.95,
+      "elapsedMs": 1.14,
       "detail": null
     },
     {
@@ -1045,7 +1084,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 1.19,
+      "elapsedMs": 0.86,
       "detail": null
     },
     {
@@ -1053,7 +1092,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 1.37,
+      "elapsedMs": 2.66,
       "detail": null
     },
     {
@@ -1061,7 +1100,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 1.53,
+      "elapsedMs": 2.26,
       "detail": null
     },
     {
@@ -1069,7 +1108,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 0.37,
+      "elapsedMs": 0.42,
       "detail": null
     },
     {
@@ -1077,7 +1116,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 1.83,
+      "elapsedMs": 1.15,
       "detail": null
     },
     {
@@ -1085,7 +1124,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 1.43,
+      "elapsedMs": 1.52,
       "detail": null
     },
     {
@@ -1093,7 +1132,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 2.89,
+      "elapsedMs": 2.24,
       "detail": null
     },
     {
@@ -1101,7 +1140,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 3.31,
+      "elapsedMs": 2.36,
       "detail": null
     },
     {
@@ -1109,7 +1148,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 2.06,
+      "elapsedMs": 3.5,
       "detail": null
     },
     {
@@ -1117,7 +1156,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 0.97,
+      "elapsedMs": 1.74,
       "detail": null
     },
     {
@@ -1125,7 +1164,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 1.52,
+      "elapsedMs": 0.93,
       "detail": null
     },
     {
@@ -1133,7 +1172,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 1.07,
+      "elapsedMs": 1.01,
       "detail": null
     },
     {
@@ -1141,7 +1180,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 1.43,
+      "elapsedMs": 3.18,
       "detail": null
     },
     {
@@ -1149,7 +1188,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 0.84,
+      "elapsedMs": 1.02,
       "detail": null
     },
     {
@@ -1157,7 +1196,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 0.89,
+      "elapsedMs": 1.08,
       "detail": null
     },
     {
@@ -1165,7 +1204,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 2.69,
+      "elapsedMs": 1.49,
       "detail": null
     },
     {
@@ -1173,7 +1212,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 0.93,
+      "elapsedMs": 1.29,
       "detail": null
     },
     {
@@ -1181,7 +1220,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 2.05,
+      "elapsedMs": 2.2,
       "detail": null
     },
     {
@@ -1189,7 +1228,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 2.48,
+      "elapsedMs": 2.84,
       "detail": null
     },
     {
@@ -1197,7 +1236,606 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 4.13,
+      "elapsedMs": 2.94,
+      "detail": null
+    },
+    {
+      "name": "SANY_BaseCase: Init => IndInv [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 35.79,
+      "detail": null
+    },
+    {
+      "name": "SANY_Entailment: IndInv => SafetyInvariant [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 139.99,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ TerminalStutter => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 174.44,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ PlaceOrder => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 257.25,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ ReserveShares => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 191.61,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ FundEscrowUnfinalized => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 189.93,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ FinalizeEscrowFunding => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 203.55,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ PolReorgFunding => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 220.42,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ RevokeBuyer => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 261.03,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ IssuerBecomesSilent => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 169.01,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ IssuerResolveHoldToAbort => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 348.96,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ IssuerResolveHoldToCommit => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 225.98,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ EthProposeCommit => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 419.75,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ EthReorgCommit => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 221.7,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ EthFinalizeCommit => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 246.35,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ DeliverAdversarialMessage => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 248.74,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ InjectForgedAttestation => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 264.52,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ InjectStaleEpochCommit => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 249.48,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ RejectTamperedMessage => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 186.91,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ VerifyFinalCommit => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 223.47,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ VerifyFinalAbort => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 210.82,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ GuardPaySeller => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 202.75,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ GuardRefundBuyer => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 236.35,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ EscalateHoldTimeout => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 196.77,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ EthCancelEscalatedOrder => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 330.88,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ VerifyTimeoutCancel => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 272.47,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ CustodianRecoverPaid => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 223.63,
+      "detail": null
+    },
+    {
+      "name": "SANY_InductiveStep: IndInv /\\ CustodianRecoverRefund => IndInv' [3 groups]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 309.71,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessRank: (HELD_FINAL \\/ ESCALATED) => Phi >= 1",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 42.11,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under TerminalStutter",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 83.41,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under PlaceOrder",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 53.1,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under ReserveShares",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 30.87,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under FundEscrowUnfinalized",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 35.39,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under FinalizeEscrowFunding",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 20.88,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under PolReorgFunding",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 29.51,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under RevokeBuyer",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 44.96,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under IssuerBecomesSilent",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 27.23,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under IssuerResolveHoldToAbort",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 21.94,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under IssuerResolveHoldToCommit",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 23.47,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under EthProposeCommit",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 25.98,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under EthReorgCommit",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 28.77,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under EthFinalizeCommit",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 22.27,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under DeliverAdversarialMessage",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 25.2,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under InjectForgedAttestation",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 25.1,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under InjectStaleEpochCommit",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 27.26,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under RejectTamperedMessage",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 18.67,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under VerifyFinalCommit",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 27.06,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under VerifyFinalAbort",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 24.93,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under GuardPaySeller",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 28.41,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under GuardRefundBuyer",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 21.3,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under EscalateHoldTimeout",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 38.11,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under EthCancelEscalatedOrder",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 27.26,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under VerifyTimeoutCancel",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 23.26,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under CustodianRecoverPaid",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 30.33,
+      "detail": null
+    },
+    {
+      "name": "SANY_LivenessNonIncrease: Phi' <= Phi under CustodianRecoverRefund",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "smt2RoundTripPassed": true,
+      "passed": true,
+      "elapsedMs": 26.06,
+      "detail": null
+    },
+    {
+      "name": "SANY_Equiv_Init [Py => SANY]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 9.08,
+      "detail": null
+    },
+    {
+      "name": "SANY_Equiv_Init [SANY => Py]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 12.11,
+      "detail": null
+    },
+    {
+      "name": "SANY_Equiv_Phi [Py == SANY]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 16.64,
+      "detail": null
+    },
+    {
+      "name": "SANY_Equiv_SafetyGlobal [Py => SANY]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 5.88,
+      "detail": null
+    },
+    {
+      "name": "SANY_Equiv_SafetyGlobal [SANY => Py]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 7.57,
+      "detail": null
+    },
+    {
+      "name": "SANY_Equiv_SafetyPerTrade [Py & TypeOK => SANY]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 17.97,
+      "detail": null
+    },
+    {
+      "name": "SANY_Equiv_SafetyPerTrade [SANY => Py]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 19.45,
+      "detail": null
+    },
+    {
+      "name": "SANY_Equiv_IndGlobal [Py => SANY]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 6.4,
+      "detail": null
+    },
+    {
+      "name": "SANY_Equiv_IndGlobal [SANY => Py]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 6.1,
+      "detail": null
+    },
+    {
+      "name": "SANY_Equiv_IndPerTrade [Py => SANY]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 29.58,
+      "detail": null
+    },
+    {
+      "name": "SANY_Equiv_IndPerTrade [SANY => Py]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 27.69,
+      "detail": null
+    },
+    {
+      "name": "SANY_Equiv_IndMsg [Py & MsgDom => SANY]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 10.03,
+      "detail": null
+    },
+    {
+      "name": "SANY_Equiv_IndMsg [SANY => Py]",
+      "expected": "UNSAT",
+      "result": "UNSAT",
+      "passed": true,
+      "elapsedMs": 7.74,
       "detail": null
     }
   ]

@@ -1,5 +1,5 @@
 TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
-Running breadth-first search Model-Checking with fp 99 and seed -1421780996365604235 with 1 worker on 8 cores with 1762MB heap and 64MB offheap memory [pid: 11388] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 106 and seed 5389272975694543878 with 1 worker on 8 cores with 1762MB heap and 64MB offheap memory [pid: 17424] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
 Parsing file E:\Projects\NRC_SH\tla\PolicyA_OrderTime.tla
 Parsing file E:\Projects\NRC_SH\tla\SettlementCommon.tla
 Parsing file C:\Users\USER\AppData\Local\Temp\Naturals.tla
@@ -10,9 +10,9 @@ Semantic processing of module Sequences
 Semantic processing of module FiniteSets
 Semantic processing of module SettlementCommon
 Semantic processing of module PolicyA_OrderTime
-Starting... (2026-12-04 00:58:36)
+Starting... (2026-12-06 17:55:05)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-04 00:58:37.
+Finished computing initial states: 1 distinct state generated at 2026-12-06 17:55:05.
 Error: Invariant S4_IssuerAuthorizationCompliance is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -203,5 +203,5 @@ State 7: <EscrowPayUnderPolicyA line 192, col 5 to line 205, col 78 of module Po
 224 states generated, 120 distinct states found, 77 states left on queue.
 The depth of the complete state graph search is 7.
 The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 8 and the 95th percentile is 6).
-Finished in 00s at (2026-12-04 00:58:37)
+Finished in 00s at (2026-12-06 17:55:05)
 

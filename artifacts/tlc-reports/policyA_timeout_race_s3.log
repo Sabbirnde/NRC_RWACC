@@ -1,5 +1,5 @@
 TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
-Running breadth-first search Model-Checking with fp 72 and seed -6097876463870461271 with 1 worker on 8 cores with 1762MB heap and 64MB offheap memory [pid: 21724] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 95 and seed 3859120332917119813 with 1 worker on 8 cores with 1762MB heap and 64MB offheap memory [pid: 16592] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
 Parsing file E:\Projects\NRC_SH\tla\PolicyA_OrderTime.tla
 Parsing file E:\Projects\NRC_SH\tla\SettlementCommon.tla
 Parsing file C:\Users\USER\AppData\Local\Temp\Naturals.tla
@@ -10,10 +10,10 @@ Semantic processing of module Sequences
 Semantic processing of module FiniteSets
 Semantic processing of module SettlementCommon
 Semantic processing of module PolicyA_OrderTime
-Starting... (2026-12-04 01:01:39)
+Starting... (2026-12-06 17:58:23)
 Implied-temporal checking--satisfiability problem has 1 branches.
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-04 01:01:39.
+Finished computing initial states: 1 distinct state generated at 2026-12-06 17:58:23.
 Error: Invariant TimeoutRaceS3Invariant is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -204,5 +204,5 @@ State 7: <EthFinalizeCommit line 154, col 5 to line 164, col 78 of module Policy
 348 states generated, 180 distinct states found, 122 states left on queue.
 The depth of the complete state graph search is 7.
 The average outdegree of the complete state graph is 3 (minimum is 0, the maximum 9 and the 95th percentile is 9).
-Finished in 00s at (2026-12-04 01:01:40)
+Finished in 01s at (2026-12-06 17:58:23)
 

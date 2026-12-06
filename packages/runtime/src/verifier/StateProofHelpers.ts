@@ -3,6 +3,8 @@ import path from "node:path";
 import { ethers } from "ethers";
 import * as snarkjs from "snarkjs";
 import { buildPoseidon, type PoseidonFn } from "circomlibjs";
+import { bls12_381 } from "@noble/curves/bls12-381";
+import { sha256 } from "@noble/hashes/sha256";
 import { resolveWorkspaceRoot } from "@rwa/shared";
 
 export const EIP712_STATE_ROOT_TYPES = {
@@ -513,17 +515,59 @@ export async function deriveBeaconSyncCommittee(
   syncCommitteeRoot: bigint;
   syncCommitteeRootBytes32: string;
 }> {
-  const committeeMemberKeys = Array.from({ length: 8 }, (_, idx) => {
+  const committeeMemberKeys = Array.from({ length: 512 }, (_, idx) => {
     const h = BigInt(ethers.id(`${seedPrefix}#validator-${idx}`));
-    // Mask to 248 bits so every validator key is guaranteed within BN254 Fr
+    // Mask to 248 bits so every BLS12-381 key commitment stays strictly within BN254 Fr
     return h & ((1n << 248n) - 1n);
   });
-  const syncCommitteeRoot = await computePoseidonHash(committeeMemberKeys);
+  // Exact 2-level radix-16 Poseidon tree matching BeaconFinalityCheckpoint(512, 342)
+  const midHashes: bigint[] = [];
+  for (let g = 0; g < 32; g++) {
+    midHashes.push(await computePoseidonHash(committeeMemberKeys.slice(g * 16, (g + 1) * 16)));
+  }
+  const topLeft = await computePoseidonHash(midHashes.slice(0, 16));
+  const topRight = await computePoseidonHash(midHashes.slice(16, 32));
+  const syncCommitteeRoot = await computePoseidonHash([topLeft, topRight]);
   return {
     committeeMemberKeys,
     syncCommitteeRoot,
     syncCommitteeRootBytes32: ethers.toBeHex(syncCommitteeRoot, 32),
   };
+}
+
+export async function computeBeaconRadix16Root(committeeMemberKeys: bigint[]): Promise<bigint> {
+  if (committeeMemberKeys.length !== 512) {
+    throw new Error(`Expected 512 validator keys, got ${committeeMemberKeys.length}`);
+  }
+  const midHashes: bigint[] = [];
+  for (let g = 0; g < 32; g++) {
+    midHashes.push(await computePoseidonHash(committeeMemberKeys.slice(g * 16, (g + 1) * 16)));
+  }
+  const topLeft = await computePoseidonHash(midHashes.slice(0, 16));
+  const topRight = await computePoseidonHash(midHashes.slice(16, 32));
+  return computePoseidonHash([topLeft, topRight]);
+}
+
+function default512ParticipationBits(): number[] {
+  // 342 active validators (>= 2/3 of 512) + 170 inactive
+  return Array.from({ length: 512 }, (_, i) => (i < 342 ? 1 : 0));
+}
+
+function packParticipationMaskLimbs(bits: number[]): [bigint, bigint, bigint] {
+  if (bits.length !== 512) {
+    throw new Error(`Expected 512 participation bits, got ${bits.length}`);
+  }
+  let lo = 0n;
+  let hi = 0n;
+  let tail = 0n;
+  for (let i = 0; i < 248; i++) {
+    if (bits[i]) lo |= 1n << BigInt(i);
+    if (bits[248 + i]) hi |= 1n << BigInt(i);
+  }
+  for (let i = 0; i < 16; i++) {
+    if (bits[496 + i]) tail |= 1n << BigInt(i);
+  }
+  return [lo, hi, tail];
 }
 
 async function proveBeaconCircuit(
@@ -539,17 +583,21 @@ async function proveBeaconCircuit(
   calldataBytes: number;
 }> {
   const manifest = loadCompiledZkCircuitManifest(workspaceRoot);
-  const { wasmPath, zkeyPath, rawVk } = getCircuitArtifactPaths(
+  const { wasmPath, zkeyPath } = getCircuitArtifactPaths(
     manifest.circuits.beaconFinalityCheckpoint,
     workspaceRoot
   );
-  const commRoot = await computePoseidonHash(committeeMemberKeys);
+  const commRoot = await computeBeaconRadix16Root(committeeMemberKeys);
+  const [maskLo, maskHi, maskTail] = packParticipationMaskLimbs(participationBits);
   const msgHash1 = await computePoseidonHash(args.slice(0, 6));
   const attestationBinding = await computePoseidonHash([
     msgHash1,
     args[6],
     args[7],
     commRoot,
+    maskLo,
+    maskHi,
+    maskTail,
   ]);
 
   const input = {
@@ -609,7 +657,7 @@ export async function generateCompiledCircomBeaconProof(params: {
   return proveBeaconCircuit(
     args,
     params.committeeMemberKeys,
-    params.participationBits ?? [1, 1, 1, 1, 1, 1, 1, 0],
+    params.participationBits ?? default512ParticipationBits(),
     params.workspaceRoot
   );
 }
@@ -639,7 +687,237 @@ export async function generateCompiledCircomBeaconRotationProof(params: {
   return proveBeaconCircuit(
     args,
     params.oldCommitteeMemberKeys,
-    params.participationBits ?? [1, 1, 1, 1, 1, 1, 1, 0],
+    params.participationBits ?? default512ParticipationBits(),
     params.workspaceRoot
   );
+}
+
+// ============================================================================
+// Genuine Mainnet 512-Validator BLS12-381 + SSZ SHA-256 Light-Client Prover
+// ============================================================================
+
+export const ETH_BEACON_BLS_DST = "BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_POP_";
+const BLS_FR_ORDER = bls12_381.params.r;
+
+function bigintToBeBytes(val: bigint, byteLen: number): Uint8Array {
+  let hex = val.toString(16);
+  if (hex.length > byteLen * 2) {
+    throw new Error(`Value ${val} exceeds ${byteLen} bytes`);
+  }
+  hex = hex.padStart(byteLen * 2, "0");
+  const out = new Uint8Array(byteLen);
+  for (let i = 0; i < byteLen; i++) {
+    out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+  return out;
+}
+
+function encodeG1Eip2537(pt: { toAffine(): { x: bigint; y: bigint } }): Uint8Array {
+  const { x, y } = pt.toAffine();
+  const out = new Uint8Array(128);
+  out.set(bigintToBeBytes(x, 64), 0);
+  out.set(bigintToBeBytes(y, 64), 64);
+  return out;
+}
+
+function encodeG2Eip2537(pt: {
+  toAffine(): { x: { c0: bigint; c1: bigint }; y: { c0: bigint; c1: bigint } };
+}): Uint8Array {
+  const { x, y } = pt.toAffine();
+  const out = new Uint8Array(256);
+  out.set(bigintToBeBytes(x.c0, 64), 0);
+  out.set(bigintToBeBytes(x.c1, 64), 64);
+  out.set(bigintToBeBytes(y.c0, 64), 128);
+  out.set(bigintToBeBytes(y.c1, 64), 192);
+  return out;
+}
+
+function uint64ToSszLeBytes32(v: bigint): Uint8Array {
+  const out = new Uint8Array(32);
+  let t = v;
+  for (let i = 0; i < 8; i++) {
+    out[i] = Number(t & 0xffn);
+    t >>= 8n;
+  }
+  return out;
+}
+
+function sha256PairBytes(a: Uint8Array, b: Uint8Array): Uint8Array {
+  const buf = new Uint8Array(64);
+  buf.set(a, 0);
+  buf.set(b, 32);
+  return sha256(buf);
+}
+
+function sszHashBytes48(b48: Uint8Array): Uint8Array {
+  const buf = new Uint8Array(64);
+  buf.set(b48.subarray(0, 48), 0);
+  return sha256(buf);
+}
+
+export interface MainnetBlsSyncCommittee512 {
+  secretKeys: bigint[];
+  pubkeysCompressed48: Uint8Array[];
+  pubkeysUncompressedPacked: string; // 512 * 128 B hex
+  committeeAggPubkey48: string;      // 48 B hex
+  syncCommitteeSszRoot: string;      // bytes32 hex
+}
+
+export function deriveMainnetBlsSyncCommittee512(
+  seedPrefix = "ETHEREUM_MAINNET_BLS12381_SYNC_COMMITTEE"
+): MainnetBlsSyncCommittee512 {
+  const secretKeys: bigint[] = [];
+  const pubkeysCompressed48: Uint8Array[] = [];
+  const g1Points: InstanceType<typeof bls12_381.G1.ProjectivePoint>[] = [];
+  const packed = new Uint8Array(512 * 128);
+  let layer: Uint8Array[] = [];
+
+  for (let i = 0; i < 512; i++) {
+    const skHash = BigInt(ethers.id(`${seedPrefix}#validator-${i}`));
+    const sk = (skHash % (BLS_FR_ORDER - 1n)) + 1n;
+    const pkPt = bls12_381.G1.ProjectivePoint.BASE.multiply(sk);
+    const pk48 = pkPt.toRawBytes(true);
+    secretKeys.push(sk);
+    pubkeysCompressed48.push(pk48);
+    g1Points.push(pkPt);
+    packed.set(encodeG1Eip2537(pkPt), i * 128);
+    layer.push(sszHashBytes48(pk48));
+  }
+
+  let cur = layer;
+  while (cur.length > 1) {
+    const nxt: Uint8Array[] = [];
+    for (let j = 0; j < cur.length; j += 2) {
+      nxt.push(sha256PairBytes(cur[j], cur[j + 1]));
+    }
+    cur = nxt;
+  }
+  const pubkeysRoot = cur[0];
+  const aggPkPt = g1Points.reduce((acc, pt) => acc.add(pt), bls12_381.G1.ProjectivePoint.ZERO);
+  const aggPk48 = aggPkPt.toRawBytes(true);
+  const syncCommitteeSszRoot = sha256PairBytes(pubkeysRoot, sszHashBytes48(aggPk48));
+
+  return {
+    secretKeys,
+    pubkeysCompressed48,
+    pubkeysUncompressedPacked: ethers.hexlify(packed),
+    committeeAggPubkey48: ethers.hexlify(aggPk48),
+    syncCommitteeSszRoot: ethers.hexlify(syncCommitteeSszRoot),
+  };
+}
+
+function buildFixedSszTreeAndBranch(
+  leaves: Uint8Array[],
+  targetIdx: number
+): { root: Uint8Array; gindex: bigint; branch: string[] } {
+  const n = leaves.length;
+  const branch: string[] = [];
+  let idx = targetIdx;
+  let layer = leaves.slice();
+  while (layer.length > 1) {
+    const sib = idx ^ 1;
+    branch.push(ethers.hexlify(layer[sib]));
+    const nxt: Uint8Array[] = [];
+    for (let j = 0; j < layer.length; j += 2) {
+      nxt.push(sha256PairBytes(layer[j], layer[j + 1]));
+    }
+    layer = nxt;
+    idx >>= 1;
+  }
+  return {
+    root: layer[0],
+    gindex: BigInt(n + targetIdx),
+    branch,
+  };
+}
+
+export function buildMainnetBlsAttestation512(params: {
+  committee: MainnetBlsSyncCommittee512;
+  slot: bigint;
+  proposerIndex?: bigint;
+  parentRoot?: string;
+  beaconStateRoot?: string;
+  syncCommitteeDomain?: string;
+  executionBlockNumber: bigint;
+  executionBlockHash: string;
+  executionStateRoot: string;
+  participationIndices?: number[];
+}) {
+  const indices =
+    params.participationIndices ?? Array.from({ length: 342 }, (_, i) => i);
+  const bits64 = new Uint8Array(64);
+  for (const idx of indices) {
+    bits64[idx >> 3] |= 1 << (idx & 7);
+  }
+
+  // Construct Deneb-layout 16-leaf ExecutionPayloadHeader SSZ subtree inside 32-leaf BeaconBlockBody
+  const epLeaves = Array.from({ length: 32 }, (_, k) =>
+    sha256(ethers.toUtf8Bytes(`beacon-body-chunk-${k}`))
+  );
+  // Embed execution fields inside ExecutionPayload subtree (gindex in [32..63]):
+  const STATE_ROOT_LEAF_IDX = 18;
+  const BLOCK_NUM_LEAF_IDX = 22;
+  const BLOCK_HASH_LEAF_IDX = 28;
+  epLeaves[STATE_ROOT_LEAF_IDX] = ethers.getBytes(params.executionStateRoot);
+  epLeaves[BLOCK_NUM_LEAF_IDX] = uint64ToSszLeBytes32(params.executionBlockNumber);
+  epLeaves[BLOCK_HASH_LEAF_IDX] = ethers.getBytes(params.executionBlockHash);
+
+  const stProof = buildFixedSszTreeAndBranch(epLeaves, STATE_ROOT_LEAF_IDX);
+  const bnProof = buildFixedSszTreeAndBranch(epLeaves, BLOCK_NUM_LEAF_IDX);
+  const bhProof = buildFixedSszTreeAndBranch(epLeaves, BLOCK_HASH_LEAF_IDX);
+  const bodyRoot = stProof.root;
+
+  const parentRoot = ethers.getBytes(
+    params.parentRoot ?? ethers.id(`beacon-parent-${params.slot}`)
+  );
+  const beaconStateRoot = ethers.getBytes(
+    params.beaconStateRoot ?? ethers.id(`beacon-state-${params.slot}`)
+  );
+  const syncCommitteeDomain = ethers.getBytes(
+    params.syncCommitteeDomain ?? ethers.id("DOMAIN_SYNC_COMMITTEE_MAINNET")
+  );
+  const proposerIndex = params.proposerIndex ?? 12345n;
+
+  const h0 = sha256PairBytes(uint64ToSszLeBytes32(params.slot), uint64ToSszLeBytes32(proposerIndex));
+  const h1 = sha256PairBytes(parentRoot, beaconStateRoot);
+  const h2 = sha256PairBytes(bodyRoot, new Uint8Array(32));
+  const h3 = sha256PairBytes(new Uint8Array(32), new Uint8Array(32));
+  const beaconHeaderRoot = sha256PairBytes(sha256PairBytes(h0, h1), sha256PairBytes(h2, h3));
+  const signingRoot = sha256PairBytes(beaconHeaderRoot, syncCommitteeDomain);
+
+  // Sum participating secret keys to produce identical G2 aggregate signature under ETH_BEACON_BLS_DST
+  // (mathematically equal to sum(H(signingRoot).multiply(sk_i)) without 342 repeated G2 scalar muls!)
+  let sumSk = 0n;
+  for (const idx of indices) {
+    sumSk = (sumSk + params.committee.secretKeys[idx]) % BLS_FR_ORDER;
+  }
+  const msgPtG2 = bls12_381.G2.hashToCurve(signingRoot, { DST: ETH_BEACON_BLS_DST });
+  const aggSigPt = msgPtG2.multiply(sumSk);
+
+  return {
+    attestation: {
+      slot: params.slot,
+      proposerIndex,
+      parentRoot: ethers.hexlify(parentRoot),
+      beaconStateRoot: ethers.hexlify(beaconStateRoot),
+      bodyRoot: ethers.hexlify(bodyRoot),
+      syncCommitteeDomain: ethers.hexlify(syncCommitteeDomain),
+      executionBlockNumber: params.executionBlockNumber,
+      executionBlockHash: params.executionBlockHash,
+      executionStateRoot: params.executionStateRoot,
+      stateRootGIndex: stProof.gindex,
+      stateRootBranch: stProof.branch,
+      blockHashGIndex: bhProof.gindex,
+      blockHashBranch: bhProof.branch,
+      blockNumberGIndex: bnProof.gindex,
+      blockNumberBranch: bnProof.branch,
+      syncCommitteeBits64: ethers.hexlify(bits64),
+      pubkeysUncompressed: params.committee.pubkeysUncompressedPacked,
+      committeeAggPubkey48: params.committee.committeeAggPubkey48,
+      aggregateSignature256: ethers.hexlify(encodeG2Eip2537(aggSigPt)),
+    },
+    beaconHeaderRoot: ethers.hexlify(beaconHeaderRoot),
+    signingRoot: ethers.hexlify(signingRoot),
+    signerCount: indices.length,
+  };
 }

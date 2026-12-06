@@ -1,6 +1,6 @@
 % Auto-generated IEEEtran Tables with 95% Wilson & Mean Confidence Intervals
 % Requires \usepackage{booktabs} in the manuscript preamble.
-% Generated: 2026-12-03T20:18:04.916Z
+% Generated: 2026-12-06T11:46:34.951Z
 
 \begin{table}[t]
 \centering
@@ -36,7 +36,7 @@ Policy & Scenario & ETH Gas & POL Gas & Total Gas \\
 Policy~A & Happy Path (Guard Relayed) & 504,794 & 429,591 & 934,385 \\
 Policy~B & Happy Path (Guard Relayed) & 538,891 & 429,603 & 968,494 \\
 Policy~C & Happy Path (Guard Relayed) & 556,234 & 429,591 & 985,825 \\
-Policy~C & Happy Path (EIP-712 + Attestation Proof) & 556,234 & 620,472 & 1,176,706 \\
+Policy~C & Happy Path (EIP-712 + Attestation Proof) & 556,234 & 620,492 & 1,176,726 \\
 Policy~B & Mid-Flight Revocation $\rightarrow$ Refund (Guard Relayed) & 328,616 & 414,752 & 743,368 \\
 Policy~C & Mid-Flight Revocation $\rightarrow$ ABORT\_FINAL (Guard Relayed) & 383,307 & 414,752 & 798,059 \\
 Policy~C & Mid-Flight Revocation $\rightarrow$ ABORT\_FINAL (EIP-712 Proof) & 383,307 & 602,238 & 985,545 \\
@@ -206,9 +206,9 @@ $p_{\text{crash}}=100.0\%$ & Policy~C & 93.8\% & 93.8\% & 100.0\% / 100.0\% & 10
 \toprule
 Policy & Trials & Safety Pass [95\% CI] & $S_2$ & $S_3$ & $S_4$ & Reorgs & Forged Rej. & Time (ms) \\
 \midrule
-Policy~A & 60 & 51.7\% [39.3, 63.8] & 21 & 0 & 9 & 14 & 19 & 59,267 \\
-Policy~B & 60 & 45.0\% [33.1, 57.5] & 26 & 7 & 4 & 12 & 12 & 54,438 \\
-Policy~C & 60 & 100.0\% [94.0, 100.0] & 0 & 0 & 0 & 16 & 18 & 69,125 \\
+Policy~A & 60 & 51.7\% [39.3, 63.8] & 21 & 0 & 9 & 14 & 19 & 96,736 \\
+Policy~B & 60 & 45.0\% [33.1, 57.5] & 26 & 7 & 4 & 12 & 12 & 80,590 \\
+Policy~C & 60 & 100.0\% [94.0, 100.0] & 0 & 0 & 0 & 16 & 18 & 86,190 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -298,10 +298,11 @@ Off-Chain Guard Relayed & Single Trusted Guard EOAs & 0 & 248,132 & 248,132 & 24
 Witness Quorum (1-of-1) & 1 Trusted Issuer + 1 Witness & 0 & 275,064 & 275,064 & 275,064 & 644 \\
 Witness Quorum (2-of-3 CFT) & t=2/3 Issuer \& Witness ECDSA & 0 & 290,240 & 290,240 & 290,240 & 964 \\
 Witness Quorum (5-of-7 BFT) & t=5/7 Issuer \& Witness ECDSA & 0 & 336,041 & 336,041 & 336,041 & 1,924 \\
-L1 EIP-1186 MPT Proof & Synced L1 stateRoot + Permissionless RLP Trie & 120,141 & 773,674 & 893,815 & 781,183 & 3,908 \\
-L1 MPT Exclusion Refund & Custodian + L1 MPT Non-Inclusion & 120,141 & 535,807 & 655,948 & 543,316 & 2,212 \\
-BN254 ZK-SNARK Proof & Synced L1 stateRoot + Poseidon Root (Circom Groth16) & 145,837 & 579,390 & 725,227 & 588,505 & 676 \\
-Beacon ZK + L1 MPT & BN254 Sync-Committee + RLP Chain + MPT & 593,700 & 710,293 & 1,303,993 & 747,399 & 3,684 \\
+L1 EIP-1186 MPT Proof & Synced L1 stateRoot + Permissionless RLP Trie & 120,161 & 773,674 & 893,835 & 781,184 & 3,908 \\
+L1 MPT Exclusion Refund & Custodian + L1 MPT Non-Inclusion & 120,161 & 535,807 & 655,968 & 543,317 & 2,212 \\
+BN254 ZK-SNARK Proof & Synced L1 stateRoot + Poseidon Root (Circom Groth16) & 145,881 & 579,390 & 725,271 & 588,508 & 676 \\
+Beacon ZK + L1 MPT & BN254 Sync-Committee + RLP Chain + MPT & 593,784 & 710,359 & 1,304,143 & 747,471 & 3,684 \\
+Mainnet BLS12-381 + MPT & EIP-2537 512 BLS12-381 + SSZ + RLP + MPT & 4,777,392 & 779,687 & 5,557,079 & 1,078,274 & 4,004 \\
 \bottomrule
 \end{tabular}
 \end{table*}

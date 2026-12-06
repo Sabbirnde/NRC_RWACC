@@ -1,5 +1,5 @@
 TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
-Running breadth-first search Model-Checking with fp 55 and seed 8985421299999399540 with 4 workers on 8 cores with 1762MB heap and 64MB offheap memory [pid: 21696] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 125 and seed -7491445852527251235 with 4 workers on 8 cores with 1762MB heap and 64MB offheap memory [pid: 19876] (Windows 11 10.0 amd64, Eclipse Adoptium 21.0.13.1 x86_64, MSBDiskFPSet, DiskStateQueue).
 Parsing file E:\Projects\NRC_SH\tla\PolicyC_SymmetricActors.tla
 Parsing file C:\Users\USER\AppData\Local\Temp\Naturals.tla
 Parsing file C:\Users\USER\AppData\Local\Temp\FiniteSets.tla
@@ -8,9 +8,9 @@ Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
 Semantic processing of module PolicyC_SymmetricActors
-Starting... (2026-12-04 01:01:30)
+Starting... (2026-12-06 17:58:13)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-04 01:01:31.
+Finished computing initial states: 1 distinct state generated at 2026-12-06 17:58:13.
 Error: Invariant SafetyInvariantSymmetric is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -218,8 +218,8 @@ State 8: <NaivePolicyBSellerRefund line 469, col 5 to line 482, col 58 of module
 /\ dupsUsed = 0
 /\ receiptIssued = "REFUNDED"
 
-799 states generated, 392 distinct states found, 134 states left on queue.
+803 states generated, 396 distinct states found, 137 states left on queue.
 The depth of the complete state graph search is 9.
 The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 5 and the 95th percentile is 4).
-Finished in 00s at (2026-12-04 01:01:31)
+Finished in 01s at (2026-12-06 17:58:13)
 

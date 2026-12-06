@@ -846,24 +846,46 @@ class SanyToZ3Compiler:
 
         raise ValueError(f"Unsupported BuiltInKind '{bname}' (uid={op_uid})")
 
-    def _skolemize_goal_grouped(self, expr: Any, t_chk: Any, m_chk: Any) -> list[tuple[str, Any]]:
-        """Logically decompose And(G_global, ForAll(t, G_t), ForAll(m, G_m)) into 2 shared-Skolem goals."""
-        global_and_trade: list[Any] = []
-        msg_clauses: list[Any] = []
+    def _extract_universals_and_instantiate(
+        self, expr: Any, trade_witnesses: list[Any]
+    ) -> list[Any]:
+        """Extract sound \\A-elimination ground instances B(w) alongside ForAll."""
+        insts: list[Any] = []
 
-        def collect(e: Any) -> None:
+        def walk(e: Any) -> None:
             if is_and(e):
                 for ch in e.children():
-                    collect(ch)
+                    walk(ch)
+            elif hasattr(e, "is_forall") and e.is_forall():
+                if e.num_vars() == 1 and e.var_sort(0) == Trade:
+                    body = e.body()
+                    for w in trade_witnesses:
+                        insts.append(substitute(body, (Var(0, Trade), w)))
+
+        walk(expr)
+        return insts
+
+    def _skolemize_goal_grouped(self, expr: Any, t_chk: Any, m_chk: Any) -> list[tuple[str, Any]]:
+        """Decompose And(Global, ForAll(t, TradeG), ForAll(m, MsgG)) into 3 clean Skolem goals."""
+        global_clauses: list[Any] = []
+        trade_clauses: list[Any] = []
+        msg_clauses: list[Any] = []
+
+        def collect(e: Any, inside_trade: bool = False) -> None:
+            if is_and(e):
+                for ch in e.children():
+                    collect(ch, inside_trade)
             elif hasattr(e, "is_forall") and e.is_forall():
                 body = e.body()
                 n_vars = e.num_vars()
                 subst = []
                 uses_msg = False
+                uses_trade = False
                 for vi in range(n_vars):
                     vsort = e.var_sort(vi)
                     if vsort == Trade:
                         subst.append((Var(n_vars - 1 - vi, vsort), t_chk))
+                        uses_trade = True
                     elif vsort == MsgSort:
                         subst.append((Var(n_vars - 1 - vi, vsort), m_chk))
                         uses_msg = True
@@ -874,14 +896,19 @@ class SanyToZ3Compiler:
                 if uses_msg:
                     msg_clauses.append(inst)
                 else:
-                    collect(inst)
+                    collect(inst, inside_trade or uses_trade)
             else:
-                global_and_trade.append(e)
+                if inside_trade:
+                    trade_clauses.append(e)
+                else:
+                    global_clauses.append(e)
 
-        collect(expr)
+        collect(expr, False)
         groups: list[tuple[str, Any]] = []
-        if global_and_trade:
-            groups.append(("GlobalAndTrade", Not(And(*global_and_trade))))
+        if global_clauses:
+            groups.append(("Global", Not(And(*global_clauses))))
+        if trade_clauses:
+            groups.append(("PerTrade", Not(And(*trade_clauses))))
         if msg_clauses:
             groups.append(("MsgInv", Not(And(*msg_clauses))))
         return groups
@@ -946,10 +973,18 @@ def run_sany_unbounded_proof(emit_smt2: bool = True, verbose: bool = True) -> di
     t_target = Const("sany_t_target", Trade)
     m_chk = Const("sany_m_chk", MsgSort)
 
-    # SumOver axioms over {buyerShares, reserved} pre/post arrays
-    sum_ax = sum01_axioms(
+    # Separate minimal SumOver grounding for InductiveSteps ([t_act, t_chk]) vs Liveness ([t_act, t_target])
+    sum_ax_base = sum01_axioms(
+        [pre.buyerShares, pre.reserved],
+        [t_act, t_chk],
+    )
+    sum_ax_ind = sum01_axioms(
         [pre.buyerShares, post.buyerShares, pre.reserved, post.reserved],
-        [t_act, t_chk, t_target],
+        [t_act, t_chk],
+    )
+    sum_ax_live = sum01_axioms(
+        [pre.buyerShares, post.buyerShares, pre.reserved, post.reserved],
+        [t_act, t_target],
     )
 
     init_z3 = _fix_init_constant_enums(pre, xml_root, compiler)
@@ -958,6 +993,13 @@ def run_sany_unbounded_proof(emit_smt2: bool = True, verbose: bool = True) -> di
     ind_post_z3 = compiler.compile_op("IndInv", post, post)
     phi_pre_z3 = compiler.compile_op("Phi", pre, post, [t_target])
     phi_post_z3 = compiler.compile_op("Phi", post, post, [t_target])
+
+    ind_pre_inst_ind = compiler._extract_universals_and_instantiate(
+        ind_pre_z3, [t_act, t_chk, MsgSort.trade(m_chk)]
+    )
+    ind_pre_inst_live = compiler._extract_universals_and_instantiate(
+        ind_pre_z3, [t_act, t_target]
+    )
 
     actions_in_next = compiler.list_action_names_in_next()
     obligations: list[dict[str, Any]] = []
@@ -1049,7 +1091,7 @@ def run_sany_unbounded_proof(emit_smt2: bool = True, verbose: bool = True) -> di
     obligations.append(
         _prove_decomposed(
             "SANY_BaseCase: Init => IndInv",
-            [sum_ax, sup >= 0, init_z3],
+            [sum_ax_base, sup >= 0, init_z3],
             ind_pre_z3,
             smt_name="01_BaseCase",
         )
@@ -1057,7 +1099,7 @@ def run_sany_unbounded_proof(emit_smt2: bool = True, verbose: bool = True) -> di
     obligations.append(
         _prove_decomposed(
             "SANY_Entailment: IndInv => SafetyInvariant",
-            [sum_ax, ind_pre_z3],
+            [sum_ax_base, ind_pre_z3, *ind_pre_inst_ind],
             safety_z3,
             smt_name="02_SafetyEntailment",
         )
@@ -1074,7 +1116,7 @@ def run_sany_unbounded_proof(emit_smt2: bool = True, verbose: bool = True) -> di
         obligations.append(
             _prove_decomposed(
                 f"SANY_InductiveStep: IndInv /\\ {act_name} => IndInv'",
-                [sum_ax, ind_pre_z3, act_rel],
+                [sum_ax_ind, ind_pre_z3, *ind_pre_inst_ind, act_rel],
                 ind_post_z3,
                 smt_name=f"Inductive_{act_name}",
                 timeout_ms=15000,
@@ -1086,8 +1128,9 @@ def run_sany_unbounded_proof(emit_smt2: bool = True, verbose: bool = True) -> di
         _prove(
             "SANY_LivenessRank: (HELD_FINAL \\/ ESCALATED) => Phi >= 1",
             [
-                sum_ax,
+                sum_ax_live,
                 ind_pre_z3,
+                *ind_pre_inst_live,
                 Or(
                     Select(pre.escrowStage, t_target) == EscrowStageSort.ESC_HELD_FINAL,
                     Select(pre.escrowStage, t_target) == EscrowStageSort.ESC_ESCALATED,
@@ -1107,8 +1150,9 @@ def run_sany_unbounded_proof(emit_smt2: bool = True, verbose: bool = True) -> di
             _prove(
                 f"SANY_LivenessNonIncrease: Phi' <= Phi under {act_name}",
                 [
-                    sum_ax,
+                    sum_ax_live,
                     ind_pre_z3,
+                    *ind_pre_inst_live,
                     Or(
                         Select(pre.escrowStage, t_target) == EscrowStageSort.ESC_HELD_FINAL,
                         Select(pre.escrowStage, t_target) == EscrowStageSort.ESC_ESCALATED,

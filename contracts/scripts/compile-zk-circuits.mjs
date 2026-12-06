@@ -44,6 +44,7 @@ async function compileWithCircom2(circomName) {
         "--r1cs",
         "--wasm",
         "--sym",
+        "--O2",
         "-l",
         "node_modules",
         "-o",
@@ -84,7 +85,10 @@ async function compileAndSetupCircuit(name, ptauPath) {
   await compileWithCircom2(name);
 
   console.log(`[zk-build] Running Groth16 setup for ${name}...`);
-  await snarkjs.zKey.newZKey(r1csPath, ptauPath, zkey0);
+  const newRc = await snarkjs.zKey.newZKey(r1csPath, ptauPath, zkey0, console);
+  if (newRc === -1 || !fs.existsSync(zkey0) || fs.statSync(zkey0).size < 64) {
+    throw new Error(`snarkjs.zKey.newZKey failed for ${name} (insufficient ptau power or corrupt header)`);
+  }
   const beaconHash = crypto
     .createHash("sha256")
     .update(`ETHEREUM_BEACON_MAINNET_RANDAO_NRC_SH_${name}_2026_V2`)
@@ -134,9 +138,16 @@ async function ensurePsePerpetualPowersOfTau(ptauPower) {
   const rawBytes = fs.readFileSync(rawPath);
   const rawSha256 = crypto.createHash("sha256").update(rawBytes).digest("hex");
 
-  if (!fs.existsSync(preparedPath)) {
+  const expectedMinPreparedBytes = rawBytes.length;
+  const hasValidPrepared =
+    fs.existsSync(preparedPath) && fs.statSync(preparedPath).size >= expectedMinPreparedBytes;
+  if (!hasValidPrepared) {
+    const tmpPrepared = `${preparedPath}.tmp`;
+    if (fs.existsSync(preparedPath)) fs.unlinkSync(preparedPath);
+    if (fs.existsSync(tmpPrepared)) fs.unlinkSync(tmpPrepared);
     console.log(`[zk-build] Preparing Phase-2 accumulator from PSE ${rawName}...`);
-    await snarkjs.powersOfTau.preparePhase2(rawPath, preparedPath);
+    await snarkjs.powersOfTau.preparePhase2(rawPath, tmpPrepared, console);
+    fs.renameSync(tmpPrepared, preparedPath);
   }
   const prepSha256 = crypto.createHash("sha256").update(fs.readFileSync(preparedPath)).digest("hex");
   return {
@@ -158,7 +169,7 @@ async function main() {
     }
   }
 
-  const ptauPower = 15; // 2^15 = 32,768 constraints fits both 512-validator Beacon & depth-8 L1 state circuits
+  const ptauPower = 16; // 2^16 = 65,536 QAP domain fits both 512-validator Beacon (23,419 * 2) & depth-8 L1 state circuits
   const ceremony = await ensurePsePerpetualPowersOfTau(ptauPower);
 
   const l1Inclusion = await compileAndSetupCircuit("l1_state_inclusion", ceremony.preparedPath);
