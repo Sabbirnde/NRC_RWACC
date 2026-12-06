@@ -1,0 +1,1105 @@
+{
+  "generatedAtIso": "2026-12-04T02:45:49.870Z",
+  "environment": "In-process dual Hardhat EVMs with manually mined confirmations and automatic payout inclusion",
+  "confirmationDepths": {
+    "ethereum": 12,
+    "polygon": 6
+  },
+  "pairs": 40,
+  "staleProofsRejected": 20,
+  "summary": {
+    "baseline": {
+      "gateToPayout": {
+        "medianMs": 388.1760499999982,
+        "p95Ms": 521.3675999999978
+      },
+      "preparation": {
+        "medianMs": 21.761749999997846,
+        "p95Ms": 28.583499999993364
+      },
+      "canonicalBlockCheck": {
+        "medianMs": 0.5568000000057509,
+        "p95Ms": 160.77220000000307
+      },
+      "checkpoint": {
+        "medianMs": 111.70595000000321,
+        "p95Ms": 242.2948000000033
+      },
+      "payoutSubmission": {
+        "medianMs": 184.5208500000008,
+        "p95Ms": 273.6774000000005
+      },
+      "payoutReceiptWait": {
+        "medianMs": 9.927599999999074,
+        "p95Ms": 17.68159999999625
+      },
+      "payoutInclusion": {
+        "medianMs": 200.13129999999728,
+        "p95Ms": 291.13060000000405
+      }
+    },
+    "prepared": {
+      "gateToPayout": {
+        "medianMs": 321.9602999999988,
+        "p95Ms": 450.1064000000042
+      },
+      "preparation": {
+        "medianMs": 18.223849999998492,
+        "p95Ms": 28.91889999999694
+      },
+      "canonicalBlockCheck": {
+        "medianMs": 0.31635000000096625,
+        "p95Ms": 0.5761999999958789
+      },
+      "checkpoint": {
+        "medianMs": 110.30439999999726,
+        "p95Ms": 246.86940000000322
+      },
+      "payoutSubmission": {
+        "medianMs": 192.9347499999967,
+        "p95Ms": 271.4063000000024
+      },
+      "payoutReceiptWait": {
+        "medianMs": 10.343949999998586,
+        "p95Ms": 17.059100000002218
+      },
+      "payoutInclusion": {
+        "medianMs": 200.55784999999742,
+        "p95Ms": 286.61700000000565
+      }
+    },
+    "pairedGateToPayoutSavings": {
+      "medianMs": 66.70924999999806,
+      "p95Ms": 200.38550000000396
+    }
+  },
+  "samples": [
+    {
+      "tradeId": "latency-pair-0",
+      "reorg": false,
+      "baseline": {
+        "gateToPayoutMs": 370.9489999999987,
+        "preparationMs": 20.952400000000125,
+        "revalidationMs": 0.6648999999997613,
+        "checkpointMs": 112.91179999999986,
+        "payoutSubmissionMs": 219.1190999999999,
+        "payoutReceiptWaitMs": 16.503099999999904,
+        "payoutInclusionMs": 235.6221999999998,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 329.17639999999847,
+        "preparationMs": 16.99369999999908,
+        "revalidationMs": 0.37779999999838765,
+        "checkpointMs": 96.1833000000006,
+        "payoutSubmissionMs": 220.43989999999758,
+        "payoutReceiptWaitMs": 11.508900000000722,
+        "payoutInclusionMs": 231.9487999999983,
+        "discardedStaleProof": false
+      }
+    },
+    {
+      "tradeId": "latency-pair-1",
+      "reorg": true,
+      "baseline": {
+        "gateToPayoutMs": 571.8333999999995,
+        "preparationMs": 39.91070000000036,
+        "revalidationMs": 30.220799999999144,
+        "checkpointMs": 270.2992000000013,
+        "payoutSubmissionMs": 207.46930000000066,
+        "payoutReceiptWaitMs": 15.525699999998324,
+        "payoutInclusionMs": 222.99499999999898,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 498.66979999999967,
+        "preparationMs": 15.083300000002055,
+        "revalidationMs": 0.33810000000084983,
+        "checkpointMs": 265.9894999999997,
+        "payoutSubmissionMs": 222.9344999999994,
+        "payoutReceiptWaitMs": 9.066399999999703,
+        "payoutInclusionMs": 232.0008999999991,
+        "discardedStaleProof": true
+      }
+    },
+    {
+      "tradeId": "latency-pair-2",
+      "reorg": false,
+      "baseline": {
+        "gateToPayoutMs": 349.53579999999783,
+        "preparationMs": 16.332099999999627,
+        "revalidationMs": 0.5030000000006112,
+        "checkpointMs": 106.25570000000153,
+        "payoutSubmissionMs": 216.68309999999838,
+        "payoutReceiptWaitMs": 9.32890000000043,
+        "payoutInclusionMs": 226.0119999999988,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 389.7381999999998,
+        "preparationMs": 23.428399999997055,
+        "revalidationMs": 0.4254000000000815,
+        "checkpointMs": 111.04979999999705,
+        "payoutSubmissionMs": 263.10570000000007,
+        "payoutReceiptWaitMs": 14.90350000000035,
+        "payoutInclusionMs": 278.0092000000004,
+        "discardedStaleProof": false
+      }
+    },
+    {
+      "tradeId": "latency-pair-3",
+      "reorg": true,
+      "baseline": {
+        "gateToPayoutMs": 521.3675999999978,
+        "preparationMs": 23.56619999999748,
+        "revalidationMs": 160.72739999999976,
+        "checkpointMs": 86.51139999999941,
+        "payoutSubmissionMs": 242.04919999999765,
+        "payoutReceiptWaitMs": 7.941200000001118,
+        "payoutInclusionMs": 249.99039999999877,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 372.76720000000205,
+        "preparationMs": 23.43659999999727,
+        "revalidationMs": 0.45230000000083237,
+        "checkpointMs": 111.4976999999999,
+        "payoutSubmissionMs": 250.9369000000006,
+        "payoutReceiptWaitMs": 9.258700000002136,
+        "payoutInclusionMs": 260.19560000000274,
+        "discardedStaleProof": true
+      }
+    },
+    {
+      "tradeId": "latency-pair-4",
+      "reorg": false,
+      "baseline": {
+        "gateToPayoutMs": 422.41679999999906,
+        "preparationMs": 27.402099999999336,
+        "revalidationMs": 0.4478000000017346,
+        "checkpointMs": 123.47220000000016,
+        "payoutSubmissionMs": 256.25459999999657,
+        "payoutReceiptWaitMs": 14.519800000001851,
+        "payoutInclusionMs": 270.7743999999984,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 360.34140000000116,
+        "preparationMs": 15.661499999998341,
+        "revalidationMs": 0.5333000000027823,
+        "checkpointMs": 98.40200000000186,
+        "payoutSubmissionMs": 259.5702999999994,
+        "payoutReceiptWaitMs": 1.4425000000010186,
+        "payoutInclusionMs": 261.0128000000004,
+        "discardedStaleProof": false
+      }
+    },
+    {
+      "tradeId": "latency-pair-5",
+      "reorg": true,
+      "baseline": {
+        "gateToPayoutMs": 472.61989999999787,
+        "preparationMs": 31.566999999999098,
+        "revalidationMs": 160.77220000000307,
+        "checkpointMs": 95.96509999999762,
+        "payoutSubmissionMs": 166.59960000000137,
+        "payoutReceiptWaitMs": 17.372299999999086,
+        "payoutInclusionMs": 183.97190000000046,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 324.23219999999856,
+        "preparationMs": 13.645400000001246,
+        "revalidationMs": 0.4940999999998894,
+        "checkpointMs": 122.99919999999838,
+        "payoutSubmissionMs": 188.89990000000034,
+        "payoutReceiptWaitMs": 11.551100000000588,
+        "payoutInclusionMs": 200.45100000000093,
+        "discardedStaleProof": true
+      }
+    },
+    {
+      "tradeId": "latency-pair-6",
+      "reorg": false,
+      "baseline": {
+        "gateToPayoutMs": 305.46810000000187,
+        "preparationMs": 19.784999999999854,
+        "revalidationMs": 0.4059999999990396,
+        "checkpointMs": 102.73879999999917,
+        "payoutSubmissionMs": 173.10220000000118,
+        "payoutReceiptWaitMs": 9.1762000000017,
+        "payoutInclusionMs": 182.27840000000288,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 356.0813999999991,
+        "preparationMs": 21.33640000000014,
+        "revalidationMs": 0.20890000000144937,
+        "checkpointMs": 111.01699999999983,
+        "payoutSubmissionMs": 227.66010000000097,
+        "payoutReceiptWaitMs": 16.5666999999994,
+        "payoutInclusionMs": 244.22680000000037,
+        "discardedStaleProof": false
+      }
+    },
+    {
+      "tradeId": "latency-pair-7",
+      "reorg": true,
+      "baseline": {
+        "gateToPayoutMs": 511.015199999998,
+        "preparationMs": 14.472499999999854,
+        "revalidationMs": 163.22569999999905,
+        "checkpointMs": 106.32289999999921,
+        "payoutSubmissionMs": 225.34319999999934,
+        "payoutReceiptWaitMs": 1.2229000000006636,
+        "payoutInclusionMs": 226.5661,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 307.6895000000004,
+        "preparationMs": 12.835199999997712,
+        "revalidationMs": 0.19540000000051805,
+        "checkpointMs": 127.16200000000026,
+        "payoutSubmissionMs": 165.87899999999718,
+        "payoutReceiptWaitMs": 14.204000000001543,
+        "payoutInclusionMs": 180.08299999999872,
+        "discardedStaleProof": true
+      }
+    },
+    {
+      "tradeId": "latency-pair-8",
+      "reorg": false,
+      "baseline": {
+        "gateToPayoutMs": 382.3701000000001,
+        "preparationMs": 22.329099999999016,
+        "revalidationMs": 0.44059999999808497,
+        "checkpointMs": 110.00860000000102,
+        "payoutSubmissionMs": 235.60020000000077,
+        "payoutReceiptWaitMs": 13.65350000000035,
+        "payoutInclusionMs": 249.25370000000112,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 339.6234999999979,
+        "preparationMs": 25.47599999999875,
+        "revalidationMs": 0.31010000000242144,
+        "checkpointMs": 116.12540000000081,
+        "payoutSubmissionMs": 205.35030000000188,
+        "payoutReceiptWaitMs": 16.612099999998463,
+        "payoutInclusionMs": 221.96240000000034,
+        "discardedStaleProof": false
+      }
+    },
+    {
+      "tradeId": "latency-pair-9",
+      "reorg": true,
+      "baseline": {
+        "gateToPayoutMs": 464.568299999999,
+        "preparationMs": 18.710199999997712,
+        "revalidationMs": 149.568299999999,
+        "checkpointMs": 107.0763999999981,
+        "payoutSubmissionMs": 180.96710000000166,
+        "payoutReceiptWaitMs": 7.929400000000896,
+        "payoutInclusionMs": 188.89650000000256,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 294.2531000000017,
+        "preparationMs": 33.07460000000356,
+        "revalidationMs": 0.39020000000164146,
+        "checkpointMs": 95.71299999999974,
+        "payoutSubmissionMs": 180.83550000000105,
+        "payoutReceiptWaitMs": 17.059100000002218,
+        "payoutInclusionMs": 197.89460000000327,
+        "discardedStaleProof": true
+      }
+    },
+    {
+      "tradeId": "latency-pair-10",
+      "reorg": false,
+      "baseline": {
+        "gateToPayoutMs": 338.24720000000525,
+        "preparationMs": 16.656999999999243,
+        "revalidationMs": 0.7021000000022468,
+        "checkpointMs": 103.35059999999794,
+        "payoutSubmissionMs": 202.3165999999983,
+        "payoutReceiptWaitMs": 14.669200000003912,
+        "payoutInclusionMs": 216.9858000000022,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 354.5138999999981,
+        "preparationMs": 16.45640000000276,
+        "revalidationMs": 0.25020000000222353,
+        "checkpointMs": 112.58150000000023,
+        "payoutSubmissionMs": 230.68469999999797,
+        "payoutReceiptWaitMs": 10.711499999997613,
+        "payoutInclusionMs": 241.3961999999956,
+        "discardedStaleProof": false
+      }
+    },
+    {
+      "tradeId": "latency-pair-11",
+      "reorg": true,
+      "baseline": {
+        "gateToPayoutMs": 297.0659999999989,
+        "preparationMs": 12.448300000003655,
+        "revalidationMs": 0.8377999999938766,
+        "checkpointMs": 117.30559999999969,
+        "payoutSubmissionMs": 156.80649999999878,
+        "payoutReceiptWaitMs": 9.208599999998114,
+        "payoutInclusionMs": 166.0150999999969,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 365.2572,
+        "preparationMs": 17.362800000002608,
+        "revalidationMs": 0.2220999999990454,
+        "checkpointMs": 87.64420000000246,
+        "payoutSubmissionMs": 268.49959999999555,
+        "payoutReceiptWaitMs": 8.648000000001048,
+        "payoutInclusionMs": 277.1475999999966,
+        "discardedStaleProof": true
+      }
+    },
+    {
+      "tradeId": "latency-pair-12",
+      "reorg": false,
+      "baseline": {
+        "gateToPayoutMs": 397.41040000000066,
+        "preparationMs": 25.060000000004948,
+        "revalidationMs": 0.8680000000022119,
+        "checkpointMs": 188.87099999999919,
+        "payoutSubmissionMs": 171.70179999999527,
+        "payoutReceiptWaitMs": 10.45180000000255,
+        "payoutInclusionMs": 182.15359999999782,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 284.5820999999996,
+        "preparationMs": 22.07159999999567,
+        "revalidationMs": 0.3162000000011176,
+        "checkpointMs": 76.12069999999949,
+        "payoutSubmissionMs": 199.45379999999568,
+        "payoutReceiptWaitMs": 8.392800000001444,
+        "payoutInclusionMs": 207.84659999999712,
+        "discardedStaleProof": false
+      }
+    },
+    {
+      "tradeId": "latency-pair-13",
+      "reorg": true,
+      "baseline": {
+        "gateToPayoutMs": 332.60699999999633,
+        "preparationMs": 22.936000000001513,
+        "revalidationMs": 0.4081000000005588,
+        "checkpointMs": 119.56180000000313,
+        "payoutSubmissionMs": 171.7502999999997,
+        "payoutReceiptWaitMs": 17.68159999999625,
+        "payoutInclusionMs": 189.43189999999595,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 409.33469999999943,
+        "preparationMs": 11.186800000003132,
+        "revalidationMs": 0.1967000000004191,
+        "checkpointMs": 101.85579999999754,
+        "payoutSubmissionMs": 298.38440000000264,
+        "payoutReceiptWaitMs": 8.642200000002049,
+        "payoutInclusionMs": 307.0266000000047,
+        "discardedStaleProof": true
+      }
+    },
+    {
+      "tradeId": "latency-pair-14",
+      "reorg": false,
+      "baseline": {
+        "gateToPayoutMs": 388.03319999999803,
+        "preparationMs": 18.638099999996484,
+        "revalidationMs": 0.7709999999933643,
+        "checkpointMs": 96.3327999999965,
+        "payoutSubmissionMs": 262.26320000000123,
+        "payoutReceiptWaitMs": 9.441200000001118,
+        "payoutInclusionMs": 271.70440000000235,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 247.9328999999998,
+        "preparationMs": 21.92410000000382,
+        "revalidationMs": 0.20029999999678694,
+        "checkpointMs": 89.90260000000126,
+        "payoutSubmissionMs": 143.44799999999668,
+        "payoutReceiptWaitMs": 14.12449999999808,
+        "payoutInclusionMs": 157.57249999999476,
+        "discardedStaleProof": false
+      }
+    },
+    {
+      "tradeId": "latency-pair-15",
+      "reorg": true,
+      "baseline": {
+        "gateToPayoutMs": 281.622199999998,
+        "preparationMs": 22.774399999994785,
+        "revalidationMs": 0.6512000000002445,
+        "checkpointMs": 101.01320000000123,
+        "payoutSubmissionMs": 148.12449999999808,
+        "payoutReceiptWaitMs": 8.795299999997951,
+        "payoutInclusionMs": 156.91979999999603,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 325.3577000000005,
+        "preparationMs": 14.579100000002654,
+        "revalidationMs": 0.27339999999821885,
+        "checkpointMs": 107.4971000000005,
+        "payoutSubmissionMs": 208.97290000000066,
+        "payoutReceiptWaitMs": 8.245999999999185,
+        "payoutInclusionMs": 217.21889999999985,
+        "discardedStaleProof": true
+      }
+    },
+    {
+      "tradeId": "latency-pair-16",
+      "reorg": false,
+      "baseline": {
+        "gateToPayoutMs": 488.03280000000086,
+        "preparationMs": 19.635500000003958,
+        "revalidationMs": 157.42059999999765,
+        "checkpointMs": 117.25759999999718,
+        "payoutSubmissionMs": 175.4271000000008,
+        "payoutReceiptWaitMs": 18.020199999999022,
+        "payoutInclusionMs": 193.4472999999998,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 410.7508000000016,
+        "preparationMs": 21.04370000000199,
+        "revalidationMs": 0.2991000000038184,
+        "checkpointMs": 116.76480000000447,
+        "payoutSubmissionMs": 289.64970000000176,
+        "payoutReceiptWaitMs": 3.691099999996368,
+        "payoutInclusionMs": 293.3407999999981,
+        "discardedStaleProof": false
+      }
+    },
+    {
+      "tradeId": "latency-pair-17",
+      "reorg": true,
+      "baseline": {
+        "gateToPayoutMs": 303.1308999999965,
+        "preparationMs": 20.502300000000105,
+        "revalidationMs": 0.38659999999799766,
+        "checkpointMs": 101.34010000000126,
+        "payoutSubmissionMs": 164.60139999999956,
+        "payoutReceiptWaitMs": 15.982499999998254,
+        "payoutInclusionMs": 180.5838999999978,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 255.57500000000437,
+        "preparationMs": 24.92489999999816,
+        "revalidationMs": 0.4357000000018161,
+        "checkpointMs": 120.90989999999874,
+        "payoutSubmissionMs": 124.99200000000565,
+        "payoutReceiptWaitMs": 8.989999999997963,
+        "payoutInclusionMs": 133.9820000000036,
+        "discardedStaleProof": true
+      }
+    },
+    {
+      "tradeId": "latency-pair-18",
+      "reorg": false,
+      "baseline": {
+        "gateToPayoutMs": 463.11249999999563,
+        "preparationMs": 21.48139999999694,
+        "revalidationMs": 0.4224000000031083,
+        "checkpointMs": 242.2948000000033,
+        "payoutSubmissionMs": 182.3422999999966,
+        "payoutReceiptWaitMs": 16.224600000001374,
+        "payoutInclusionMs": 198.566899999998,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 341.1359999999986,
+        "preparationMs": 17.67529999999533,
+        "revalidationMs": 0.3165000000008149,
+        "checkpointMs": 121.16739999999845,
+        "payoutSubmissionMs": 203.56590000000142,
+        "payoutReceiptWaitMs": 15.393599999995786,
+        "payoutInclusionMs": 218.9594999999972,
+        "discardedStaleProof": false
+      }
+    },
+    {
+      "tradeId": "latency-pair-19",
+      "reorg": true,
+      "baseline": {
+        "gateToPayoutMs": 344.29179999999906,
+        "preparationMs": 11.53859999999986,
+        "revalidationMs": 0.3269000000000233,
+        "checkpointMs": 117.82229999999981,
+        "payoutSubmissionMs": 204.8188999999984,
+        "payoutReceiptWaitMs": 9.541199999999662,
+        "payoutInclusionMs": 214.36009999999806,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 418.76660000000265,
+        "preparationMs": 39.08310000000347,
+        "revalidationMs": 0.4399000000048545,
+        "checkpointMs": 246.86940000000322,
+        "payoutSubmissionMs": 155.8107999999993,
+        "payoutReceiptWaitMs": 15.29439999999886,
+        "payoutInclusionMs": 171.10519999999815,
+        "discardedStaleProof": true
+      }
+    },
+    {
+      "tradeId": "latency-pair-20",
+      "reorg": false,
+      "baseline": {
+        "gateToPayoutMs": 301.1081000000049,
+        "preparationMs": 12.540000000000873,
+        "revalidationMs": 0.434400000005553,
+        "checkpointMs": 116.87120000000141,
+        "payoutSubmissionMs": 162.5297999999966,
+        "payoutReceiptWaitMs": 8.4574000000066,
+        "payoutInclusionMs": 170.9872000000032,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 264.5642000000007,
+        "preparationMs": 28.91889999999694,
+        "revalidationMs": 0.17730000000301516,
+        "checkpointMs": 104.32900000000518,
+        "payoutSubmissionMs": 144.31880000000092,
+        "payoutReceiptWaitMs": 15.504399999997986,
+        "payoutInclusionMs": 159.8231999999989,
+        "discardedStaleProof": false
+      }
+    },
+    {
+      "tradeId": "latency-pair-21",
+      "reorg": true,
+      "baseline": {
+        "gateToPayoutMs": 509.7977000000028,
+        "preparationMs": 12.957500000004075,
+        "revalidationMs": 0.4514999999955762,
+        "checkpointMs": 259.877999999997,
+        "payoutSubmissionMs": 226.77150000000256,
+        "payoutReceiptWaitMs": 9.35229999999865,
+        "payoutInclusionMs": 236.1238000000012,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 520.2006000000038,
+        "preparationMs": 16.620699999999488,
+        "revalidationMs": 0.38730000000214204,
+        "checkpointMs": 232.66019999999844,
+        "payoutSubmissionMs": 271.4063000000024,
+        "payoutReceiptWaitMs": 15.210700000003271,
+        "payoutInclusionMs": 286.61700000000565,
+        "discardedStaleProof": true
+      }
+    },
+    {
+      "tradeId": "latency-pair-22",
+      "reorg": false,
+      "baseline": {
+        "gateToPayoutMs": 312.50440000000526,
+        "preparationMs": 22.533699999999953,
+        "revalidationMs": 0.7197999999989406,
+        "checkpointMs": 99.96199999999953,
+        "payoutSubmissionMs": 172.62119999999413,
+        "payoutReceiptWaitMs": 16.10170000000653,
+        "payoutInclusionMs": 188.72290000000066,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 319.6883999999991,
+        "preparationMs": 18.730499999997846,
+        "revalidationMs": 0.20120000000315486,
+        "checkpointMs": 71.31440000000293,
+        "payoutSubmissionMs": 231.1178,
+        "payoutReceiptWaitMs": 16.799999999995634,
+        "payoutInclusionMs": 247.91779999999562,
+        "discardedStaleProof": false
+      }
+    },
+    {
+      "tradeId": "latency-pair-23",
+      "reorg": true,
+      "baseline": {
+        "gateToPayoutMs": 490.64689999999973,
+        "preparationMs": 23.041199999999662,
+        "revalidationMs": 153.19320000000153,
+        "checkpointMs": 113.76529999999912,
+        "payoutSubmissionMs": 182.56519999999728,
+        "payoutReceiptWaitMs": 17.7416000000012,
+        "payoutInclusionMs": 200.30679999999847,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 331.19460000000254,
+        "preparationMs": 11.348399999995308,
+        "revalidationMs": 0.1986999999935506,
+        "checkpointMs": 138.36049999999523,
+        "payoutSubmissionMs": 183.30110000000423,
+        "payoutReceiptWaitMs": 9.066599999998289,
+        "payoutInclusionMs": 192.36770000000251,
+        "discardedStaleProof": true
+      }
+    },
+    {
+      "tradeId": "latency-pair-24",
+      "reorg": false,
+      "baseline": {
+        "gateToPayoutMs": 345.55579999999463,
+        "preparationMs": 14.68069999999716,
+        "revalidationMs": 0.3217000000004191,
+        "checkpointMs": 92.05240000000049,
+        "payoutSubmissionMs": 230.35439999999653,
+        "payoutReceiptWaitMs": 7.904099999999744,
+        "payoutInclusionMs": 238.25849999999627,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 334.93240000000515,
+        "preparationMs": 12.881600000000617,
+        "revalidationMs": 0.25499999999738066,
+        "checkpointMs": 134.91999999999825,
+        "payoutSubmissionMs": 182.1206999999995,
+        "payoutReceiptWaitMs": 17.357200000005832,
+        "payoutInclusionMs": 199.47790000000532,
+        "discardedStaleProof": false
+      }
+    },
+    {
+      "tradeId": "latency-pair-25",
+      "reorg": true,
+      "baseline": {
+        "gateToPayoutMs": 426.6479000000036,
+        "preparationMs": 23.33559999999852,
+        "revalidationMs": 0.4393000000054599,
+        "checkpointMs": 92.18190000000322,
+        "payoutSubmissionMs": 292.9051999999938,
+        "payoutReceiptWaitMs": 17.53530000000319,
+        "payoutInclusionMs": 310.440499999997,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 305.5596000000005,
+        "preparationMs": 22.17740000000049,
+        "revalidationMs": 0.5761999999958789,
+        "checkpointMs": 82.39549999999872,
+        "payoutSubmissionMs": 210.13930000000255,
+        "payoutReceiptWaitMs": 11.846799999999348,
+        "payoutInclusionMs": 221.9861000000019,
+        "discardedStaleProof": true
+      }
+    },
+    {
+      "tradeId": "latency-pair-26",
+      "reorg": false,
+      "baseline": {
+        "gateToPayoutMs": 417.7421000000031,
+        "preparationMs": 22.042099999998754,
+        "revalidationMs": 0.5497000000032131,
+        "checkpointMs": 155.61000000000058,
+        "payoutSubmissionMs": 231.25860000000102,
+        "payoutReceiptWaitMs": 7.936199999996461,
+        "payoutInclusionMs": 239.19479999999749,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 450.1064000000042,
+        "preparationMs": 13.14429999999993,
+        "revalidationMs": 0.26319999999395804,
+        "checkpointMs": 265.7618000000002,
+        "payoutSubmissionMs": 175.14860000000044,
+        "payoutReceiptWaitMs": 8.639100000000326,
+        "payoutInclusionMs": 183.78770000000077,
+        "discardedStaleProof": false
+      }
+    },
+    {
+      "tradeId": "latency-pair-27",
+      "reorg": true,
+      "baseline": {
+        "gateToPayoutMs": 294.23479999999836,
+        "preparationMs": 25.62949999999546,
+        "revalidationMs": 0.4096999999965192,
+        "checkpointMs": 106.05389999999898,
+        "payoutSubmissionMs": 153.58819999999832,
+        "payoutReceiptWaitMs": 8.292900000000373,
+        "payoutInclusionMs": 161.8810999999987,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 295.1197000000029,
+        "preparationMs": 12.587400000003981,
+        "revalidationMs": 0.391299999995681,
+        "checkpointMs": 98.12720000000263,
+        "payoutSubmissionMs": 195.18119999999908,
+        "payoutReceiptWaitMs": 1.1474999999991269,
+        "payoutInclusionMs": 196.3286999999982,
+        "discardedStaleProof": true
+      }
+    },
+    {
+      "tradeId": "latency-pair-28",
+      "reorg": false,
+      "baseline": {
+        "gateToPayoutMs": 622.4891000000061,
+        "preparationMs": 24.20679999999993,
+        "revalidationMs": 165.97899999999936,
+        "checkpointMs": 92.70440000000235,
+        "payoutSubmissionMs": 330.7760999999955,
+        "payoutReceiptWaitMs": 8.479400000003807,
+        "payoutInclusionMs": 339.2554999999993,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 302.4800000000032,
+        "preparationMs": 18.696300000003248,
+        "revalidationMs": 0.26709999999729916,
+        "checkpointMs": 96.75419999999576,
+        "payoutSubmissionMs": 197.20350000000326,
+        "payoutReceiptWaitMs": 7.951600000000326,
+        "payoutInclusionMs": 205.15510000000359,
+        "discardedStaleProof": false
+      }
+    },
+    {
+      "tradeId": "latency-pair-29",
+      "reorg": true,
+      "baseline": {
+        "gateToPayoutMs": 388.3188999999984,
+        "preparationMs": 24.797099999996135,
+        "revalidationMs": 0.8936000000103377,
+        "checkpointMs": 112.33000000000175,
+        "payoutSubmissionMs": 241.32009999999718,
+        "payoutReceiptWaitMs": 8.506399999998393,
+        "payoutInclusionMs": 249.82649999999558,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 285.16669999998703,
+        "preparationMs": 27.698600000003353,
+        "revalidationMs": 0.3139999999984866,
+        "checkpointMs": 101.7039999999979,
+        "payoutSubmissionMs": 167.01269999999204,
+        "payoutReceiptWaitMs": 15.859299999996438,
+        "payoutInclusionMs": 182.87199999998847,
+        "discardedStaleProof": true
+      }
+    },
+    {
+      "tradeId": "latency-pair-30",
+      "reorg": false,
+      "baseline": {
+        "gateToPayoutMs": 456.31299999999464,
+        "preparationMs": 12.352500000008149,
+        "revalidationMs": 153.40559999999823,
+        "checkpointMs": 116.15040000001318,
+        "payoutSubmissionMs": 157.72030000000086,
+        "payoutReceiptWaitMs": 16.405999999988126,
+        "payoutInclusionMs": 174.126299999989,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 255.9274999999907,
+        "preparationMs": 20.1137000000017,
+        "revalidationMs": 0.5176999999966938,
+        "checkpointMs": 91.49619999999413,
+        "payoutSubmissionMs": 155.22450000001118,
+        "payoutReceiptWaitMs": 8.087099999989732,
+        "payoutInclusionMs": 163.3116000000009,
+        "discardedStaleProof": false
+      }
+    },
+    {
+      "tradeId": "latency-pair-31",
+      "reorg": true,
+      "baseline": {
+        "gateToPayoutMs": 365.5118000000075,
+        "preparationMs": 25.445200000001932,
+        "revalidationMs": 0.5639000000082888,
+        "checkpointMs": 98.00100000000384,
+        "payoutSubmissionMs": 225.32599999998638,
+        "payoutReceiptWaitMs": 15.817600000009406,
+        "payoutInclusionMs": 241.14359999999579,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 294.16870000000927,
+        "preparationMs": 26.52499999999418,
+        "revalidationMs": 0.2841000000044005,
+        "checkpointMs": 126.91969999999856,
+        "payoutSubmissionMs": 157.84420000000682,
+        "payoutReceiptWaitMs": 8.876499999998487,
+        "payoutInclusionMs": 166.7207000000053,
+        "discardedStaleProof": true
+      }
+    },
+    {
+      "tradeId": "latency-pair-32",
+      "reorg": false,
+      "baseline": {
+        "gateToPayoutMs": 298.2881999999954,
+        "preparationMs": 20.718899999992573,
+        "revalidationMs": 0.3283999999985099,
+        "checkpointMs": 111.08190000000468,
+        "payoutSubmissionMs": 157.75830000000133,
+        "payoutReceiptWaitMs": 8.155899999997928,
+        "payoutInclusionMs": 165.91419999999925,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 307.72849999999744,
+        "preparationMs": 13.202799999999115,
+        "revalidationMs": 0.31359999999403954,
+        "checkpointMs": 116.0630000000092,
+        "payoutSubmissionMs": 181.5801999999967,
+        "payoutReceiptWaitMs": 9.397299999996903,
+        "payoutInclusionMs": 190.9774999999936,
+        "discardedStaleProof": false
+      }
+    },
+    {
+      "tradeId": "latency-pair-33",
+      "reorg": true,
+      "baseline": {
+        "gateToPayoutMs": 432.6963000000105,
+        "preparationMs": 22.53959999998915,
+        "revalidationMs": 0.4161000000021886,
+        "checkpointMs": 201.34279999999853,
+        "payoutSubmissionMs": 206.68870000001334,
+        "payoutReceiptWaitMs": 1.4570999999996275,
+        "payoutInclusionMs": 208.14580000001297,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 284.4178000000102,
+        "preparationMs": 25.173399999999674,
+        "revalidationMs": 0.2301000000006752,
+        "checkpointMs": 87.95670000000973,
+        "payoutSubmissionMs": 179.89620000000286,
+        "payoutReceiptWaitMs": 16.044699999998556,
+        "payoutInclusionMs": 195.94090000000142,
+        "discardedStaleProof": true
+      }
+    },
+    {
+      "tradeId": "latency-pair-34",
+      "reorg": false,
+      "baseline": {
+        "gateToPayoutMs": 425.258600000001,
+        "preparationMs": 28.583499999993364,
+        "revalidationMs": 0.3332000000082189,
+        "checkpointMs": 104.80749999999534,
+        "payoutSubmissionMs": 273.6774000000005,
+        "payoutReceiptWaitMs": 17.453200000003562,
+        "payoutInclusionMs": 291.13060000000405,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 309.2130000000034,
+        "preparationMs": 23.711599999995087,
+        "revalidationMs": 0.4688999999925727,
+        "checkpointMs": 107.5908000000054,
+        "payoutSubmissionMs": 190.68829999999434,
+        "payoutReceiptWaitMs": 9.976399999999558,
+        "payoutInclusionMs": 200.6646999999939,
+        "discardedStaleProof": false
+      }
+    },
+    {
+      "tradeId": "latency-pair-35",
+      "reorg": true,
+      "baseline": {
+        "gateToPayoutMs": 283.2985999999946,
+        "preparationMs": 17.00800000000163,
+        "revalidationMs": 0.5702999999921303,
+        "checkpointMs": 106.17470000000321,
+        "payoutSubmissionMs": 157.09479999999166,
+        "payoutReceiptWaitMs": 1.816500000000815,
+        "payoutInclusionMs": 158.91129999999248,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 292.4250000000029,
+        "preparationMs": 12.524699999994482,
+        "revalidationMs": 0.6051000000006752,
+        "checkpointMs": 109.59179999999469,
+        "payoutSubmissionMs": 165.30310000000463,
+        "payoutReceiptWaitMs": 16.64560000000347,
+        "payoutInclusionMs": 181.9487000000081,
+        "discardedStaleProof": true
+      }
+    },
+    {
+      "tradeId": "latency-pair-36",
+      "reorg": false,
+      "baseline": {
+        "gateToPayoutMs": 429.61359999999695,
+        "preparationMs": 10.332399999999325,
+        "revalidationMs": 0.3845000000001164,
+        "checkpointMs": 235.59900000000198,
+        "payoutSubmissionMs": 172.72929999999178,
+        "payoutReceiptWaitMs": 10.313999999998487,
+        "payoutInclusionMs": 183.04329999999027,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 376.0943000000116,
+        "preparationMs": 17.751399999993737,
+        "revalidationMs": 0.41769999999087304,
+        "checkpointMs": 121.80340000000433,
+        "payoutSubmissionMs": 236.30399999998917,
+        "payoutReceiptWaitMs": 17.31150000001071,
+        "payoutInclusionMs": 253.61549999999988,
+        "discardedStaleProof": false
+      }
+    },
+    {
+      "tradeId": "latency-pair-37",
+      "reorg": true,
+      "baseline": {
+        "gateToPayoutMs": 358.58750000000873,
+        "preparationMs": 12.68630000000121,
+        "revalidationMs": 0.4826000000030035,
+        "checkpointMs": 150.14599999999336,
+        "payoutSubmissionMs": 186.46330000000307,
+        "payoutReceiptWaitMs": 8.301700000010896,
+        "payoutInclusionMs": 194.76500000001397,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 274.01639999999315,
+        "preparationMs": 16.13169999999809,
+        "revalidationMs": 0.4790999999968335,
+        "checkpointMs": 106.84949999999662,
+        "payoutSubmissionMs": 158.71259999999893,
+        "payoutReceiptWaitMs": 7.722899999993388,
+        "payoutInclusionMs": 166.43549999999232,
+        "discardedStaleProof": true
+      }
+    },
+    {
+      "tradeId": "latency-pair-38",
+      "reorg": false,
+      "baseline": {
+        "gateToPayoutMs": 442.40299999999115,
+        "preparationMs": 22.47620000000461,
+        "revalidationMs": 0.6064000000042142,
+        "checkpointMs": 241.58589999999094,
+        "payoutSubmissionMs": 166.01929999999993,
+        "payoutReceiptWaitMs": 11.34769999999844,
+        "payoutInclusionMs": 177.36699999999837,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 307.62669999999343,
+        "preparationMs": 21.123300000006566,
+        "revalidationMs": 0.9253000000026077,
+        "checkpointMs": 120.7494999999908,
+        "payoutSubmissionMs": 177.21230000001378,
+        "payoutReceiptWaitMs": 8.272399999987101,
+        "payoutInclusionMs": 185.48470000000088,
+        "discardedStaleProof": false
+      }
+    },
+    {
+      "tradeId": "latency-pair-39",
+      "reorg": true,
+      "baseline": {
+        "gateToPayoutMs": 339.5665000000008,
+        "preparationMs": 23.682399999990594,
+        "revalidationMs": 0.471399999994901,
+        "checkpointMs": 115.20059999999648,
+        "payoutSubmissionMs": 182.5783999999985,
+        "payoutReceiptWaitMs": 17.37739999999758,
+        "payoutInclusionMs": 199.9557999999961,
+        "discardedStaleProof": false
+      },
+      "prepared": {
+        "gateToPayoutMs": 249.76929999999993,
+        "preparationMs": 14.382200000007288,
+        "revalidationMs": 0.5013999999937369,
+        "checkpointMs": 71.119200000001,
+        "payoutSubmissionMs": 168.7621000000072,
+        "payoutReceiptWaitMs": 8.6987999999983,
+        "payoutInclusionMs": 177.4609000000055,
+        "discardedStaleProof": true
+      }
+    }
+  ],
+  "confirmationSensitivity": {
+    "seed": 20261203,
+    "trialsPerDepth": 50000,
+    "polygonFinalityDepth": 6,
+    "rows": [
+      {
+        "workload": "E1",
+        "reorgProbability": 0.2,
+        "meanReorgDepth": 1.5,
+        "ethereumFinalityDepth": 8,
+        "meanSettlementSeconds": 143.97,
+        "p95SettlementSeconds": 210.92,
+        "s2ViolationCount": 2,
+        "s2ViolationRate": 0.00004
+      },
+      {
+        "workload": "E1",
+        "reorgProbability": 0.2,
+        "meanReorgDepth": 1.5,
+        "ethereumFinalityDepth": 10,
+        "meanSettlementSeconds": 167.98,
+        "p95SettlementSeconds": 234.93,
+        "s2ViolationCount": 1,
+        "s2ViolationRate": 0.00002
+      },
+      {
+        "workload": "E1",
+        "reorgProbability": 0.2,
+        "meanReorgDepth": 1.5,
+        "ethereumFinalityDepth": 12,
+        "meanSettlementSeconds": 191.98,
+        "p95SettlementSeconds": 258.93,
+        "s2ViolationCount": 0,
+        "s2ViolationRate": 0
+      },
+      {
+        "workload": "heavier reorgs",
+        "reorgProbability": 0.25,
+        "meanReorgDepth": 2.2,
+        "ethereumFinalityDepth": 8,
+        "meanSettlementSeconds": 146.35,
+        "p95SettlementSeconds": 213.04,
+        "s2ViolationCount": 140,
+        "s2ViolationRate": 0.0028
+      },
+      {
+        "workload": "heavier reorgs",
+        "reorgProbability": 0.25,
+        "meanReorgDepth": 2.2,
+        "ethereumFinalityDepth": 10,
+        "meanSettlementSeconds": 170.59,
+        "p95SettlementSeconds": 238.17,
+        "s2ViolationCount": 42,
+        "s2ViolationRate": 0.00084
+      },
+      {
+        "workload": "heavier reorgs",
+        "reorgProbability": 0.25,
+        "meanReorgDepth": 2.2,
+        "ethereumFinalityDepth": 12,
+        "meanSettlementSeconds": 194.67,
+        "p95SettlementSeconds": 262.43,
+        "s2ViolationCount": 14,
+        "s2ViolationRate": 0.00028
+      }
+    ]
+  }
+}

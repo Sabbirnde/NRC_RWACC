@@ -91,6 +91,7 @@ export interface MonteCarloPolicySummary {
   safetyCi95High: number;
   s1ViolationRate: number;
   s2ViolationRate: number;
+  s2ViolationCount: number;
   s3ViolationRate: number;
   s4ViolationRate: number;
   s5ViolationRate: number;
@@ -806,6 +807,7 @@ export function runMonteCarloFaultInjection(
       safetyCi95High: safeCi.ci95High,
       s1ViolationRate: Number((s1Fail / n).toFixed(4)),
       s2ViolationRate: Number((s2Fail / n).toFixed(4)),
+      s2ViolationCount: s2Fail,
       s3ViolationRate: Number((s3Fail / n).toFixed(4)),
       s4ViolationRate: Number((s4Fail / n).toFixed(4)),
       s5ViolationRate: Number((s5Fail / n).toFixed(4)),

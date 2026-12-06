@@ -1,184 +1,621 @@
 \documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
 
 \usepackage{cite}
-\usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs}
+\usepackage{amsmath,amssymb,amsfonts}
 \usepackage{graphicx}
+\usepackage{textcomp}
 \usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
 \usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
 \usepackage[hidelinks]{hyperref}
 
 \graphicspath{{../artifacts/figures/}}
 
-\newtheorem{definition}{Definition}
 \newtheorem{theorem}{Theorem}
+\newcommand{\orcid}[1]{\,\href{https://orcid.org/#1}{\tikz[baseline=-0.55ex]\node[circle,fill=lime!65!green!75!black,text=white,inner sep=0.6pt,font=\sffamily\bfseries\fontsize{4.6}{4.6}\selectfont]{iD};}}
+
+\begin{document}
 
 \title{Issuer Authorization Changes in Cross-Chain Settlement of Tokenized Real-World Assets}
 
-\author{
-  \IEEEauthorblockN{NRC Cross-Chain RWA Settlement Research Artifact}
-  \IEEEauthorblockA{Formal Verification (\texttt{TLA+}/\texttt{TLC}) and Multi-Chain EVM Architecture}
+\author{\IEEEauthorblockN{Md.\ Sabbir Hossain\textsuperscript{1,*}\orcid{0009-0008-5897-0276},
+Narayan Ranjan Chakraborty\textsuperscript{2}\orcid{0000-0003-2227-9244},
+Babu Pillai\textsuperscript{3,*}\orcid{0000-0003-4675-154X},\\
+Safiqul Islam\textsuperscript{4}\orcid{0000-0003-4683-8792}, and
+Kamanashis Biswas\textsuperscript{2}\orcid{0000-0003-3719-8607}}
+\IEEEauthorblockA{\textsuperscript{1}Daffodil International University, Bangladesh \quad
+\textsuperscript{2}Australian Catholic University, Australia \\
+\textsuperscript{3}Higher Colleges of Technology (HCT), UAE \quad
+\textsuperscript{4}Oslo Metropolitan University, Norway}
+\thanks{\textsuperscript{*}Corresponding authors: Md.\ Sabbir Hossain (email: \url{hossain15-5199@diu.edu.bd}) and Babu Pillai.}
 }
-
-\begin{document}
 
 \maketitle
 
 \begin{abstract}
-Cross-chain Delivery-versus-Payment (DvP) settlement for tokenized real-world assets (RWAs) introduces subtle safety and compliance hazards when buyer eligibility changes asynchronously mid-flight. Specifically, when a regulated tokenized fund share (\texttt{tUSTB}) transfers on Ethereum while the buyer's \texttt{USDC} payment is locked in escrow on Polygon PoS, an issuer eligibility revocation colliding with unfinalized chain blocks, blockchain reorganizations (reorgs), or reordered/duplicate cross-chain messages can trigger split-brain theft (the buyer receives shares \emph{and} an escrow refund) or regulatory non-compliance. We formally model and compare three issuer authorization designs in \texttt{TLA+}/\texttt{TLC}: order-time snapshots (Policy~A), live unversioned transfer-time re-checks (Policy~B), and our proposed trade-bound versioned authority-epoch decision record protocol (Policy~C). Exhaustive \texttt{TLC} verification ($7{,}163$ single-trade states; $361{,}631$ multi-buyer contention states; $2{,}274{,}843$ distinct / $13{,}436{,}549$ generated states in our unified all-adversaries model; and $322$ concrete block-depth \& L1 mempool race states at $K_{\text{ETH}}=2 > D_{\max}=1$ paired with an $8$-state shallow-depth $S_2$ counterexample at $K_{\text{ETH}}=1$ and a Hardhat priority-fee mempool race test; and $128{,}725$ safety / $4{,}637$ unconditional-liveness symmetric-actor states handling concurrent seller freezes and buyer revocations; plus $12{,}259$ \texttt{TLA+} \texttt{INSTANCE} code-refinement states) combined with a parameterized Z3 SMT inductive invariance and well-founded ranking proof ($149/149$ obligations in $2.0\,\text{s}$ over unbounded epochs, reorgs, supply, and arbitrary trade cardinality across Policy~C and baseline Policies~A/B) and $52/52$ \texttt{solc} SMTChecker BMC, compiled Hardhat \texttt{build-info} AST/\texttt{storageLayout}, and three-policy Solidity/TypeScript guard refinement obligations demonstrates on an identical adversarial model (unfinalized chain confirmation windows, $R_{\max}=1$ L1 reorgs, duplicate/delayed messages, and temporary-hold overrides) that Policies~A and~B both violate $S_2$ unfinalized/reorg payout safety in addition to compliance ($S_4$) and post-commit/override non-retroactivity ($S_3$), whereas Policy~C satisfies safety invariants $S_1$--$S_6$ and conditional/timeout-backed liveness ($L_1$). Implemented across dual Solidity EVMs with explicit on-chain \texttt{HOLD\_REVIEW} checkpoints, TypeScript runtime guards, live Sepolia$\leftrightarrow$Polygon Amoy empirical finality calibration, EIP-1186 Merkle Patricia Trie (MPT) verifiers, and compiled Circom~2 BN254 Groth16 circuits, Policy~C achieves $100.0\%$ safety ($95\%$ Wilson CI $[99.6\%, 100.0\%]$ across $1{,}000$ Monte-Carlo trials/policy; $[94.0\%, 100.0\%]$ across $180$ live dual-EVM fuzz traces) while Policies~A, B, and Hash Time-Locked Contracts (HTLCs) drop to $45.0\%$--$61.3\%$.
+Cross-chain Delivery-versus-Payment settlement for tokenized real-world assets exposes a structural conflict between permissionless atomicity assumptions and non-monotonic regulatory compliance. Existing atomic swap protocols, cross-chain bridges, and compliance standards assume that asset-transfer validity is either fixed at order submission or safely evaluated against mutable global registries at settlement time. When regulated Treasury fund shares (tUSTB) transfer on Ethereum while buyer USDC sits in escrow on Polygon PoS across unfinalized confirmation windows, blockchain reorganizations, and reordered messages, both naive designs break systematically: order-time eligibility snapshots permit pre-commit compliance breaches when investor status is revoked mid-flight, whereas unversioned transfer-time re-checks suffer split-brain theft by refunding buyer escrow after canonical Ethereum ownership has already transferred. We defend the thesis that simultaneous safety and offline-resilient liveness require decoupling escrow authorization from mutable global flags via immutable, trade-bound versioned authority-epoch decision records paired with finality-gated hold checkpoints and permissionless timeout recovery (Policy C). Exhaustive TLC model checking (up to 2,274,843 distinct and 13,436,549 generated unified states plus 12,259 INSTANCE code-refinement states), a 149-obligation unbounded Z3 inductive and liveness proof, 52 solc Bounded Model Checking, Abstract Syntax Tree, and Z3 refinement obligations, and dual-EVM tests across witness quorums, EIP-1186 Merkle Patricia Trie proofs, and Circom 2 BN254 Groth16 verifiers confirm our thesis. Policy C achieves 100.0\% safety across 1,000 Monte-Carlo trials per protocol and 180 live dual-EVM fuzz traces (vs.\ 45.0\%--61.3\% for baselines) at +5.5\% pure versioning gas, while Groth16 proofs cut EIP-1186 calldata 5.8x.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Tokenized real-world assets, cross-chain settlement, Delivery-versus-Payment, formal verification, TLA+, EIP-1186 MPT proofs, Byzantine fault tolerance.
+tokenized real-world assets, cross-chain settlement, delivery-versus-payment, formal verification, TLA+, EIP-1186, regulatory compliance.
 \end{IEEEkeywords}
 
 \section{Introduction}
 \label{sec:intro}
 
-Tokenized real-world assets (RWAs) bring traditional financial instruments—such as Treasury bill funds—onto programmable ledgers~\cite{luo2026sok,son2023economics}. Unlike permissionless ERC-20 swaps, regulated securities must continuously enforce investor Know-Your-Customer (KYC) and sanctions eligibility governed by an off-chain or on-chain \emph{issuer authority}. In multi-chain institutional deployments where fund shares reside on Ethereum (high-security asset custody) and cash settlement (\texttt{USDC}) is escrowed on a lower-fee execution layer such as Polygon PoS, settlement atomicity becomes intertwined with compliance state mutability~\cite{herlihy2022crosschain,vanglabbeek2023crosschain}.
+Institutional tokenization brings regulated financial instruments---including tokenized money-market funds and U.S.\ Treasury shares---onto programmable ledgers to achieve near-instantaneous Delivery-versus-Payment (DvP) settlement~\cite{son2023economics,bis2020helvetia,luo2026sok}. In multi-chain architectures, high-assurance asset issuance and custody naturally gravitate toward Ethereum Layer-1 (L1), while cash liquidity (\texttt{USDC}) settles on lower-cost Proof-of-Stake (PoS) chains or rollups such as Polygon PoS. However, unlike permissionless cryptocurrency swaps, regulated securities under standards such as \texttt{ERC-3643}~\cite{eip3643} embed continuous Know-Your-Customer (KYC), Anti-Money-Laundering (AML), and sanctions enforcement governed by an issuer authority whose state can mutate \emph{at any instant}.
 
-A central failure mode arises when buyer eligibility is revoked while a cross-chain trade is in flight. If the escrow prematurely settles upon seeing an unfinalized Ethereum share transfer prior to a chain reorg, the seller is paid without transferring canonical asset ownership. Conversely, if a downstream escrow re-queries the buyer's live compliance flag \emph{after} canonical Ethereum ownership has already transferred, a prospective revocation falsely triggers a buyer refund—leaving the buyer holding both the tokenized shares and refunded cash.
+\subsection{Why Asynchronous Eligibility Changes Create an Unavoidable Conflict}
+Classical cross-chain atomicity protocols---from Hash Time-Locked Contracts (HTLCs)~\cite{herlihy2018atomic} and adversarial cross-chain deals~\cite{herlihy2022crosschain} to bridge-backed assets~\cite{zamyatin2019xclaim} and stateless decryption DvP oracles~\cite{fries2023stateless}---rely implicitly on \emph{transfer-condition monotonicity}: once an asset leg is validly signed or hashlock-committed at submission, its regulatory legitimacy does not flip asynchronously before the counterparty leg finalizes across chains. Tokenized real-world assets (RWAs) violate this assumption fundamentally. Across a real cross-chain trade, confirmation lags on Ethereum L1 ($k_{\text{ETH}}$) and Polygon PoS ($k_{\text{POL}}$), transient blockchain reorganizations (reorgs), mempool reordering, and delayed or duplicated relayer packets interleave with asynchronous issuer compliance actions (pre-commit KYC revocations, unfinalized-window holds, post-commit freezes, or administrative overrides).
 
-This paper designs, formally verifies~\cite{yu1999model}, and empirically evaluates a finality-aware, versioned authority-epoch settlement architecture answering five core research questions:
-\begin{itemize}
-  \item \textbf{RQ1}: How can a formal model determine whether a change in buyer eligibility affects an in-flight transfer of a tokenized fund share on Ethereum when payment is escrowed in \texttt{USDC} on Polygon PoS?
-  \item \textbf{RQ2}: What issuer records and finalized on-chain evidence must the escrow verify before paying the seller, refunding the buyer, or continuing to hold the funds?
-  \item \textbf{RQ3}: If buyer eligibility is revoked mid-transfer, how do order-time checking (Policy~A), unversioned transfer-time re-checking (Policy~B), and versioned per-trade decision records (Policy~C) compare?
-  \item \textbf{RQ4}: Which policies prevent double payments or refunds after ownership transfer under delayed, duplicate, reordered, or reorged blockchain events?
-  \item \textbf{RQ5}: What operational bounds on issuers, consensus finality, message delivery, and escrow timeouts guarantee trade completion or refund without permanent lockup?
-\end{itemize}
-
-Our key contributions are:
+As illustrated in Fig.~\ref{fig:c-timeline}, consider a concrete trade sequence: at Ethereum block $b=100$, an eligible buyer locks \texttt{USDC} in Polygon escrow for \texttt{tUSTB} shares on Ethereum. Two intuitive fixes immediately suggest themselves, yet \emph{both fail catastrophically}:
 \begin{enumerate}
-  \item \textbf{Formal Specification, \texttt{TLC} Verification, Unbounded Inductive Proof, and Code Refinement}: Modular \texttt{TLA+} specifications capturing single-trade reorg/adversarial relayers, multi-trade non-interference, finite-inventory buyer contention, unconditional timeout recovery, concrete block-depth plus Ethereum L1 mempool front-running/fork re-injection races (\texttt{PolicyC\_BlockAndMempoolRace.tla}), and symmetric buyer-revocation plus seller-sanction/freeze compliance (\texttt{PolicyC\_SymmetricActors.tla}, $128{,}725$ states), consolidated into \texttt{PolicyC\_Unified.tla}, proved for arbitrary unbounded parameters (\texttt{PolicyC\_UnboundedProof.tla} + $149$-obligation three-policy Z3 SMT inductive/liveness verification), and formally linked to Solidity and TypeScript implementations via Lamport \texttt{INSTANCE} refinement (\texttt{PolicyC\_CodeRefinement.tla}, $12{,}259$ states) and $52$-obligation \texttt{solc} BMC + compiled AST/Z3 refinement verification (\texttt{tools/verify-refinement.py}).
-  \item \textbf{End-to-End Dual-EVM Implementation}: Production Solidity smart contracts across Ethereum (\texttt{IssuerAuthorityRegistry}, \texttt{TokenizedFundShare}) and Polygon PoS (\texttt{CrossChainSettlementEscrow}, \texttt{EthereumL1LightClient}) paired with a finality-aware monitor, EIP-712 verifier, settlement guard, and SHA-256 hash-chained \texttt{AuditEvidenceStore}.
-  \item \textbf{Trust-Minimization \& L1 State-Proof Benchmarks}: Comparative evaluation across $t$-of-$n$ witness quorums ($n \in \{1,3,5,7\}$), pure-Solidity EIP-1186 RLP Merkle Patricia Trie (MPT) inclusion/exclusion proofs via live \texttt{eth\_getProof}, and BN254 \texttt{ecPairing} state proofs.
-  \item \textbf{Statistical \& Testnet-Calibrated Evaluation}: Parallelized 180-trace live EVM property-based fuzzing ($6$ worker processes completing in $37.3\,\text{s}$) and $1{,}000$-trial Monte-Carlo fault sweeps stratified across mid-transfer revocation timing phases and adversarial channel-fault regimes with $95\%$ Wilson score confidence intervals, alongside $42$ deterministic three-policy boundary runs ($14$ scenarios), multi-policy \textbf{RQ5} chain/messaging bound sweeps (\texttt{E3}, \texttt{E8}), and empirical Ethereum Sepolia $\leftrightarrow$ Polygon Amoy Beacon/Bor/RootChain calibration.
+  \item \textbf{Order-Time Snapshots Fail Compliance}: Caching buyer eligibility at $b=100$ prevents mid-flight disputes, yet if an issuer revokes eligibility at $b=101$ before L1 execution/finality, Ethereum still delivers regulated shares to a sanctioned investor ($S_4$).
+  \item \textbf{Live Transfer Re-Checks Cause Split-Brain Theft}: Re-querying live KYC/freeze state at Polygon blocks pre-commit breaches, yet inverts causation after L1 commits at $b=101$: if revocation lands at $b=102$ inside $k_{\text{ETH}}$, during reorgs, or ahead of delayed proof, Polygon reads \texttt{eligible=false} and refunds \texttt{USDC} while the buyer keeps canonical shares ($S_3$). Eager payouts leak \texttt{USDC} on L1 reorgs ($S_2$), and HTLC holds trigger $S_1$/$S_3$.
 \end{enumerate}
 
-\section{System Model and Threat Environment}
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm, y=1cm, >=Latex, font=\scriptsize,
+  evt/.style={align=center, rounded corners=1.8pt, inner xsep=3.2pt, inner ysep=2.1pt, font=\tiny, line width=0.55pt},
+  lane/.style={align=left, anchor=west, rounded corners=2pt, inner xsep=3.5pt, inner ysep=2.8pt, text width=2.05cm, font=\scriptsize, line width=0.5pt}]
+
+  % Subtle unfinalized uncertainty window enclosing b=101 and b=102 strictly before L1 finality
+  \fill[orange!6, rounded corners=2.5pt] (5.25,1.76) rectangle (11.20,4.66);
+  \draw[orange!60!black, dashed, line width=0.55pt, rounded corners=2.5pt] (5.25,1.76) rectangle (11.20,4.66);
+
+  % Architectural top caliper brackets (well above block pills)
+  \draw[orange!70!black, line width=0.7pt] (6.65,5.04) -- (6.65,5.24);
+  \draw[orange!70!black, line width=0.7pt] (13.05,5.04) -- (13.05,5.24);
+  \draw[<->, orange!70!black, line width=0.65pt] (6.68,5.14) -- (13.02,5.14)
+    node[midway, fill=white, inner xsep=2.5pt, font=\tiny\bfseries, text=orange!70!black] {Unfinalized Window ($D_{\max}{<}k_{\text{ETH}}$; reorgs/lag)};
+
+  \draw[teal!65!black, line width=0.7pt] (16.45,5.04) -- (16.45,5.24);
+  \draw[<->, teal!65!black, line width=0.65pt] (13.08,5.14) -- (16.42,5.14)
+    node[midway, fill=white, inner xsep=2pt, font=\tiny\bfseries, text=teal!65!black] {$k_{\text{ETH}}{+}k_{\text{POL}}{<}T_{\text{hold}}$};
+
+  % Swimlane background strips
+  \fill[blue!3!gray!6, rounded corners=2pt] (0.0,3.70) rectangle (17.85,4.54);
+  \fill[blue!4!white, rounded corners=2pt]    (0.0,2.76) rectangle (17.85,3.60);
+  \fill[teal!4!gray!6, rounded corners=2pt] (0.0,1.82) rectangle (17.85,2.66);
+
+  % Swimlane header badges (crisp 2-line left cards)
+  \node[lane, draw=gray!45, fill=white] at (0.08,4.12) {\textbf{Issuer Authority}\\\textcolor{black!65}{\tiny \texttt{authorityEpoch} $e$}};
+  \node[lane, draw=blue!45!black!55, fill=white] at (0.08,3.18) {\textbf{Ethereum L1}\\\textcolor{black!65}{\tiny \texttt{tUSTB} (slot 7)}};
+  \node[lane, draw=teal!55!black!55, fill=white] at (0.08,2.24) {\textbf{Polygon PoS}\\\textcolor{black!65}{\tiny \texttt{USDC} Escrow}};
+
+  % Swimlane horizontal timelines
+  \draw[->, line width=0.7pt, black!45] (2.46,4.12) -- (17.75,4.12);
+  \draw[->, line width=0.7pt, blue!55!black!70] (2.46,3.18) -- (17.75,3.18);
+  \draw[->, line width=0.7pt, teal!60!black!70] (2.46,2.24) -- (17.75,2.24);
+
+  % Vertical block ticks & top pills
+  \foreach \x/\lbl in {3.75/$b{=}100$, 6.65/$b{=}101$, 9.75/$b{=}102$, 13.05/$b{=}100{+}k_{\text{ETH}}$, 16.45/$T_{\text{hold}}{=}20$} {
+    \draw[dotted, gray!55, line width=0.55pt] (\x,1.82) -- (\x,4.66);
+    \node[fill=blue!7!gray!12, draw=blue!45!gray!60, rounded corners=1.5pt, inner xsep=3pt, inner ysep=1.2pt, font=\tiny\bfseries, text=blue!55!black] at (\x,4.80) {\lbl};
+  }
+
+  % Lane 1 nodes (Issuer Authority)
+  \node[evt, draw=blue!55!black!65, fill=white] (au0) at (3.75,4.12) {Issue Eligible\\($e_{\text{ord}}{=}1$, \texttt{KYC=T})};
+  \node[evt, draw=orange!75!black, fill=orange!12] (au1) at (6.65,4.12) {Pre-Commit Revoke\\($e{=}2$, \texttt{KYC=F})};
+  \node[evt, draw=red!70!black, fill=red!10] (au2) at (9.75,4.12) {Late Revoke / Freeze\\($e{=}2$, mid-window)};
+  \node[evt, draw=gray!65, fill=gray!12] (au3) at (16.45,4.12) {Silent / Offline\\Issuer or Guard};
+
+  % Lane 2 nodes (Ethereum L1)
+  \node[evt, draw=blue!55!black!65, fill=white] (l10) at (3.75,3.18) {Order + Reserve\\(\texttt{reservedByTrade})};
+  \node[evt, draw=blue!65!black, fill=blue!8] (l11) at (6.65,3.18) {Commit \texttt{tUSTB}\\(\texttt{commitEpoch} slot 7)};
+  \node[evt, draw=red!70!black, fill=red!8] (l12) at (9.75,3.18) {Unfinalized / Reorg\\($D_{\max}$ Rollback Risk)};
+  \node[evt, draw=teal!65!black, fill=teal!10] (l13) at (13.05,3.18) {Casper-FFG Finality\\State Root + MPT};
+  \node[evt, draw=gray!65, fill=white] (l14) at (16.45,3.18) {Perm.\ L1 Expiry\\(\texttt{expireOrderOnTimeout})};
+
+  % Lane 3 nodes (Polygon PoS)
+  \node[evt, draw=blue!55!black!65, fill=white] (l20) at (3.75,2.24) {\texttt{HELD} Locked\\(\texttt{USDC} Escrowed)};
+  \node[evt, draw=red!70!black, dashed, fill=white] (l2r) at (8.20,2.24) {Premature / Mutable Check\\Eager Pay ($S_2$) or Refund ($S_3$)};
+  \node[evt, draw=teal!70!black, fill=teal!12] (l23) at (13.05,2.24) {Finality Proof Gate\\(\texttt{HOLD\_REVIEW} $\to$ Term.)};
+  \node[evt, draw=teal!65!black, fill=teal!8] (l24) at (16.45,2.24) {\texttt{EscalateHoldTimeout}\\MPT / ZK Fallback};
+
+  % Causal & adversarial cross-lane arrows (routed cleanly around sibling nodes)
+  \draw[->, line width=0.55pt, blue!55!black!70] (au0.south) -- (l10.north);
+  \draw[->, line width=0.55pt, blue!55!black!70] (l10.south) -- (l20.north);
+  \draw[->, line width=0.6pt, orange!75!black, densely dashed] (au1.south) -- (l11.north);
+  \draw[->, line width=0.6pt, red!70!black, densely dashed] (l11.south east) -- (l2r.north west);
+  \draw[->, line width=0.6pt, red!70!black, densely dashed, rounded corners=3pt] (au2.east) -| (11.02,2.24) -- (l2r.east);
+  \draw[->, line width=0.75pt, teal!65!black] (l13.south) -- (l23.north);
+  \draw[->, line width=0.55pt, gray!70!black, dotted] (au3.south) -- (l14.north);
+  \draw[->, line width=0.65pt, gray!75!black] (l14.south) -- (l24.north);
+
+  % Bottom Policy Verdict Comparison Strip (structured cards with clean header margins)
+  % Card A
+  \fill[white, rounded corners=2pt] (0.0,0.00) rectangle (5.78,1.56);
+  \fill[red!12, rounded corners=2pt] (0.0,1.20) rectangle (5.78,1.56);
+  \fill[red!12] (0.0,1.20) rectangle (5.78,1.33);
+  \draw[red!65!black, line width=0.6pt, rounded corners=2pt] (0.0,0.00) rectangle (5.78,1.56);
+  \node[anchor=west, font=\tiny\bfseries, text=red!65!black] at (0.14,1.38) {Policy A: Order Snapshot};
+  \node[anchor=east, fill=red!70!black, text=white, rounded corners=1.2pt, inner xsep=3pt, inner ysep=1pt, font=\tiny\bfseries] at (5.65,1.38) {FAIL $S_4, S_2$};
+  \node[anchor=north west, text width=5.52cm, align=left, font=\tiny, inner sep=2pt] at (0.12,1.16) {
+    $\bullet$ Caches \texttt{eligible=true} at $b{=}100$, ignoring $b{=}101$ KYC revocation $\implies$ transfers \texttt{tUSTB} to sanctioned buyer (\textbf{$S_4$}).\\
+    $\bullet$ Eager pre-finality settlement leaks \texttt{USDC} on L1 reorgs (\textbf{$S_2$}) and deadlocks when single Guard crashes.
+  };
+
+  % Card B
+  \fill[white, rounded corners=2pt] (6.03,0.00) rectangle (11.82,1.56);
+  \fill[orange!14, rounded corners=2pt] (6.03,1.20) rectangle (11.82,1.56);
+  \fill[orange!14] (6.03,1.20) rectangle (11.82,1.33);
+  \draw[orange!70!black, line width=0.6pt, rounded corners=2pt] (6.03,0.00) rectangle (11.82,1.56);
+  \node[anchor=west, font=\tiny\bfseries, text=orange!70!black] at (6.17,1.38) {Policy B: Live Re-Check};
+  \node[anchor=east, fill=orange!75!black, text=white, rounded corners=1.2pt, inner xsep=3pt, inner ysep=1pt, font=\tiny\bfseries] at (11.69,1.38) {FAIL $S_3, S_2$};
+  \node[anchor=north west, text width=5.54cm, align=left, font=\tiny, inner sep=2pt] at (6.15,1.16) {
+    $\bullet$ Blocks pre-commit revocations, yet reads live \texttt{KYC=F} at $b{=}102$ after $b{=}101$ L1 commit $\implies$ \textbf{$S_3$ split-brain refund}.\\
+    $\bullet$ Unversioned overrides, L1/L2 reorgs, and uncoordinated timeouts reverse ownership causality ($S_2/S_3$).
+  };
+
+  % Card C
+  \fill[white, rounded corners=2pt] (12.07,0.00) rectangle (17.85,1.56);
+  \fill[teal!14, rounded corners=2pt] (12.07,1.20) rectangle (17.85,1.56);
+  \fill[teal!14] (12.07,1.20) rectangle (17.85,1.33);
+  \draw[teal!65!black, line width=0.65pt, rounded corners=2pt] (12.07,0.00) rectangle (17.85,1.56);
+  \node[anchor=west, font=\tiny\bfseries, text=teal!65!black] at (12.21,1.38) {Policy C: Epoch + Finality};
+  \node[anchor=east, fill=teal!65!black, text=white, rounded corners=1.2pt, inner xsep=3pt, inner ysep=1pt, font=\tiny\bfseries] at (17.72,1.38) {SAFE $S_1\text{--}S_6, L_1$};
+  \node[anchor=north west, text width=5.54cm, align=left, font=\tiny, inner sep=2pt] at (12.19,1.16) {
+    $\bullet$ Binds every step to $(\texttt{tradeId}, e{\ge}e_{\text{ord}})$ \& slot-7 \texttt{commitEpoch}; parks mid-flight reviews in \texttt{HOLD\_REVIEW}.\\
+    $\bullet$ Gates payout on finalized proof ($D_{\max}{<}k_{\text{ETH}}$) and recovers silent locks at $T_{\text{hold}}$ via MPT/ZK ($L_1$).
+  };
+\end{tikzpicture}%
+}
+\caption{Three-lane dual-chain race timeline ($b{=}100,101,102$): unfinalized L1/L2 consensus lag and asynchronous issuer authority mutations defeat naive snapshots (Policy~A, $S_4$) and unversioned re-checks (Policy~B, $S_3$), whereas Policy~C's epoch-bound checkpoints and finality-ordered fallback preserve $S_1$--$S_6$ and $L_1$.}
+\label{fig:c-timeline}
+\end{figure*}
+
+\subsection{Central Argument, Research Questions, and Contributions}
+This paper establishes and defends the following \emph{central thesis}: \textbf{cross-chain RWA DvP safety and offline-resilient liveness cannot be achieved by confirmation-depth tuning, stateless message passing, or unversioned compliance hooks alone; rather, every order, L1 share commit, escrow settlement, and timeout recovery must bind to immutable, monotonically versioned per-trade authority epochs $(\texttt{tradeId}, e \ge e_{\text{order}})$ gated by strict L1/L2 finality-to-timeout ordering ($D_{\max} < k_{\text{ETH}}$ and $k_{\text{ETH}} + k_{\text{POL}} < T_{\text{hold}}$) and explicit \texttt{HOLD\_REVIEW} checkpoints.} We evaluate this thesis across five research questions:
+\begin{itemize}
+  \item \textbf{RQ1}: How can a formal transition model deterministically resolve mid-flight buyer/seller authorization changes across unfinalized cross-chain asset and cash legs?
+  \item \textbf{RQ2}: What minimal cryptographic and authority-bound evidence must escrow verify before paying, refunding, or holding funds?
+  \item \textbf{RQ3}: Under pre-commit, unfinalized-window, and post-commit revocations, how do order-time checking (Policy~A), unversioned transfer-time re-checking (Policy~B), and versioned per-trade decision records (Policy~C) compare?
+  \item \textbf{RQ4}: Which designs prevent cash double-payment ($S_1$), unfinalized payouts ($S_2$), and post-ownership refunds ($S_3$) under reorgs, delays, duplicates, and reordering?
+  \item \textbf{RQ5}: What operational bounds on consensus finality, relayers, and issuer/escrow timeouts ensure unconditional completion ($L_1$) under silent issuers, crashed Guards, or buyer contention?
+\end{itemize}
+
+This creates a \emph{three-way causal decoupling} absent from permissionless swaps: regulated RWA settlement couples probabilistic L1 finality ($D_{\max}$ shallow reorgs), PoS escrow lag, and unpredictable wall-clock compliance mutations~\cite{bis2020helvetia,luo2026sok}. ``Waiting longer'' fails because raising $k_{\text{ETH}}$ lowers $S_2$ reorg risk while widening the $S_3/S_4$ revocation window.
+
+Our four contributions validate this thesis (full scenarios, ablations, and sweeps appear after References in Appendices~\ref{app:scenarios}--\ref{app:costplots}):
+\begin{enumerate}
+  \item \textbf{Literature Positioning and Policy~C Protocol}: A formalized compliance-asynchrony problem statement backed by versioned $(\texttt{tradeId}, e \ge e_{\text{order}})$ decision records, \texttt{HOLD\_REVIEW} checkpoints, symmetric seller-freeze quarantine, and permissionless L1 expiry plus Ethereum Improvement Proposal (EIP)-1186 Merkle Patricia Trie (MPT) timeout recovery.
+  \item \textbf{Multi-Layer Verification and Code Refinement}: Modular Temporal Logic of Actions (\texttt{TLA+}) models~\cite{yu1999model,lamport2002specifying} checked via \texttt{TLC} up to $2.27\text{M}$ distinct ($13.44\text{M}$ generated) unified states, an unbounded $149$-obligation Z3 Satisfiability Modulo Theories (SMT) inductive and liveness proof~\cite{demoura2008z3}, Lamport \texttt{INSTANCE} refinement ($12{,}259$ states), and $52$ \texttt{solc~0.8.24} Bounded Model Checking (BMC)~\cite{alt2018smtchecker,alt2022solcmc}, Abstract Syntax Tree (AST), and TypeScript Z3 obligations.
+  \item \textbf{Hardened Dual-EVM Implementation and Trust-Minimization}: Ethereum and Polygon Solidity contracts supporting $t$-of-$n$ EIP-712 witness quorums~\cite{eip712}, pure-Solidity EIP-1186 MPT proofs~\cite{eip1186}, Circom~2 BN254 Groth16 state proofs~\cite{groth2016pairing}, and Recursive Length Prefix (RLP) plus Beacon zero-knowledge (ZK) header verification, paired with a five-module TypeScript Guard and SHA-256 hash-chained audit store.
+  \item \textbf{Stratified Empirical Proof of Thesis}: Parallelized $180$-trace live dual-EVM fuzzing, $1{,}000$-trial Monte-Carlo phase/channel sweeps against Policies~A, B, and HTLCs, $7$-regime live timeout/contention runs, $13/13$ RQ2 evidence-ablation rejections, and Ethereum Sepolia--Polygon Amoy calibration.
+\end{enumerate}
+
+Section~\ref{sec:background} positions prior RWA, interoperability, and verification work; Section~\ref{sec:model} formalizes invariants, Policy~C semantics, and Theorem~\ref{thm:c-policyc}; Section~\ref{sec:eval} evaluates formal and dual-EVM benchmarks; Sections~\ref{sec:discussion}--\ref{sec:conclusion} synthesize findings before Appendices~\ref{app:scenarios}--\ref{app:costplots}.
+
+\section{Background, Motivation, and Related Work}
+\label{sec:background}
+
+To justify why existing cross-chain primitives fail on regulated assets, we synthesize three bodies of literature and contrast them against our requirements in Table~\ref{tab:c-litgap}.
+
+\subsection{Regulated Tokenized Securities and DvP Compliance}
+Central-bank and institutional pilots such as Project Helvetia~\cite{bis2020helvetia} and economic analyses of securities settlement~\cite{son2023economics} show that tokenized DvP reduces settlement latency and principal risk only when legal transfer restrictions remain synchronized with cash finality. Luo et~al.~\cite{luo2026sok} systematize RWA tokenization across custody, oracle, and legal-interoperability layers, emphasizing that legal enforceability mandates post-issuance eligibility mutability (freezes, forced transfers, and KYC revocations). On Ethereum, \texttt{ERC-3643} (T-REX)~\cite{eip3643} codifies this compliance-by-design paradigm through identity registries (\texttt{ONCHAINID}) and dynamic pre-transfer hooks evaluated synchronously inside \texttt{transfer}. Single-chain execution makes compliance checks atomic with balance updates: if \texttt{isVerified(buyer)} returns false, the entire EVM call reverts atomically. Across sovereign blockchains, however, this single-chain invariant collapses. Evaluating a live identity hook on Chain~1 at $t_1$ cannot retroactively abort or reclaim a separately escrowed cash leg on Chain~2 at $t_2 > t_1$; without trade-bound epoch immutability, post-transfer issuer mutations retro-invalidate downstream cash settlement even after irreversible share delivery.
+
+\begin{table*}[t]
+\centering
+\caption{Positioning Against Related Literature Across Cross-Chain Compliance, Finality, Recovery, and Code Verification}
+\label{tab:c-litgap}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.12}%
+\begin{tabular}{@{}lp{3.1cm}ccccc@{}}
+\toprule
+\textbf{Literature Family} & \textbf{Primary Mechanism / Scope} & \textbf{Mid-Flight KYC ($S_4$)} & \textbf{Reorg Safe ($S_2$)} & \textbf{No Split-Brain ($S_3$)} & \textbf{Offline Recovery ($L_1$)} & \textbf{Code-to-Spec Proof} \\
+\midrule
+HTLCs \& Cross-Chain Deals~\cite{herlihy2018atomic,herlihy2022crosschain} & Hashlock + synchronous timelocks & No & Conditional & Breaks on hold & Timelock only & Abstract model \\
+Cross-Chain Payments~\cite{vanglabbeek2023crosschain} & Asynchronous payment success conditions & No & Conditional & Static validity & Relies on tx & Game/trace proof \\
+Stateless Cross-Chain DvP~\cite{fries2023stateless} & Decryption oracle, timelock-free DvP & Partial (oracle) & Finality-dep. & Unversioned KYC & Oracle-dep. & Protocol sketch \\
+ERC-3643 / RWA SoK~\cite{eip3643,luo2026sok,bis2020helvetia} & Single-chain identity \& compliance hooks & Single-chain & N/A (single) & Split on bridges & Admin override & Standard / SoK \\
+Asset Bridges \& zkBridge~\cite{zamyatin2019xclaim,xie2022zkbridge,lee2023sok} & Vault collateral, RLP/ZK header proofs & No & Yes (at $k$) & Static burn/mint & Bridge-dep. & Circuit / impl. \\
+Single-Chain / Bridge FV~\cite{permenev2020verx,alt2022solcmc,maric2025formal} & VerX, SolCMC CHC/BMC, Isabelle bridge & Contract-level & Static bridge & No DvP epoch & Partial & Yes (non-RWA) \\
+\textbf{This Work (Policy~C)} & \textbf{Versioned epoch + \texttt{HOLD} + MPT/ZK} & \textbf{Yes} & \textbf{Yes ($k_{\text{ETH}}>D_{\max}$)} & \textbf{Yes ($e\ge e_{\text{order}}$)} & \textbf{Yes (Perm.~L1+MPT)} & \textbf{TLC + Z3 + solc} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\subsection{Cross-Chain Atomicity, Consensus Finality, and Bridge Verification}
+Seminal cross-chain protocols establish safety under adversary models tailored to permissionless digital coins. Herlihy~\cite{herlihy2018atomic} formalizes HTLC swaps as directed-graph strategies requiring strict timelock ordering, while Herlihy et~al.~\cite{herlihy2022crosschain} extend deals to adversarial commerce without regulatory mutability. van~Glabbeek et~al.~\cite{vanglabbeek2023crosschain} rigorously analyze cross-chain payment liveness under message delays, yet still assume fixed transaction validity predicates. In RWA-adjacent DvP, Fries and Kohl-Landgraf~\cite{fries2023stateless} eliminate HTLC timelock options via stateless conditional decryption oracles, but leave asynchronous mid-flight investor revocations, L1 reorgs, and L1/L2 state-proof disagreements unaddressed.
+
+Beneath application messaging lies consensus asynchrony. Zamyatin et~al.~\cite{zamyatin2021sok} prove that trustless cross-ledger communication reduces strictly to consensus verification or trusted intermediaries, while Belchior et~al.~\cite{belchior2022survey} classify interoperability trade-offs across notaries, relays, and hashlocks. On Ethereum, Gasper~\cite{buterin2020combining} and Ebb-and-Flow consensus designs~\cite{neu2021ebbflow} expose a structural tension between optimistic head availability and Casper-FFG deterministic finality ($\approx 2$ epochs, $64$ slots): any bridge acting on unfinalized L1 receipts suffers rollback leakage during shallow reorgs, a primary root cause documented in Lee et~al.'s taxonomy of cross-chain bridge hacks~\cite{lee2023sok} alongside signature forgery, replay, and domain-separation errors. Vault protocols like \texttt{XCLAIM}~\cite{zamyatin2019xclaim} and SNARK light clients like \texttt{zkBridge}~\cite{xie2022zkbridge} (building on Groth16~\cite{groth2016pairing} and EIP-1186 storage proofs~\cite{eip1186}) authenticate \emph{canonical state provenance} (proving that storage event~$X$ occurred at header~$H$), yet do not resolve \emph{authority-epoch provenance}---which compliance epoch governs an in-flight DvP swap when buyer KYC, seller freezes, and relayer packets reorder across chains, nor how stranded collateral recovers safely if an off-chain issuer vanishes.
+
+\subsection{Formal Verification Across Heterogeneous Contracts}
+Smart contract verification has matured rapidly for single-chain programs: \texttt{VerX}~\cite{permenev2020verx} pairs temporal specs with symbolic execution, \texttt{Z3}~\cite{demoura2008z3} powers SMT checking, and \texttt{SMTChecker}~\cite{alt2018smtchecker} / \texttt{SolCMC}~\cite{alt2022solcmc} integrate CHC and BMC verification into Solidity. Across bridges, Mari{\'c} et~al.~\cite{maric2025formal} verify a fail-safe bridge in Isabelle/HOL, while Olivieri et~al.~\cite{olivieri2025crosschain} show single-chain static analyzers miss cross-chain causal dependencies across blockchains, relayers, and orchestrators; pure protocol proofs also miss storage overwrites and signature-domain flaws. We bridge this divide by uniting finite \texttt{TLC} exploration~\cite{yu1999model}, unbounded \texttt{Z3} inductive/liveness proofs, Lamport \texttt{INSTANCE} refinement~\cite{lamport2002specifying}, and \texttt{solc} BMC + AST storage checks across Solidity and TypeScript.
+
+\section{Problem Model and the Policy C Architecture}
 \label{sec:model}
 
-\subsection{Cross-Chain Architecture and Roles}
-The settlement system spans two heterogeneous blockchains and an issuer authority:
+\subsection{Dual-Chain System Model and Threat Environment}
+Our architecture coordinates an institutional cross-chain DvP route across two heterogeneous EVMs and an off-chain compliance authority:
 \begin{enumerate}
-  \item \textbf{Asset Ledger (Ethereum)}: Hosts \texttt{TokenizedFundShare} (\texttt{tUSTB}) and \texttt{IssuerAuthorityRegistry}, tracking seller/buyer share balances, atomic per-trade share reservations, KYC eligibility, monotonic \texttt{authorityEpoch}, and versioned \texttt{TradeDecisionRecord} entries.
-  \item \textbf{Escrow Ledger (Polygon PoS)}: Hosts \texttt{USDC} and \texttt{CrossChainSettlementEscrow}, holding funded cash per unique \texttt{tradeId} under state \texttt{UNFUNDED} $\to$ \texttt{HELD} $\to$ \{\texttt{PAID}, \texttt{REFUNDED}\} along with immutable \texttt{OnChainReceipt} logs.
-  \item \textbf{Issuer and Checkpoint Quorums}: Single or $t$-of-$n$ threshold committees signing EIP-712 \texttt{VersionedTradeDecision} payloads (\texttt{COMMIT\_AUTHORIZED}, \texttt{HOLD\_REVIEW}, or \texttt{ABORT\_FINAL}) and Ethereum block commitments/state roots.
+  \item \textbf{Asset Ledger (Ethereum)}: Deploys \texttt{TokenizedFund\hspace{0pt}Share} (\texttt{tUSTB}) and \texttt{IssuerAuthority\hspace{0pt}Registry}, maintaining investor shares, atomic trade reservations (\texttt{reservedByTrade}), buyer KYC and seller freeze flags, monotonic \texttt{authorityEpoch}, and immutable per-trade \texttt{TradeDecision\hspace{0pt}Record} commitments bound to \texttt{orderEpoch}.
+  \item \textbf{Escrow Ledger (Polygon PoS)}: Deploys \texttt{USDC} and \texttt{CrossChainSettlement\hspace{0pt}Escrow}, moving each unique \texttt{tradeId} strictly along \texttt{UNFUNDED} $\to$ \texttt{HELD} $\to$ \{\texttt{PAID}, \texttt{REFUNDED}\} with explicit pre-terminal \texttt{HOLD\_REVIEW} checkpoints and single-use receipts.
+  \item \textbf{Issuer and Checkpoint Quorums}: Single issuers or $t$-of-$n$ witness committees sign EIP-712~\cite{eip712} \texttt{VersionedTradeDecision} messages (\texttt{HOLD\_REVIEW}, \texttt{COMMIT\_AUTHORIZED}, or \texttt{ABORT\_FINAL}) alongside Ethereum block and storage-root commitments.
 \end{enumerate}
 
-\subsection{Adversarial Fault Model}
-In accordance with RQ4 and RQ5, our formal and runtime models expose execution to: (i)~\emph{asynchronous revocations} occurring pre-commit, inside Ethereum's unfinalized confirmation window, or post-finality; (ii)~\emph{unreliable messaging} with arbitrary delays, duplicates, and out-of-order delivery; (iii)~\emph{unfinalized chain reorganizations} on Ethereum or Polygon PoS; (iv)~\emph{Byzantine relayers} attempting stale-epoch replays or forged attestations; and (v)~\emph{unresponsive issuers} and \emph{oversubscribed seller inventory}.
+Aligned with RQ4 and RQ5, our formal and empirical threat model exposes settlement to five adversarial classes: (i)~asynchronous buyer revocations or seller freezes arriving pre-commit, inside Ethereum's unfinalized confirmation window, or post-finality; (ii)~unreliable messaging exhibiting arbitrary latency, packet drops, duplicate deliveries, and out-of-order arrivals; (iii)~unfinalized Ethereum ($R_{\max}$) and Polygon PoS reorgs; (iv)~Byzantine relayers replaying stale epochs, tampered amounts, or forged signatures; and (v)~silent issuers, crashed Guards, and oversubscribed seller inventory.
 
-\section{Formal Verification and Policy Comparison}
-\label{sec:formal}
-
-\subsection{Safety Invariants and Liveness Properties}
-We formalize five baseline safety invariants ($S_1$--$S_5$), an inventory-conservation invariant ($S_6$), and conditional/recovery liveness ($L_1$):
+\subsection{Formal Properties and Root Causes of Baseline Failure}
+We formalize six safety invariants ($S_1$--$S_6$) and termination ($L_1$):
 \begin{itemize}
-  \item \textbf{$S_1$ (Mutual Exclusion \& Conservation)}: Each \texttt{tradeId} executes \texttt{PAID} or \texttt{REFUNDED} at most once ($c_{\text{pay}} + c_{\text{refund}} \le 1$), conserving escrowed \texttt{USDC}.
-  \item \textbf{$S_2$ (Final Commit Before Payout)}: \texttt{PAID} implies \texttt{TokenizedFundShare} share ownership canonically transferred and reached Ethereum finality ($k_{\text{ETH}}$ confirmations).
-  \item \textbf{$S_3$ (No Refund After Ownership Transfer)}: If share commit succeeded on canonical Ethereum, escrow never transitions to \texttt{REFUNDED}.
-  \item \textbf{$S_4$ (Authorization Compliance)}: \texttt{PAID} never occurs if buyer eligibility was revoked pre-commit unless a strictly newer authorized override epoch permits execution.
-  \item \textbf{$S_5$ (Replay \& Forgery Integrity)}: Stale epochs ($e < e_{\text{order}}$), mismatched trade identifiers, duplicate deliveries, reorged events, and invalid signatures never mutate terminal state.
-  \item \textbf{$S_6$ (Inventory Conservation)}: Across $m$ competing buyers, $\text{sellerBalance} + \sum_i \text{buyerShares}_i = S_{\text{init}}$ and $\sum_i \text{reserved}_i \le \text{sellerBalance}$.
-  \item \textbf{$L_1$ (Termination)}: Under bounded finality, message delivery, and either bounded issuer resolution or permissionless timeout cancellation, $\texttt{HELD} \leadsto (\texttt{PAID} \lor \texttt{REFUNDED})$.
+  \item \textbf{$S_1$ (Conservation)}: Each \texttt{tradeId} enters \texttt{PAID} or \texttt{REFUNDED} at most once ($c_{\text{pay}} + c_{\text{refund}} \le 1$).
+  \item \textbf{$S_2$ (Finality)}: \texttt{PAID} implies Ethereum share ownership transferred canonically at finality depth at least $k_{\text{ETH}}$.
+  \item \textbf{$S_3$ (No Split-Brain Refund)}: Canonical Ethereum share commit permanently precludes \texttt{REFUNDED}.
+  \item \textbf{$S_4$ (Compliance)}: \texttt{PAID} never follows a pre-commit buyer revocation unless authorized at a strictly newer override epoch.
+  \item \textbf{$S_5$ (Evidence Integrity)}: Stale epochs ($e < e_{\text{order}}$), wrong identifiers, duplicates, reorged events, and invalid signatures never trigger terminal transitions.
+  \item \textbf{$S_6$ (Inventory)}: Across $m$ buyers ($i \in \{1..m\}$),\\
+  \null\hfill$\text{sellerBal} + \sum_{i} \text{buyerShares}_i = S_{\text{init}}$,\hfill\null\\
+  \null\hfill$\sum_{i} \text{reserved}_i \le \text{sellerBal}$.\hfill\null
+  \item \textbf{$L_1$ (Termination)}: Under bounded finality, eventual message delivery, and either bounded issuer review or timeout expiry, $\texttt{HELD} \leadsto (\texttt{PAID} \lor \texttt{REFUNDED})$.
 \end{itemize}
 
-\subsection{Policies A, B, and C}
-\textbf{Policy~A (Order-Time Check)} authorizes execution solely from eligibility cached at order creation, failing $S_4$ whenever compliance changes before transfer. \textbf{Policy~B (Transfer-Time Re-Check)} queries live eligibility without per-trade epoch locking; consequently, a revocation occurring right after Ethereum commit—or delayed across chains—causes Polygon escrow to refund despite canonical asset transfer ($S_3$ split-brain). \textbf{Policy~C (Versioned Authority-Epoch Protocol)} binds orders, decisions, and share commits to $(\texttt{tradeId}, \texttt{authorityEpoch} \ge e_{\text{order}})$, requires canonical finality $k_{\text{ETH}}$ before release, and holds unresolved states safely in \texttt{HOLD\_REVIEW}.
+\textbf{Why Baselines Architecturally Break}: \textbf{Policy~A} snapshots \texttt{eligible(buyer)} at order placement and settles eagerly; pre-commit revocations violate $S_4$ and unfinalized commits leak $S_2$. \textbf{Policy~B} re-queries mutable global eligibility downstream without epoch versioning; post-commit revocations, seller freezes, delayed evidence, or temporary-hold overrides trigger \texttt{REFUNDED} after L1 share ownership transferred ($S_3$). \textbf{HTLCs} bind settlement to timelocked preimage disclosure: mid-flight revocations leave seller shares frozen while \texttt{USDC} is claimed ($S_2$) or permit buyer timelock refunds after share claims ($S_1/S_3$). Native Policies~A/B also deadlock indefinitely when single centralized Guards crash or issuers go silent, whereas naive Polygon timeouts without L1 order cancellation trigger $S_3$ races.
 
-\subsection{TLC Model-Checking Findings}
-Evaluating all three protocols under the \emph{exact same} shared \texttt{TLA+} adversarial harness ($E_{\max}=3$, $R_{\max}=1$ L1 reorgs, unfinalized Ethereum and Polygon confirmation windows, message duplicates/delays, and temporary-hold overrides across $6{,}595$ and $12{,}099$ deadlock-free \texttt{TypeOK} states for Policies~A and~B vs.\ $7{,}163$ states for Policy~C), \texttt{TLC}~\cite{yu1999model} directly reproduces every failure class seen in \texttt{E1}/\texttt{E5}: Policy~A fails $S_2$ on eager unfinalized commits ($54$ distinct states), fails $S_2$ after an active L1 fork rollback consuming stale \texttt{ETH\_COMMIT\_UNFINALIZED} events ($140$ states, $R=1$), and fails $S_4$ compliance under ignored pre-commit revocations ($120$ states); Policy~B likewise fails $S_2$ on unfinalized commits ($53$ states) and post-reorg stale events ($132$ states, $R=1$), and fails $S_3$ both under unfinalized/post-commit revocations ($287$ states) and when premature live refunds collide with temporary-hold \texttt{COMMIT\_AUTH\_OVERRIDE} re-authorization ($580$ states). In contrast, Policy~C passes $S_1$--$S_5$ across all $7{,}163$ single-trade states and $S_1$--$S_6$ across multi-trade, timeout-recovery, and unified models. Table~\ref{tab:tlc-scaling} and Fig.~\ref{fig:fig4_tlc_scaling_and_liveness}(a) confirm tractable scaling: \texttt{PolicyC\_TimeoutAndContention} verifies $S_1$--$S_6$ plus \emph{unconditional} $L_1$ under silent issuers across $9{,}013$ distinct states ($3{,}677\,\text{ms}$) for $2$ oversubscribed buyers and verifies $S_1$--$S_6$ across $361{,}631$ distinct states ($9{,}657\,\text{ms}$) for $3$ concurrent buyers sharing $2$ inventory units. Consolidating all adversaries into \texttt{PolicyC\_Unified.tla} proves $S_1$--$S_6$ plus unconditional $L_1$ under epoch-3 overrides, $R=2$ dual-chain reorgs, forged/stale attestations, duplicate messages, and timeout cancellation ($112{,}916$ distinct states in $20.0\,\text{s}$), under $2$-buyer contention with per-trade revocations ($588{,}553$ distinct states in $410.1\,\text{s}$), and across all adversaries with simultaneous dual-chain reorgs ($2{,}274{,}843$ distinct / $13{,}436{,}549$ generated states; $184.9\,\text{s}$ safety BFS). Without bounded timeout escalation, \texttt{PolicyC\_UnconditionalLivenessFail} yields the expected temporal counterexample proving \textbf{RQ5}'s necessity; across \textbf{RQ4} adversarial channels (duplicates, delayed/out-of-order messages, forged/stale epoch replays, and Ethereum/Polygon reorgs), only Policy~C preserves $S_1, S_2, S_3, S_5$ jointly in \texttt{TLC}. Comparatively on \textbf{RQ5}, checking \texttt{L1\_ConditionalLiveness} directly on \texttt{PolicyA\_OrderTime.tla} and \texttt{PolicyB\_TransferRecheck.tla} confirms that Policies~A and~B terminate only when seller/L1 commits and Guard relayers are fair ($6{,}595$ and $12{,}099$ distinct states, while violating $S_2$/$S_3$/$S_4$), permanently deadlock funded \texttt{HELD} escrow if seller/L1 commits stall (\texttt{PolicyA\_UnconditionalLivenessFail}, \texttt{PolicyB\_UnconditionalLivenessFail}), and violate $S_3$ ($180$- and $166$-state counterexamples) if an uncoordinated Polygon timeout refund is added without L1 cancellation (\texttt{PolicyA\_TimeoutRaceS3Fail}, \texttt{PolicyB\_TimeoutRaceS3Fail}). Extending actor compliance symmetrically to concurrent seller sanctions (\texttt{PolicyC\_SymmetricActors.tla}, alongside \texttt{isFrozen} Solidity guards and runtime quarantine rules), \texttt{TLC} proves across $128{,}725$ safety states and $4{,}637$ unconditional-liveness states that mid-flight seller freezes generate symmetric \texttt{HOLD} transitions, enforce a conjunctive buyer+seller unfreeze gate before release, and quarantine post-commit seller payouts without violating $S_3$ (whereas naive live-recheck refunds fail $S_3$ in an $8$-state counterexample).
+\subsection{Policy C Architecture, Operational Bounds, and Theorem 1}
+Policy~C resolves every failure mode symmetrically across protocol, verification, and enforcement layers:
+\begin{enumerate}
+  \item \textbf{Monotonic Epoch \& Checkpoint Binding}: At order creation, Ethereum pins $\texttt{orderEpoch} = e_{\text{order}} \ge 1$ and reserves seller shares under \texttt{reserved\hspace{0pt}ByTrade[tradeId]}. Each subsequent EIP-712 \texttt{VersionedTrade\hspace{0pt}Decision} cryptographically binds \texttt{tradeId}, \texttt{buyer}, \texttt{usdcAmount}, $e_{\text{auth}}$, $e_{\text{order}}$, and \texttt{checkedBlock} so replays across trades, amounts, or stale epochs ($e_{\text{auth}} < e_{\text{order}}$) fail deterministically. \texttt{TokenizedFund\hspace{0pt}Share} only commits a transfer when \texttt{tradeDecisions[tradeId]} holds \texttt{COMMIT\_AUTHORIZED} at $e \ge e_{\text{order}}$, atomically recording immutable \texttt{commitEpoch} at storage slot~$7$. Unresolved reviews move escrow cleanly through \texttt{HELD\_UNFINAL} $\to$ \texttt{HELD\_FINAL} $\to$ \texttt{HOLD\_REVIEW} without releasing funds. Crucially, post-commit buyer revocations apply prospectively only (preserving $S_3$), while seller freezes arriving after L1 commit quarantine payout inside \texttt{HOLD\_REVIEW} rather than refunding the buyer.
+  \item \textbf{Finality-Synchronized Bounds and Theorem 1}: Eliminating bounded model-checking caps on trade count, supply, epochs, and reorgs, \texttt{PolicyC\_UnboundedProof.tla} establishes inductive invariant $\text{IndInv}$ and well-founded termination potential $\Phi(t)$ over remaining reorg budget $r_{\text{rem}}$ and partition rank $\rho(t)$, subject to:
+\begin{equation}
+\Phi(t) = 10 r_{\text{rem}} + \rho(t),
+\label{eq:phi}
+\end{equation}
+\begin{equation}
+D_{\max} < k_{\text{ETH}}, \qquad k_{\text{ETH}} + k_{\text{POL}} < T_{\text{hold}}.
+\label{eq:bounds}
+\end{equation}
+\end{enumerate}
 
-\subsection{Unbounded Parameterized Inductive Proof (Z3 SMT)}
-To eliminate finite model-checking bounds ($E_{\max}, R_{\max}, |\text{TradeSet}|$), we formalize \texttt{PolicyC\_UnboundedProof.tla} with strengthened inductive invariant $\text{IndInv}$ and well-founded potential $\Phi(t) = 10 \cdot \text{reorgsRemaining} + \text{rank}(t)$ over arbitrary finite trade sort cardinality $|\text{Trade}| \ge 1$, unbounded monotonic epochs, unbounded initial seller supply $S_{\text{init}} \in \mathbb{N}$, and unbounded reorg/duplicate/forgery injections. Our automated Z3 prover (\texttt{tools/verify-inductive.py}) discharges all $149/149$ first-order proof obligations in $2.0\,\text{s}$: $127$ Policy~C obligations covering base case ($\text{Init} \implies \text{IndInv}$), safety entailment ($\text{IndInv} \implies S_1\text{--}S_6$), inductive invariance across all $25$ guarded protocol/adversary transitions ($\text{UNSAT}$), $25$ non-vacuity finite witness checks ($\text{SAT}$), non-increase ($\Phi' \le \Phi$) across all $25$ transitions, and deadlock-free strict descent ($\Phi' < \Phi$) across all reachable funded/escalated partitions, paired with $22$ comparative baseline obligations proving Policy~A/B bounded-reorg conditional ranking ($\Phi_A, \Phi_B$), exact stall-deadlock \texttt{SAT} witnesses when seller/L1 commits halt, uncoordinated-timeout $S_3$ race counterexamples, and Policy~B's $\Phi_B$ rank-increase hazard under unbounded hold-override churn (requiring finite \texttt{MaxEpoch} stabilization unless backed by timeout cancellation). Notably, inductive checking uncovered and resolved a subtle $E_{\max} \ge 4$ corner case where a second revocation inside Ethereum's pending confirmation window overwrote mutable \texttt{issuerDecision} to \texttt{HOLD}; binding $S_4$ to immutable \texttt{commitEpoch} $> e_{\text{order}}$ renders $S_4$ inductive across arbitrary epoch depths.
+\begin{theorem}[Unbounded Safety and Liveness Under Policy~C]
+\label{thm:c-policyc}
+Suppose Ethereum reorg depth $D_{\max}$ and hold timeout $T_{\text{hold}}$ satisfy~\eqref{eq:bounds} alongside permissionless L1 expiry and MPT/ZK timeout recovery, and Ethereum share commits record immutable $\texttt{commitEpoch} \ge e_{\text{order}}$. Across arbitrary finite trade cardinality $|\text{Trade}| \ge 1$, unbounded inventory $S_{\text{init}} \in \mathbb{N}$, and unbounded authority epochs or reorg injections, Policy~C preserves $\text{IndInv} \implies S_1\text{--}S_6$ across all reachable states and strictly decreases $\Phi(t)$ in~\eqref{eq:phi} across every funded hold partition ($L_1$).
+\end{theorem}
 
-\subsection{Formal Code-to-Spec Refinement (\texttt{TLA+} \texttt{INSTANCE}, \texttt{solc} Z3 BMC, and AST)}
-To eliminate empirical-only conformance gaps between \texttt{TLA+} and executable contract/runtime code, we construct a two-layer formal refinement proof. First, \texttt{PolicyC\_CodeRefinement.tla} explicitly formalizes Solidity contract mappings (\texttt{IssuerAuthorityRegistry}, \texttt{TokenizedFundShare}, \texttt{CrossChainSettlementEscrowCore}) alongside TypeScript \texttt{FinalityEventMonitor} block-depth formulas ($K_{\text{ETH}}=K_{\text{POL}}=3$) and instantiates \texttt{PolicyC\_VersionedEpoch} via a concrete abstraction mapping (\texttt{Abs == INSTANCE PolicyC\_VersionedEpoch}); \texttt{TLC} verifies \texttt{THEOREM SpecImpl => Abs!Spec} and \texttt{RefinementSafetyInvariant} across all $12{,}259$ distinct ($88{,}210$ generated) implementation states. Second, \texttt{tools/verify-refinement.py} discharges $52/52$ SMT and compiler-artifact obligations directly over compiled code: (1)~\texttt{solc~0.8.24} BMC SMTLIB2 verification conditions solved in Z3 for \texttt{IssuerAuthorityRegistry} ($8/8$ \texttt{UNSAT}), \texttt{TokenizedFundShare} ($4/4$ \texttt{UNSAT}---during which BMC initially exposed a TOCTOU window where \texttt{reservedByTrade} was read before external \texttt{registry} calls, resolved via Checks-Effects-Interactions reordering), and \texttt{CrossChainSettlementEscrowCore} ($9/9$ \texttt{UNSAT}); (2)~Hardhat \texttt{build-info} AST and \texttt{storageLayout} checking confirming \texttt{tradeCommits} at slot~$7$, verifying that all $12$ settlement and timeout-recovery entrypoints in \texttt{CrossChainSettlementEscrow} sink terminal state mutations exclusively through \texttt{\_settlePay} and \texttt{\_settleRefund}, confirming permissionless witness-based refund paths (\texttt{refundBuyerWithProof} and \texttt{refundBuyerWithQuorum}) invoke \texttt{EthereumNonCommitAttestation} verification (while permissionless MPT exclusion refunds verify L1 RLP trie non-inclusion), verifying removal of trusted unverified root injection alongside mandatory \texttt{\_requireL1Finalized} $k_{\text{ETH}}/k_{\text{POL}}$ gating across all $10$ permissionless/quorum/proof/MPT-recovery paths, and confirming \texttt{policyMode} validation plus \texttt{EscrowInvalidPolicyMode} gating across all $9$ Policy~C pre-timeout proof/quorum/hold entrypoints (while escalated MPT timeout recovery spans Policies~A--C so held escrows never deadlock); and (3)~unbounded symbolic Z3 proofs linking Solidity $S_1$--$S_6$ preconditions (including $S_3$ non-commit enforcement, $k_{\text{ETH}}/k_{\text{POL}}$ on-chain finality lag, Policy~A $S_4$ leak witnesses, and Policy~B post-commit and temporary-hold override $S_3$ split-brain witnesses) and all three policy branches of \texttt{evaluateDecisionWithRules} (\texttt{POLICY\_A\_ORDER\_TIME}, \texttt{POLICY\_B\_TRANSFER\_RECHECK}, and \texttt{POLICY\_C\_VERSIONED\_EPOCH}) back to Policy~C.
+\noindent\textit{Proof Sketch.} Inductive invariant $\text{IndInv}$ in \texttt{PolicyC\_UnboundedProof.tla} strengthens $S_1\text{--}S_6$ with per-trade state coherence linking $\texttt{ethStage}[t] \in \{\texttt{NONE}, \texttt{PENDING}, \texttt{FINAL}\}$, $\texttt{escrowStage}[t]$, $\texttt{issuerDecision}[t]$, and authenticated $\texttt{msgs}$. Initially $\texttt{orderPlaced}[t]{=}\bot$, $\texttt{reserved}[t]{=}\texttt{buyerShares}[t]{=}0$, and $\texttt{sellerBalance}{=}S_{\text{init}}$, discharging $\text{Init} \implies \text{IndInv}$. Across all $25$ guarded $\texttt{Next}$ actions:
+(i)~\emph{$S_1, S_3$}: Polygon terminal transitions require single-use $\texttt{receiptIssued}[t]{=}\texttt{NONE}$, preserving $\texttt{paidCount}[t]+\texttt{refundCount}[t] \le 1$ ($S_1$); \texttt{VerifyFinalAbort} and \texttt{EthCancelEscalatedOrder} require $\texttt{ethStage}[t]{=}\texttt{NONE}$ while \texttt{EthProposeCommit} rejects cancelled orders, making buyer share ownership and \texttt{REFUNDED} mutually unreachable ($S_3$).
+(ii)~\emph{$S_2, S_4, S_5$}: By $D_{\max} < k_{\text{ETH}}$, reorgs affect only \texttt{PENDING} commits, never \texttt{FINAL}; payouts demand finalized \texttt{ETH\_COMMIT\_FINAL} evidence ($S_2$). Post-revocation overrides satisfy $\texttt{commitEpoch}[t] > \texttt{orderEpoch}[t]$ ($S_4$), and forged/stale messages ($e < e_{\text{order}}$) cannot alter $\texttt{verifiedKind}[t]$ ($S_5$).
+(iii)~\emph{$S_6, L_1$}: Share reservations and transfers preserve $\sum_i \texttt{reserved}_i \le \texttt{sellerBalance}$ and $\texttt{sellerBalance}+\sum_i \texttt{buyerShares}_i=S_{\text{init}}$ ($S_6$). Funded holds carry rank $\rho(t) \in \{0..7\}$ stepping strictly downward to termination via finalized messages or \texttt{EscalateHoldTimeout} ($k_{\text{ETH}}+k_{\text{POL}} < T_{\text{hold}}$ orders L1 finality before Polygon escalation). Any transient reorg increases $\rho(t)$ by at most $+6$ while decrementing $r_{\text{rem}}$, reducing $\Phi(t)=10 r_{\text{rem}}+\rho(t)$ by $\ge 4$ until $\rho(t)=0$ ($L_1$).~\hfill$\square$
 
-\section{Runtime Enforcement and State Verification}
-\label{sec:runtime}
+\begin{enumerate}
+\setcounter{enumi}{2}
+  \item \textbf{Runtime Guard and Permissionless Fallback}: Verified \texttt{TLC} rules compile to \texttt{accepted-decision-rules.json}, enforced off-chain by five TypeScript modules (\texttt{FinalityEventMonitor}, \texttt{EvidenceVerifier}, \texttt{SettlementGuard}, \texttt{EscrowExecutor}, and SHA-256 hash-chained \texttt{AuditEvidenceStore}). To preclude lockup under offline issuers, sellers, or Guards, Ethereum exposes permissionless \texttt{expireOrder\hspace{0pt}OnTimeout} and \texttt{releaseTrade\hspace{0pt}Reservation}, while Polygon PoS exposes permissionless \texttt{escalateHoldTimeout} ($T_{\text{hold}}=20$ blocks) triggering cross-policy EIP-1186 MPT inclusion payouts and exclusion refunds automated via \texttt{SettlementCoordinator.\hspace{0pt}sweepTimedOutHolds}.
+  \item \textbf{Three Trust-Minimization Engines}: Beyond single-Guard relaying and EIP-712 witness quorums (where \texttt{ABORT\_FINAL} requires \texttt{EthereumNonCommitAttestation} so a compromised issuer alone cannot forge a refund), \texttt{CrossChainSettlementEscrow} supports: (a)~pure-Solidity EIP-1186 RLP MPT inclusion and exclusion proofs; (b)~compiled Circom~2 BN254 Groth16 Poseidon proofs (\texttt{l1\_state\_inclusion.circom}) verified via EIP-196/197 precompiles; and (c)~strict RLP header ancestry plus compiled BN254 Beacon sync-committee finality proofs (\texttt{EthereumL1LightClient}).
+\end{enumerate}
 
-\subsection{Guard Pipeline and Timeout Escalation}
-Design-time \texttt{TLC} proof obligations export to machine-readable \texttt{accepted-decision-rules.json} enforced at runtime by five modular components: (1)~\texttt{FinalityEventMonitor} tracking block confirmations $k_{\text{ETH}}/k_{\text{POL}}$ and rolling back unfinalized reorgs; (2)~\texttt{EvidenceVerifier} validating trade bindings, monotonic epochs, and EIP-712 typed signatures; (3)~\texttt{SettlementGuard} dispatching deterministic \texttt{PAY\_SELLER}, \texttt{REFUND\_BUYER}, or \texttt{HOLD\_REVIEW} actions; (4)~\texttt{EscrowExecutor}; and (5)~an append-only SHA-256 hash-chained \texttt{AuditEvidenceStore}. To eliminate infinite hold deadlocks ($L_1$) even under silent issuers, sellers, guards, or custodians, Ethereum L1 provides permissionless \texttt{expireOrderOnTimeout} once \texttt{orderExpiryBlock} elapses and permissionless \texttt{releaseTradeReservation} once cancelled; on Polygon, \texttt{escalateHoldTimeout} activates after \texttt{holdTimeoutBlocks} ($20$ blocks) and unlocks permissionless cross-policy (Policies~A--C) EIP-1186 MPT inclusion/exclusion recovery (\texttt{paySellerWithMptTimeoutRecovery}, \texttt{refundBuyerWithMptTimeoutExclusion}, alongside permissionless Policy~C \texttt{refundBuyerWithMptExclusionProof}), all automated in \texttt{SettlementCoordinator} via \texttt{sweepTimedOutHolds}.
-
-\subsection{Cryptographic Commit Verification Alternatives}
-In addition to centralized guard relaying (\texttt{paySeller}/\texttt{refundBuyer}), dual-signed proof settlement (\texttt{paySellerWithProof}/\texttt{refundBuyerWithProof}), and $t$-of-$n$ issuer plus witness ECDSA quorums (\texttt{paySellerWithQuorum}/\texttt{refundBuyerWithQuorum}, where \texttt{ABORT\_FINAL} requires witness \texttt{EthereumNonCommitAttestation} so a compromised issuer alone cannot trigger a post-commit $S_3$ refund), \texttt{CrossChainSettlementEscrow} eliminates single-key \texttt{stateRoot} injection and independently enforces on-chain finality lag (\texttt{ethFinalityDepthBlocks}, \texttt{polFinalityDepthBlocks}, and \texttt{minCheckpointAgePolBlocks}) plus canonical \texttt{blockHash} matching via \texttt{\_requireL1Finalized} across every permissionless/quorum/recovery path, backed by three L1 verification engines:
-\begin{itemize}
-  \item \textbf{Beacon Sync-Committee ZK + RLP Header Light Client (\texttt{E9})}: \texttt{EthereumL1LightClient} decodes raw Ethereum RLP execution block headers on-chain (verifying \texttt{blockHash = keccak256(rlpHeader)}, contiguous \texttt{parentHash} ancestry over $k_{\text{ETH}}$ blocks, and \texttt{stateRoot} extraction) alongside BN254 \texttt{ecPairing} sync-committee finality proofs; strict mode rejects witness root oracles outright.
-  \item \textbf{EIP-1186 RLP MPT Proofs (\texttt{E9})}: \texttt{EthereumMptProofVerifier} decodes RLP branch, extension, and leaf nodes on-chain to verify the \texttt{TokenizedFundShare} account \texttt{storageRoot} and two storage slots (\texttt{committed == 1} and \texttt{commitEpoch >= orderEpoch}), alongside empty-slot exclusion proofs for timeout refunds.
-  \item \textbf{BN254 ZK-SNARK Verification (\texttt{E9})}: \texttt{ZkStateProofVerifier} executes EIP-196/197 \texttt{ecAdd} (\texttt{0x06}), \texttt{ecMul} (\texttt{0x07}), and $4$-pair \texttt{ecPairing} (\texttt{0x08}) precompiles verifying Groth16 state commitments in $O(1)$ proof size.
-\end{itemize}
-
-\section{Experimental Evaluation}
+\section{Formal Verification and Core Empirical Evaluation}
 \label{sec:eval}
 
-We evaluate the system across ten empirical suites (\texttt{E1}--\texttt{E10}) combining discrete-event stochastic fault injection, live dual Hardhat EVMs (with parallelized child-process fuzz workers for bit-for-bit deterministic multi-core scaling), and live public Sepolia/Amoy telemetry probes. Binomial pass rates report $95\%$ Wilson score confidence intervals; continuous settlement times report mean $\pm\,95\%$ confidence half-widths.
+We test our thesis across finite and unbounded formal verification and ten experimental suites (\texttt{E1}--\texttt{E10}) combining discrete-event sweeps, parallelized live dual Hardhat EVMs, and Sepolia--Amoy calibration (reporting $95\%$ Wilson confidence intervals for proportions and mean $\pm 95\%$ CI for latencies). To keep the eight-page main paper focused on essential thesis-proving evidence, itemized scenarios, 15-case ablations, stratified RQ3/RQ4 tables, threshold grids, Sepolia/Amoy calibrations, and auxiliary plots are placed after References in the Supporting Appendix (Appendices~\ref{app:scenarios}--\ref{app:costplots}).
 
-\subsection{Safety Violations and Live EVM Conformance (\texttt{E1, E4, E5})}
-Across $1{,}000$ randomized Monte-Carlo trials per protocol (Table~\ref{tab:monte-carlo}, Fig.~\ref{fig:fig1_safety_violation_breakdown}(a)), Policy~A ($59.2\%$ $[56.1, 62.2]$), Policy~B ($61.3\%$ $[58.2, 64.3]$), and HTLC ($53.0\%$ $[49.9, 56.1]$) suffer frequent $S_1$--$S_4$ violations under mid-flight revocations, timelock expiry races, and reorgs. Policy~C achieves $100.0\%$ safety ($95\%$ Wilson CI $[99.6, 100.0]$). Live parallelized fuzzing across $180$ adversarial EVM traces ($6$ workers, $37.3\,\text{s}$ total wall-clock execution; Table~\ref{tab:evm-fuzz}, Fig.~\ref{fig:fig1_safety_violation_breakdown}(b)) matches \texttt{TLC} $1{:}1$: Policy~A falls to $51.7\%$ $[39.3, 63.8]$ ($21$ $S_2$ unfinalized payouts plus $9$ $S_4$ compliance leaks) and Policy~B falls to $45.0\%$ $[33.1, 57.5]$ ($26$ $S_2$, $7$ $S_3$, and $4$ $S_4$ violations), while Policy~C holds at $100.0\%$ $[94.0, 100.0]$ across $16$ Ethereum L1 \texttt{evm\_revert} reorgs, $11$ Polygon PoS \texttt{evm\_revert} reorgs, and $18$ forged-signature rejections.
+\subsection{Multi-Layer Verification and Code Refinement}
+Table~\ref{tab:c-formal} confirms our formal argument across specification, inductive solver, and compiled bytecode layers. Under the shared adversarial \texttt{TLC} harness ($E_{\max}=3$, $R_{\max}=1$), Policy~A leaks $S_2$ ($54$/$140$ states) and $S_4$ ($120$ states), while Policy~B leaks $S_2$ ($53$/$132$) and $S_3$ on both post-commit revocations ($287$) and temporary-hold overrides ($580$); checking unconditional liveness exposes stall deadlocks and uncoordinated-timeout $S_3$ races ($180$/$166$ states). Conversely, Policy~C satisfies $S_1$--$S_6$ and unconditional $L_1$ across timeout contention ($361{,}631$ three-buyer states), unified adversaries ($2{,}274{,}843$ distinct / $13{,}436{,}549$ generated states), concrete L1 mempool races ($322$ states at $K_{\text{ETH}}=2 > D_{\max}=1$ vs.\ an $8$-state $S_2$ leak at $K_{\text{ETH}}=1$), and symmetric seller freezes ($128{,}725$ safety states). Notice that \texttt{PolicyC\_CodeRefinement} proves Lamport \texttt{SpecImpl => Abs!Spec} across $12{,}259$ states ($88{,}210$ generated).
 
-\subsection{Controlled Three-Approach Comparison Under Mid-Transfer Revocation (\textbf{RQ3})}
-To isolate \textbf{RQ3} without pooling heterogeneous timing windows or conflating policy logic with settlement transport, Table~\ref{tab:rq3-phase-matrix} stratifies \texttt{E1} and \texttt{E5} across all four revocation timings, Table~\ref{tab:rq3-scenarios} evaluates $14$ deterministic boundary regimes ($42$ dual-EVM runs; Scenarios~$1$--$11$ isolating \textbf{RQ3} mid-transfer timing phases and Scenarios~$4, 5, 9, 12$--$14$ isolating \textbf{RQ4} channel faults), and Table~\ref{tab:gas-overhead} controls settlement channels:
-\begin{enumerate}
-  \item \textbf{Timing-Phase Failure Dichotomy (Table~\ref{tab:rq3-phase-matrix})}: Without revocation (\texttt{NONE}), unfinalized L1 reorgs cause Policies~A and~B to leak $S_2$ ($79.9\%$ / $83.2\%$ in \texttt{E1}; $55.0\%$ / $43.8\%$ in \texttt{E5}). On \texttt{PRE\_COMMIT} revocations, Policy~A collapses to $0.0\%$ in \texttt{E1} ($S_4=100.0\%$, $S_2=21.3\%$) and $46.7\%$ in \texttt{E5} ($S_4=8$), whereas Policy~B's live L1 re-check preserves $100.0\%$ safety ($N=290$ / $N=20$). However, once execution enters \texttt{UNFINALIZED} or \texttt{POST\_FINALITY}, Policy~B collapses to $8.2\%$ ($S_3=81.0\%$, $S_2=10.8\%$) and $6.7\%$ ($S_3=83.1\%$, $S_2=10.3\%$) in \texttt{E1} and $0.0\%$ in \texttt{E5}, whereas Policy~C maintains $100.0\%$ across all four phases (\texttt{NONE} $[99.0, 100.0]$, \texttt{PRE\_COMMIT} $[98.6, 100.0]$, \texttt{UNFINALIZED} $[97.5, 100.0]$, \texttt{POST\_FINALITY} $[98.1, 100.0]$).
-  \item \textbf{Controlled Boundary Regimes (Table~\ref{tab:rq3-scenarios})}: Policy~C passes all $14/14$ regimes ($11/11$ \textbf{RQ3} scenarios), whereas Policy~A fails $6/11$ \textbf{RQ3} scenarios ($7/14$ overall: commits through L1 mempool front-runs, ignores \texttt{HOLD\_REVIEW} and permanent \texttt{ABORT\_FINAL}, and pays prior to $K_{\text{ETH}}=3$) and Policy~B fails $6/11$ \textbf{RQ3} scenarios ($8/14$ overall: pays eagerly on reorged commits, refunds prematurely while held during Scenario~6/10 temporary suspensions prior to override transfer, and triggers $S_3$ refunds under unfinalized, out-of-order, Polygon reorg, or late post-commit aborts).
-  \item \textbf{Equal-Footing vs.\ Proof-Channel Cost (Table~\ref{tab:gas-overhead})}: Under an identical centralized Guard channel, versioned decision records add only $+5.5\%$ cumulative dual-chain gas ($985{,}825$ vs.\ $934{,}385$ for Policy~A and $+1.8\%$ over $968{,}494$ for Policy~B), and mid-flight abort refunds add $+7.4\%$ ($798{,}059$ vs.\ $743{,}368$); permissionless EIP-712 proof settlement with on-chain finality anchoring is strictly additive ($+19.4\%$, $1{,}176{,}698$ total happy-path gas).
-\end{enumerate}
+At unbounded scale, \texttt{tools/verify-inductive.py} discharges $149/149$ Z3 first-order obligations in $2.2\,\text{s}$ ($127$ Policy~C invariance/non-vacuity/$\Phi$-descent checks across $25$ guarded transitions plus $22$ Policy~A/B deadlock/churn checks), notably discovering and fixing an $E_{\max} \ge 4$ $S_4$ corner case via immutable \texttt{commitEpoch}. Furthermore, \texttt{tools/verify-refinement.py} discharges $52/52$ refinement checks in $4.6\,\text{s}$: $21/21$ UNSAT \texttt{solc~0.8.24} SMTChecker BMC queries across all three core Solidity contracts, Hardhat AST and \texttt{storageLayout} confirmation (\texttt{tradeCommits} at slot~$7$, $12$ settlement entrypoints confined to \texttt{\_settlePay}/\texttt{\_settleRefund}, $10$ L1 finality gates), and symbolic Solidity/TypeScript Z3 equivalence.
 
-\subsection{Adversarial Channel Fault Matrix: Late, Duplicate, Reordered, and Reorg Events (\textbf{RQ4})}
-To answer \textbf{RQ4} without conflating cash double-payments ($S_1$) with unfinalized payouts ($S_2$) and post-ownership refunds ($S_3$), Table~\ref{tab:rq4-fault-matrix} stratifies \texttt{E1} and \texttt{E5} across five adversarial channel-fault regimes paired with Scenarios~$4, 5, 9, 12$--$14$ in Table~\ref{tab:rq3-scenarios}:
-\begin{enumerate}
-  \item \textbf{Single-Escrow Conservation ($S_1$) vs.\ HTLC Split-Brain ($S_1, S_3$)}: Policies~A, B, and~C all uphold terminal \texttt{USDC} conservation ($S_1=0.0\%$ in every \texttt{E1} and \texttt{E5} fault regime) because Polygon escrow commits at most one terminal receipt per \texttt{tradeId}. By contrast, asynchronous timelocks cause HTLCs to leak simultaneous $S_1$ and $S_3$ ($17.6\%$ overall in \texttt{E1}), surging to $37.6\%$ under \texttt{DELAYED\_REORDERED} ($32.9\%$ safety) and $37.8\%$ under \texttt{POLYGON\_REORG} ($37.1\%$ safety).
-  \item \textbf{Unfinalized Execution Under L1 Reorgs ($S_2$)}: Acting ahead of Ethereum finality causes Policy~A to collapse to $0.0\%$ safety under \texttt{ETH\_REORG} in \texttt{E1} ($S_2=100.0\%$, $N=201$; $6/14$ $S_2$ failures in \texttt{E5}) and causes Policy~B to drop to $46.1\%$ under \texttt{ETH\_REORG} in \texttt{E1} ($S_2=53.9\%$, $N=180$) and $16.7\%$ in \texttt{E5} ($10/12$ $S_2$ failures), matching Scenario~5.
-  \item \textbf{Post-Ownership Refunds Under Delay, Reordering, Replay, and Polygon Reorgs ($S_3$)}: Scenario~4 replays duplicates only after terminal \texttt{PAID} (where receipt feedback shields all three policies); however, isolating pre-finality delays, duplicate replays, and Polygon PoS reorgs exposes Policy~B's $S_3$ split-brain vulnerability: Policy~B fails $S_3$ at $26.4\%$ in \texttt{E1} ($N=405$) and $50.0\%$ in \texttt{E5} ($4/8$ traces) under \texttt{DELAYED\_REORDERED} (reproduced in Scenario~9 when delayed L1 commits cross revocations), leaks $S_3$ at $30.5\%$ (\texttt{E1}) / $20.0\%$ (\texttt{E5}, $6/30$) under \texttt{DUPLICATE\_REPLAY}, and leaks $S_3$ at $28.8\%$ (\texttt{E1}) / $12.5\%$ (\texttt{E5}, $2/16$) under \texttt{POLYGON\_REORG} (reproduced via live Polygon \texttt{evm\_revert} in Scenario~12 and late post-commit \texttt{ABORT\_FINAL} replays in Scenario~14, while pre-commit \texttt{ABORT\_FINAL} with duplicate/forged replay in Scenario~13 exposes Policy~A's $S_4$ leak). Policy~C preserves $100.0\%$ safety with $S_1=S_2=S_3=0.0\%$ across every \texttt{E1} regime ($[98.6, 100.0]$ clean, $[99.0, 100.0]$ delayed and duplicate, $[98.1, 100.0]$ L1 reorg, $[97.3, 100.0]$ Polygon reorg), every \texttt{E5} trace ($16$ L1 and $11$ Polygon live \texttt{evm\_revert} reorgs under Policy~C, out of $42$ L1 and $48$ Polygon reorgs across all three policies), and all \textbf{RQ4} deterministic boundary scenarios.
-\end{enumerate}
+\begin{table*}[t]
+\centering
+\caption{Multi-Layer Formal Verification and Code Refinement Summary Across TLC, Z3 SMT, and solc 0.8.24}
+\label{tab:c-formal}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrr>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
+\toprule
+\textbf{Artifact / Suite} & \textbf{Policy} & \textbf{Distinct States} & \textbf{Time (s)} & \textbf{Configuration / Scope} & \textbf{Verified Properties and Key Findings} \\
+\midrule
+Shared Adversary Harness & A / B & 6,595 / 12,099 & $<$2.0 & $E_{\max}{=}3, R_{\max}{=}1$, overrides & Violates $S_2, S_4$ (A) / $S_2, S_3$ (B); deadlock + 180/166-st $S_3$ CEX \\
+Shared Adversary Harness & C & 7,163 & $<$2.0 & $E_{\max}{=}3, R_{\max}{=}1$, overrides & Passes $S_1\text{--}S_5$ and conditional $L_1$ \\
+\texttt{TimeoutAndContention} & C & 9,013 / 361,631 & 3.7 / 9.7 & 2 buyers ($S{=}1$) / 3 buyers ($S{=}2$) & Passes $S_1\text{--}S_6$ + uncond.~$L_1$ (2b) / $S_1\text{--}S_6$ (3b) \\
+\texttt{PolicyC\_Unified} & C & 112,916 / 2,274,843 & 20.0 / 184.9 & $E3,R2$ (1t) / $E2,R1$ ($13.44\text{M}$ gen.) & Passes $S_1\text{--}S_6$ + uncond.~$L_1$ (1t); $S_1\text{--}S_6$ (2-buyer adv.) \\
+\texttt{BlockAndMempoolRace} & C & 322 & $<$1.0 & $K_{\text{ETH}}{=}2 > D_{\max}{=}1$ vs.~$K{=}1$ & Safe at $K_{\text{ETH}}{=}2$ (8-st $S_2$ CEX at $K_{\text{ETH}}{=}1$) \\
+\texttt{SymmetricActors} & C & 128,725 / 4,637 & 4.1 & Seller freeze + buyer revocation & Conjunctive unfreeze + quarantine $S_1\text{--}S_6, L_1$ (8-st CEX) \\
+\texttt{CodeRefinement} (\texttt{INSTANCE}) & C & 12,259 & 2.4 & $K_{\text{ETH}}{=}K_{\text{POL}}{=}3$, $88{,}210$ gen. & Proves \texttt{SpecImpl => Abs!Spec} and storage refinement \\
+\texttt{verify-inductive.py} (Z3) & A--C & Unbounded & 2.2 & Arbitrary trades, $S_{\text{init}}, e, R$ & 149/149 passed (127 Policy~C $\text{IndInv}+\Phi$; 22 Policy~A/B) \\
+\texttt{verify-refinement.py} & A--C & \texttt{solc}+AST+Z3 & 4.6 & Compiled Hardhat artifacts & 52/52 passed (21 BMC + slot~7/12 sinks/10 finality + Z3) \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
-\subsection{Finality Depth Pareto and Public Testnet Calibration (\texttt{E2, E6})}
-Sweeping $k_{\text{ETH}} \in \{1..64\}$ (Table~\ref{tab:pareto-finality}, Fig.~\ref{fig:fig2_finality_pareto_and_testnet}(a)) exposes a clean Pareto knee at $k_{\text{ETH}} = 12$ where Policy~C reaches $100.0\%$ $[99.2, 100.0]$ at $189.5 \pm 2.8\,\text{s}$ mean settlement time, while Policy~B plateaus around $57.4\%$--$66.0\%$ regardless of depth due to unversioned compliance races. Probing live Ethereum Sepolia ($14.4\,\text{s}$ mean block time, \texttt{safe} lag $41$ blocks, \texttt{finalized} lag $70$ blocks) and Polygon Amoy ($1.0\,\text{s}$ Bor block time, $2{,}625$-block L1 \texttt{RootChainProxy} lag) demonstrates in Table~\ref{tab:testnet-calibrated} and Fig.~\ref{fig:fig2_finality_pareto_and_testnet}(b) that shallow local finality ($k_{\text{ETH}}=3$) still incurs $2.4\%$ residual reorg leakage ($97.6\%$), whereas Sepolia Safe/Finalized settings restore $100.0\%$ safety ($638.2 \pm 23.8\,\text{s}$ and $1{,}061.2 \pm 39.6\,\text{s}$ with Bor finality; $3{,}687.3 \pm 61.8\,\text{s}$ under L1 RootChain checkpoints).
+\subsection{Safety Under Timing Phases and Faulty Channels (RQ3, RQ4)}
+Fig.~\ref{fig:c-fig1} validates our core causal claims across $1{,}000$ randomized trials per protocol (\texttt{E1}) and $180$ live parallelized dual-Hardhat EVM fuzz traces (\texttt{E5}, $6$ workers, $37.3\,\text{s}$; full phase and fault tables appear in Appendix~\ref{app:rq34}, Table~\ref{tab:app-rq3-rq4}). Aggregate baselines fail systematically: in \texttt{E1}, Policy~A attains only $59.2\%$ safety ($[56.1,62.2]$; $38.1\pm 0.7\,\text{s}$), Policy~B $61.3\%$ ($[58.2,64.3]$; $51.0\pm 1.8\,\text{s}$), and HTLC $53.0\%$ ($[49.9,56.1]$; $82.1\pm 4.6\,\text{s}$); on live dual-EVM execution (\texttt{E5}), Policy~A drops to $51.7\%$ ($[39.3,63.8]$) and Policy~B drops to $45.0\%$ ($[33.1,57.5]$). Policy~C preserves $100.0\%$ safety in both \texttt{E1} ($[99.6,100.0]$, $190.5\pm 2.0\,\text{s}$, $p_{95}=256.2\,\text{s}$) and \texttt{E5} ($[94.0,100.0]$) across $16$ Ethereum L1 reorgs, $11$ Polygon reorgs, and $18$ forged-signature injections.
 
-\subsection{Gas Cost and Threshold Quorum Scaling (\texttt{E7})}
-On-chain execution (Table~\ref{tab:gas-overhead}, Fig.~\ref{fig:fig3_gas_and_quorum_scaling}(a)) separates authorization versioning overhead from settlement-channel overhead: under an identical Guard-relayed channel ($429{,}591$--$429{,}603$ Polygon gas), Policy~C adds only $+5.5\%$ cumulative dual-chain gas over Policy~A ($985{,}825$ vs.\ $934{,}385$ gas) and $+1.8\%$ over Policy~B ($968{,}494$ gas). Enabling Policy~C's permissionless EIP-712 proof channel---including on-chain $k_{\text{ETH}}/k_{\text{POL}}$ finality anchoring and checkpoint validation---adds $+19.4\%$ ($+190{,}873$ Polygon gas) over Guard-relayed Policy~C ($1{,}176{,}698$ total gas; $+25.9\%$ combined over Guard-relayed Policy~A), while mid-flight revocation refunds cost $743{,}368$ (Policy~B Guard), $798{,}059$ (Policy~C Guard \texttt{ABORT\_FINAL}, $+7.4\%$), and $985{,}497$ gas (Policy~C EIP-712 non-commit proof). Scaling issuer and witness quorums across $n \in \{1,3,5,7\}$ (Table~\ref{tab:quorum-scaling}, Fig.~\ref{fig:fig3_gas_and_quorum_scaling}(b)) yields linear ECDSA cost of ${\sim}7{,}600$ gas per added signature verification step ($275{,}096$ at 1-of-1 to $335{,}989$ at 5-of-7). Under $20\%$ crash fault rates, Majority CFT ($4$-of-$7$) achieves $97.3\%$ liveness ($[96.4, 97.9]$) while BFT supermajority ($5$-of-$7$) strengthens $15\%$-corruption safety to $100.0\%$ ($[99.7, 100.0]$).
-
-\subsection{Operational Bounds for Non-Locking Liveness Across Policies (\textbf{RQ5}; \texttt{E3, E8})}
-To isolate \textbf{RQ5} rather than pooling liveness alongside gas benchmarks, Table~\ref{tab:rq5-conditions} contrasts the required issuer, blockchain finality/timeout, and messaging/relayer bounds across all four protocols, while Tables~\ref{tab:liveness-sweep}, \ref{tab:rq5-bound-sweeps}, and~\ref{tab:rq5-extension} evaluate them empirically:
-\begin{enumerate}
-  \item \textbf{Per-Policy Operational Conditions (Table~\ref{tab:rq5-conditions})}: \texttt{TLC} (\texttt{PolicyA/B\_UnconditionalLivenessFail}, \texttt{PolicyC\_TimeoutAndContention.tla}) and Z3 ranking proofs ($149/149$ obligations) show that Policies~A and~B require fair seller/issuer execution and a live \texttt{settlementGuard}, deadlocking \texttt{HELD} if L1 commits or the Guard stall and leaking $S_3$ ($180$/$166$-state counterexamples) under uncoordinated Polygon timeouts; HTLCs require preimage delivery strictly before timelock $T_{\text{lock}}$; only Policy~C achieves unconditional recovery ($L_1$) via bounded finality ($k_{\text{ETH}}, k_{\text{POL}}$), $T_{\text{hold}} > k_{\text{ETH}} + k_{\text{POL}}$, permissionless L1 expiry/release, and MPT/ZK fallback.
-  \item \textbf{Silent Issuers and Mean Delay Scaling (\texttt{E3}, Table~\ref{tab:liveness-sweep}, Fig.~\ref{fig:fig4_tlc_scaling_and_liveness}(b))}: Varying silent-issuer probability ($\{0\%\text{--}30\%\}$) alongside geometric \texttt{meanIssuerDelayBlocks} $\in \{3, 6, 10, 15\}$ blocks at $T_{\text{hold}}=20$ lowers Policy~C pre-escalation completion from $95.6\%$ ($188.7 \pm 2.6\,\text{s}$) to $51.2\%$ ($220.3 \pm 3.9\,\text{s}$) as slow/silent issuers trigger safe \texttt{HOLD\_REVIEW} checkpoints, then restores $100.0\%$ completion and $100.0\%$ $[99.2, 100.0]$ safety post-escalation via permissionless L1 expiry and MPT recovery. Natively, Policy~A drops to $53.8\%$ and Policy~B drops to $47.0\%$ while leaking $S_2/S_3/S_4$ ($55.0\%$--$80.6\%$ safety), and HTLC terminates at $37.6\%$ safety ($100.0\%$ completion only via hardened cross-policy MPT on Policies~A--C).
-  \item \textbf{Finality vs.\ Timeout Window, Message Loss, and Guard Crashes (\texttt{E3b}, Table~\ref{tab:rq5-bound-sweeps})}: When $T_{\text{hold}} \in \{6, 12, 18\} \le k_{\text{ETH}}+k_{\text{POL}}=18$, uncoordinated Policy~A/B timeouts ($18.6\%$--$37.8\%$ safety, $55\%$--$68\%$ $S_3$) and HTLC timelocks ($6.0\%$--$13.2\%$ safety, $77\%$--$79\%$ $S_1/S_3$) fail $S_3$, whereas Policy~C's \texttt{\_requireL1Finalized} defers $100.0\%$ of premature exclusion refunds ($0/0/0/0\%$ violations) and hits $0.0\%$ deferral once $T_{\text{hold}} \in \{24, 36\} > 18$. Under $p_{\text{drop}}=30\%$ message loss and $p_{\text{crash}}=100\%$ Guard crashes, native single-guard Policy~A/B degrade to $63.0\%$/$62.0\%$ completion and collapse to $0.0\%$ total lockup, respectively, whereas Policy~C completes $93.8\%$ pre-escalation without a Guard and $100.0\%$ post-escalation with $100.0\%$ safety.
-  \item \textbf{Live Dual-EVM Contention and Timeout Recovery (\texttt{E8}, Table~\ref{tab:rq5-extension})}: Across $26$ live dual-EVM scenarios spanning $7$ \textbf{RQ5} regimes (\texttt{SILENT\_PRE\_COMMIT}, \texttt{SILENT\_POST\_COMMIT\_REVOKED}, \texttt{MULTI\_BUYER\_CONTENTION}, \texttt{ATOMIC\_RESERVATION}, \texttt{PREMATURE\_TIMEOUT\_VS\_FINALITY}, \texttt{RELAYER\_CRASH\_LOCKUP}, and \texttt{MESSAGE\_DROP\_RECOVERY}), Policy~C passes all $7/7$ regimes ($12/12$ trades settled, $0$ locked forever). By contrast, Policy~A fails $S_4$ pre-commit and $S_3$ on premature timeout, Policy~B fails $S_3$ post-commit and on premature timeout, Policies~A/B suffer pre-timeout Guard-crash and message-drop lockups (\texttt{Pre-Esc.~Lock = 1}) prior to cross-policy MPT recovery, HTLC fails $S_1$--$S_3$ across every faulty regime, and permissionless L1 \texttt{expireOrderOnTimeout}/\texttt{releaseTradeReservation} plus atomic share reservations resolve oversubscribed buyer contention without inventory or escrow deadlock.
-\end{enumerate}
-
-\subsection{L1 MPT vs.\ BN254 ZK vs.\ Beacon Light Client (\texttt{E9})}
-Table~\ref{tab:state-proof-benchmark} and Fig.~\ref{fig:fig5_mpt_zk_vs_quorum_tradeoff} benchmark Polygon PoS verification after seeding $16$ populated L1 share commits and advancing Ethereum confirmations to $k_{\text{ETH}}=3$. Pure-Solidity EIP-1186 MPT verification of both \texttt{committed} and \texttt{commitEpoch} slots removes witness trust on commit payloads at $773{,}674$ verify/settle gas ($893{,}815$ single-tx including $120{,}141$ $2$-of-$3$ finality-header sync, $781{,}183$ batch-16 amortized) and $3{,}908\,\text{B}$ calldata across $3$ account and $8$ storage trie RLP nodes. Replacing witness header sync with \texttt{EthereumL1LightClient} (decoding $3$ live L1 RLP block headers on-chain via \texttt{parentHash} linkage paired with a compiled Circom~2 \texttt{beacon\_finality\_checkpoint.circom} Groth16 sync-committee proof) eliminates witness trust completely at $593{,}700$ light-client sync gas ($1{,}303{,}993$ single-tx, $747{,}399$ batch-16 amortized). On-chain BN254 Groth16 commit verification—using a real compiled Circom~2 (\texttt{l1\_state\_inclusion.circom}, $3{,}983$ non-linear / $3{,}602$ linear constraints) depth-$8$ Poseidon inclusion proof over seeded L1 commit leaves bound to \texttt{stateRoot} and \texttt{l1PoseidonRoots}—reduces verify/settle cost by $194{,}284$ gas ($579{,}390$ gas; $725{,}227$ single-tx including $145{,}837$ root sync, $588{,}505$ batch-16 amortized) and shrinks calldata $5.8\times$ to $676\,\text{B}$, highlighting practical amortization for rollup/batch settlement.
-
-\subsection{RQ2 Evidence-Field Ablation Matrix (\texttt{E10})}
-To isolate necessity across every \textbf{RQ2} predicate, Table~\ref{tab:rq2-ablation} reports a $15$-case ablation matrix ($2$ complete \texttt{PAY}/\texttt{REFUND} controls plus $13$ single-requirement ablations across \texttt{PAY}, \texttt{REFUND}, and \texttt{HOLD}) exercised simultaneously against live dual Hardhat EVMs and the TypeScript guard runtime. Both controls settle cleanly (\texttt{PAID}/\texttt{PAY\_SELLER} and \texttt{REFUNDED}/\texttt{REFUND\_BUYER}), whereas $13/13$ single-requirement ablations ($100.0\%$, $95\%$ Wilson CI $[77.2\%, 100.0\%]$) revert on-chain leaving escrow \texttt{HELD}—catching missing witness commit/non-commit attestations, forged EIP-712 issuer signatures, tampered \texttt{usdcAmount}/\texttt{buyer}/\texttt{tradeId} fields, stale \texttt{authorityEpoch} or \texttt{abortEpoch}, \texttt{HOLD\_REVIEW} decisions submitted for \texttt{PAY}, unfinalized L1 headers ($<K_{\text{ETH}}=3$), omitted EIP-1186 MPT exclusion proofs, and premature timeout escalations/$K_{\text{POL}}<3$ lags. In the TypeScript runtime, pre-commit and finality ablations hold safely (\texttt{HOLD\_REVIEW}), while post-commit forged-abort cases follow Policy~C non-retroactivity (\texttt{PAY\_SELLER}, zero $S_3$ split-brain refunds).
-
-\input{../artifacts/experiment-reports/latex-tables.tex}
-\input{../artifacts/figures/ieee-figures.tex}
-
-\section{Discussion and Answers to RQ1--RQ5}
-\label{sec:discussion}
-
-Synthesizing our formal proofs and EVM telemetry answers \textbf{RQ1}--\textbf{RQ5}:
+Stratifying by timing phase (RQ3) and channel fault class (RQ4) exposes exact failure mechanisms predicted by our thesis:
 \begin{itemize}
-  \item \textbf{RQ1}: Explicit dual-chain \texttt{TLA+} transition systems (\texttt{PolicyC\_Unified.tla}) binding per-trade buyer eligibility epochs to finalized vs.\ pending asset states decide mid-flight validity deterministically even under concurrent contention and adversaries.
-  \item \textbf{RQ2}: Escrow requires on-chain $k_{\text{ETH}}/k_{\text{POL}}$-verified Ethereum finality (either via \texttt{EthereumL1LightClient} BN254 Beacon ZK + RLP header-chain proofs or quorum-attested L1 head anchors) paired with canonical commit/non-commit evidence, explicit on-chain \texttt{HOLD\_REVIEW} checkpoints (\texttt{recordHoldReview*}) while unresolved, a monotonic $(\texttt{tradeId}, \texttt{authorityEpoch} \ge e_{\text{order}})$ decision record bound over $(\texttt{buyer}, \texttt{seller}, \texttt{usdcAmount})$, or L1 MPT/compiled-Circom Poseidon ZK inclusion proofs—verified across $13/13$ single-requirement ablations ($100.0\%$, $[77.2\%, 100.0\%]$, Table~\ref{tab:rq2-ablation}).
-  \item \textbf{RQ3}: Under timing-phase stratification and the $42$-run three-approach suite (Section~\ref{sec:eval}, Tables~\ref{tab:rq3-phase-matrix}, \ref{tab:rq3-scenarios}, and~\ref{tab:gas-overhead}; Scenarios~$1$--$11$ isolating \textbf{RQ3}), order-time snapshots (Policy~A) permit non-compliant pre-commit/mempool commits ($S_4=100.0\%$ in \texttt{PRE\_COMMIT}, $0.0\%$ safety) and unfinalized payouts ($S_2$); unversioned transfer re-checks (Policy~B) block pre-commit transfers ($100.0\%$) but fail catastrophically across unfinalized windows ($8.2\%$ in \texttt{E1}, $0.0\%$ in \texttt{E5}), post-commit revocations ($6.7\%$ in \texttt{E1}, $S_3=83.1\%$), out-of-order arrivals, and temporary-hold overrides; only versioned per-trade decision records (Policy~C) achieve $100.0\%$ safety across every timing regime while adding $+5.5\%$ pure decision-versioning gas on the shared Guard channel ($+19.4\%$ optional permissionless EIP-712 proof + L1 finality channel).
-  \item \textbf{RQ4}: Stratifying channel faults (Table~\ref{tab:rq4-fault-matrix} and Scenarios~$4, 5, 9, 12$--$14$) separates $S_1$ double-pays from $S_2$ unfinalized execution and $S_3$ post-ownership refunds: single-escrow Policies~A, B, and~C all keep $S_1=0.0\%$ across all regimes (whereas HTLC timelock races suffer $17.6\%$--$37.8\%$ coupled $S_1$/$S_3$ failures), Policies~A and~B violate $S_2$ under Ethereum L1 reorgs ($100.0\%$ and $53.9\%$ in \texttt{E1}), and Policy~B triggers $S_3$ refunds under delayed/reordered delivery ($26.4\%$ in \texttt{E1}; $50.0\%$ in \texttt{E5}), duplicate replay ($30.5\%$ / $20.0\%$), Polygon PoS reorgs ($28.8\%$ / $12.5\%$, Scenario~12), and late post-commit aborts (Scenario~14); only Policy~C achieves $100.0\%$ safety with $S_1=S_2=S_3=0.0\%$ across every adversarial channel regime via receipt feedback, finality-depth gating ($k_{\text{ETH}}/k_{\text{POL}}$), and non-commit proof checks.
-  \item \textbf{RQ5}: Synthesizing \texttt{TLC}/\texttt{Z3} proofs (\texttt{PolicyC\_TimeoutAndContention.tla}, \texttt{PolicyA/B\_UnconditionalLivenessFail}) and multi-policy \texttt{E3}/\texttt{E8} sweeps (Section~\ref{sec:eval}, Tables~\ref{tab:rq5-conditions}, \ref{tab:liveness-sweep}, \ref{tab:rq5-bound-sweeps}, and~\ref{tab:rq5-extension}) separates the liveness conditions and failure modes of each policy: (i)~\textbf{Policy~A} requires seller L1 execution, a live \texttt{onlyGuard} relayer, lossless relay, and $T_{\text{hold}} > k_{\text{ETH}} + k_{\text{POL}}$, locking at $0.0\%$ under $100\%$ Guard crash while leaking $S_4$ pre-commit and $S_3$ under uncoordinated premature timeouts; (ii)~\textbf{Policy~B} additionally requires uninterrupted KYC stability across both chains and ordered Guard delivery, colliding with $S_3$ under post-commit revocations, unbounded hold-override churn ($\Phi_B$), or $T_{\text{hold}} \le 18$, and deadlocking natively at $p_{\text{crash}}=100\%$; (iii)~\textbf{HTLC} requires preimage delivery prior to $T_{\text{lock}}$ and non-conflicting KYC, suffering coupled $S_1/S_3$ split-brain ($77\%$--$79\%$ under premature timelocks and $40\%$ under $30\%$ message drops); and (iv)~\textbf{Policy~C} requires only bounded finality ($k_{\text{ETH}}, k_{\text{POL}}$), a post-finality timeout budget ($T_{\text{hold}} > k_{\text{ETH}} + k_{\text{POL}}$ to avoid temporary finality deferrals), permissionless L1 order expiry/reservation release (\texttt{expireOrderOnTimeout}/\texttt{releaseTradeReservation}), and either eventual message relay or on-chain MPT/ZK timeout recovery (\texttt{paySellerWithMptTimeoutRecovery}/\texttt{refundBuyerWithMptExclusionProof}), sustaining $100.0\%$ safety and $100.0\%$ terminal completion even at $30\%$ silent issuers, $30\%$ message loss, and $100\%$ Guard crash across all $7/7$ live \texttt{E8} regimes.
+  \item \textbf{Pre- vs.\ Post-Commit Inversion (RQ3)}: Policy~A collapses to $0.0\%$ safety under \texttt{PRE\_COMMIT} revocations in \texttt{E1} ($S_4=100.0\%$; $46.7\%$ in \texttt{E5}), whereas Policy~B blocks pre-commit breaches ($100.0\%$) yet collapses to $8.2\%$ / $0.0\%$ under \texttt{UNFINALIZED} and $6.7\%$ / $0.0\%$ under \texttt{POST\_COMMIT} revocations ($S_3 \le 83.1\%$). Policy~C maintains $100.0\%$ across all four timing phases.
+  \item \textbf{Reorg \& Delay Resilience (RQ4)}: Single-escrow Policies~A--C eliminate $S_1$ double-payments everywhere ($0.0\%$ vs.\ HTLC $17.6\%$--$37.8\%$). Under \texttt{ETH\_REORG}, Policy~A ($0.0\%$ \texttt{E1}) and Policy~B ($46.1\%$ \texttt{E1}, $16.7\%$ \texttt{E5}) leak $S_2$; under \texttt{DELAYED\_REORDERED} ($26.4\%$ \texttt{E1} / $50.0\%$ \texttt{E5}), \texttt{DUPLICATE\_REPLAY} ($30.5\%$ / $20.0\%$), and \texttt{POLYGON\_REORG} ($28.8\%$ / $12.5\%$), Policy~B emits $S_3$ split-brain refunds. Across $14$ controlled dual-EVM boundary scenarios ($42$ runs; Appendix~\ref{app:scenarios}, Table~\ref{tab:app-scenarios}), Policy~C passes $14/14$ vs.\ $7/14$ (Policy~A) and $6/14$ (Policy~B).
 \end{itemize}
 
-\textbf{Threats to Validity}: Parameterized Z3 inductive proofs verify our first-order SMT translation of \texttt{PolicyC\_UnboundedProof.tla} while \texttt{TLC} checks finite refinement slices (\texttt{PolicyC\_CodeRefinement.tla}) directly on \texttt{TLA+} source, rather than checking a standalone \texttt{TLAPS} Isabelle script (which omits native Windows binaries). Likewise, \texttt{solc} Z3 BMC checks assertions on core Solidity state contracts (\texttt{IssuerAuthorityRegistry}, \texttt{TokenizedFundShare}, \texttt{CrossChainSettlementEscrowCore}) and AST/symbolic refinement models all $12$ escrow entrypoints, whereas low-level inline-assembly RLP/BN254 cryptographic primitives in \texttt{EthereumMptProofVerifier} and \texttt{ZkStateProofVerifier} are validated against live \texttt{eth\_getProof} and BN254 pairing vectors in Hardhat rather than inside \texttt{solc} CHC. Additionally, public testnet sweeps calibrate local stochastic models using live Sepolia/Amoy measurements rather than executing high-volume adversarial mainnet reorgs directly on production testnets; and both \texttt{ZkStateProofVerifier} and \texttt{EthereumL1LightClient} compile and run real Circom~2 (\texttt{snarkjs} Groth16) circuits---\texttt{l1\_state\_inclusion.circom} ($7$-input depth-$8$ Poseidon L1 commit inclusion bound to \texttt{stateRoot} and \texttt{l1PoseidonRoots}, $3{,}983$ non-linear / $3{,}602$ linear constraints) and \texttt{beacon\_finality\_checkpoint.circom} ($8$-input sync-committee supermajority and header/period monotonicity, $2{,}185$ non-linear / $1{,}834$ linear constraints)---with local ceremony keys rather than a production Ethereum BLS12-381 sync-committee or multi-million-constraint Keccak-RLP MPT prover (whose native Keccak-256 verification executes directly on-chain in \texttt{EthereumMptProofVerifier}).
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.72\textwidth]{fig1_safety_violation_breakdown.pdf}
+\caption{Cross-policy safety violation breakdown under (a) $1{,}000$-trial Monte-Carlo sweeps (\texttt{E1}) and (b) $180$-trace live dual-EVM fuzzing (\texttt{E5}), confirming $100.0\%$ safety for Policy~C versus systemic $S_1$--$S_4$ failures in Policies~A, B, and HTLCs.}
+\label{fig:c-fig1}
+\end{figure*}
+
+\subsection{Finality Bounds, Silent Actors, and Liveness (RQ5)}
+Sweeping confirmation depth $k_{\text{ETH}}\in\{1..64\}$ in \texttt{E2} ($N=500$/point; Fig.~\ref{fig:c-fig2}(a)) identifies a sharp Pareto knee at $k_{\text{ETH}}=12$ achieving $100.0\%$ $[99.2,100.0]$ safety in $189.5\pm 2.8\,\text{s}$ (vs.\ $82.2\%$ at $k=1$ and $98.8\%$ at $k=6$), whereas Policy~B plateaus at $57.4\%$--$66.0\%$ at all depths because unversioned compliance races occur independently of block confirmations. A $50{,}000$-trial sensitivity sweep ($k_{\text{POL}}=6$) confirms~\eqref{eq:bounds}: lowering $k_{\text{ETH}}$ from $12$ to $8$ leaks $2$ $S_2$ errors under $20\%$ reorgs and $140$ ($k=8$) vs.\ $14$ ($k=12$) errors under $25\%$ reorgs (mean depth $2.2$ blocks). Probing live Ethereum Sepolia ($14.4\,\text{s}$ block time; $41$-block safe, $70$-block finalized lag) and Polygon Amoy ($1.0\,\text{s}$ Bor; $2{,}625$-block \texttt{RootChainProxy} lag) in \texttt{E6} (Fig.~\ref{fig:c-fig2}(b); Appendix~\ref{app:extended}, Table~\ref{tab:app-testnet}) shows shallow $(3,3)$ parameters incur $2.4\%$ leakage ($97.6\%$), while Sepolia Safe+Bor ($638.2\pm 23.8\,\text{s}$) and Finalized+Bor ($1{,}061.2\pm 39.6\,\text{s}$) reach $100.0\%$ $[99.2,100.0]$.
+
+Evaluating operational liveness across silent issuers (\texttt{E3}), violated timeout bounds (\texttt{E3b}), message drops, Guard crashes, and live buyer contention (\texttt{E8}; full tables in Appendix~\ref{app:extended}, Table~\ref{tab:app-rq5-detail} and Fig.~\ref{fig:app-fig4}) verifies~\eqref{eq:bounds}:
+\begin{itemize}
+  \item \textbf{Silent Issuers \& Delay (\texttt{E3})}: Rising silence probability and delay ($0\%/3\text{ blk} \to 30\%/15\text{ blk}$, $T_{\text{hold}}=20$) shifts Policy~C pre-escalation settlement smoothly from $95.6\%$ ($188.7\pm 2.6\,\text{s}$) to $51.2\%$ while completing $100.0\%$ safely post-escalation ($[99.2,100.0]$) via permissionless L1 expiry and MPT fallback, whereas native Policies~A/B stall at $53.8\%/47.0\%$ and HTLC falls to $37.6\%$ safety.
+  \item \textbf{Bound Violations, Drops, \& Crashes (\texttt{E3b}, \texttt{E8})}: When~\eqref{eq:bounds} fails ($T_{\text{hold}}=18 \le 18$), uncoordinated Policies~A/B ($18.6\%$--$37.8\%$ safe, $S_3 \le 65\%$) and HTLC ($6.0\%$ safe, $77\%$ $S_1/S_3$) break atomicity while Policy~C defers $100.0\%$ safely ($0\%$ violations) and reaches $0\%$ deferral at $T_{\text{hold}}=24$. Under $p_{\text{drop}}=30\%$ or $p_{\text{crash}}=100\%$, native single-Guard Policies~A/B degrade ($63\%/62\%$) and deadlock completely at $0.0\%$, whereas Policy~C settles $93.8\%$ Guard-less pre-escalation and $100.0\%$ post-escalation. Across $26$ live dual-EVM \texttt{E8} runs ($7$ regimes), only Policy~C passes all $7/7$ regimes ($12/12$ trades settled, $0$ locked).
+\end{itemize}
+
+Collectively, \texttt{E2}, \texttt{E3}, \texttt{E3b}, \texttt{E6}, and \texttt{E8} pinpoint the operational boundary separating baselines from Policy~C (Table~\ref{tab:app-rq5-detail}, Part~(a)): Policy~A requires honest L1 seller liveness and zero mid-flight revocations ($0\%$ native safety at $p_{\text{crash}}=100\%$); Policy~B demands continuous KYC stability across $k_{\text{POL}}$ and fails whenever $T_{\text{hold}} \le 18$; and HTLCs require synchronous preimage disclosure inside non-revoked windows ($0/5$ faulty \texttt{E8} regimes). Policy~C relaxes both issuer and relayer liveness into pure fallback latency, guaranteeing deterministic resolution under any bounded finality and eventual timeout execution.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.70\textwidth]{fig2_finality_pareto_and_testnet.pdf}
+\caption{Confirmation-depth trade-offs (\texttt{E2}, $k_{\text{ETH}}\in\{1..64\}$) showing Policy~C's Pareto knee at $k_{\text{ETH}}=12$ ($100.0\%$, $189.5\,\text{s}$) and empirical calibration across live Ethereum Sepolia ($41$/$70$-block safe/finalized lags) and Polygon Amoy ($2$/$2{,}625$-block Bor/RootChain lags) in \texttt{E6}.}
+\label{fig:c-fig2}
+\end{figure*}
+
+\subsection{Gas Cost, Trust Minimization, and Evidence Completeness (RQ2)}
+Table~\ref{tab:c-cost-summary} decouples protocol-versioning overhead (\texttt{E7}) from Layer-1 proof-verification cost (\texttt{E9}; companion plots appear in Appendix~\ref{app:costplots}, Figs.~\ref{fig:app-fig3}--\ref{fig:app-fig5}). Under identical Guard relaying ($429{,}591$--$429{,}603$ POL gas), Policy~C adds only $+5.5\%$ total dual-chain gas over Policy~A ($985{,}825$ vs.\ $934{,}385$) and $+1.8\%$ over Policy~B ($968{,}494$). Optional permissionless EIP-712 proof + L1 finality anchoring adds $+19.4\%$ ($1{,}176{,}706$), while scaling $t$-of-$n$ witness quorums adds ${\sim}7{,}602$--$7{,}628$ gas per signature: $4$-of-$7$ Majority Crash Fault Tolerance (CFT) achieves $97.3\%$ liveness ($[96.4,97.9]$) under $20\%$ crashes, and $5$-of-$7$ Byzantine Fault Tolerance (BFT) reaches $100.0\%$ $[99.7,100.0]$ safety under $15\%$ corrupt witnesses.
+
+\begin{table*}[t]
+\centering
+\caption{Dual-Chain Versioning Gas (\texttt{E7}), Quorum Fault Scaling, and Layer-1 State-Proof Overhead (\texttt{E9})}
+\label{tab:c-cost-summary}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.1}%
+\begin{tabular}{@{}llrrrrrl@{}}
+\toprule
+\textbf{Protocol / Mechanism} & \textbf{Path / Trust Model} & \textbf{Setup / ETH / Sync} & \textbf{POL / Verify} & \textbf{Total (1-tx)} & \textbf{Batch-16} & \textbf{Calldata} & \textbf{Fault / Overhead Note} \\
+\midrule
+Policy~A / Policy~B (Guard) & Happy Path (Guard Relayed) & 504,794 / 538,891 & 429,591 / 429,603 & 934,385 / 968,494 & --- & 100\,B & Guard POL pay only 248,132 \\
+Policy~C (Guard Relayed) & Happy / \texttt{ABORT\_FINAL} & 556,234 / 383,307 & 429,591 / 414,752 & 985,825 / 798,059 & --- & 100\,B & $+5.5\%$ vs A ($+7.4\%$ abort vs B) \\
+Policy~C (EIP-712 Proof) & Happy / \texttt{ABORT\_FINAL} & 556,234 / 383,307 & 620,472 / 602,238 & 1,176,706 / 985,545 & --- & --- & $+19.4\%$ perm.~finality channel \\
+\midrule
+CFT / BFT Witness Quorum & 4-of-7 CFT / 5-of-7 BFT & 336,120 / 336,120 & 320,761 / 335,989 & 656,881 / 672,109 & --- & 1,924\,B & Setup+Pay; 97.3\% live / 100\% safe \\
+L1 EIP-1186 MPT / Excl. & Synced Root + RLP Incl./Excl. & 120,141 & 773,674 / 535,807 & 893,815 / 655,948 & 781,183 / 543,316 & 3,908 / 2,212\,B & Pure-Solidity 2-slot L1 proof \\
+BN254 Groth16 (Circom 2) & Synced Root + Poseidon & 145,837 & 579,390 & 725,227 & 588,505 & \textbf{676\,B} & $-194{,}284$ verify gas; $5.8\times$ smaller \\
+Beacon ZK + L1 MPT & BN254 Sync + RLP + MPT & 593,700 & 710,293 & 1,303,993 & 747,399 & 3,684\,B & Zero-witness L1 finality + storage \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+Replacing trusted witnesses completely over $16$ seeded L1 commits ($k_{\text{ETH}}=3$), pure-Solidity EIP-1186 MPT verification costs $773{,}674$ verify/settle gas ($893{,}815$ 1-tx; $781{,}183$ batch-16 amortized; $3{,}908\,\text{B}$ calldata; $655{,}948$ for exclusion refunds). Pairing \texttt{EthereumL1LightClient} ($3$ L1 RLP headers) with compiled \texttt{beacon\_finality\_checkpoint.circom} ($2{,}185$ non-linear / $1{,}834$ linear constraints) removes witness root trust ($593{,}700$ sync, $1{,}303{,}993$ 1-tx, $747{,}399$ batch-16). Compiled \texttt{l1\_state\_inclusion.circom} BN254 Groth16 proofs ($3{,}983$ / $3{,}602$ constraints) save $194{,}284$ verify/settle gas ($579{,}390$ gas; $588{,}505$ batch-16) and shrink calldata $5.8\times$ to $676\,\text{B}$ ($O(1)$ proof size regardless of trie depth). Meanwhile, pre-assembling EIP-1186 storage proofs while commits remain pending lowers median gate-to-payout processing latency across $40$ paired traces from $388.2$ to $322.0\,\text{ms}$ ($p_{95}$: $521.4 \to 450.1\,\text{ms}$) by avoiding witness serialization lag, while header checks reject $20/20$ orphaned-block traces. Finally, systematic RQ2 ablation (\texttt{E10}, $15$ cases; Appendix~\ref{app:ablation}, Table~\ref{tab:app-rq2}) proves every evidence requirement is strictly necessary: omitting witness attestations, non-commit proofs, MPT exclusion proofs, finalized header depth, or fresh epochs triggers $13/13$ ($100.0\%$ $[77.2\%,100.0\%]$) on-chain reverts while preserving \texttt{HELD} escrow.
+
+\section{Discussion: Completing the Argument}
+\label{sec:discussion}
+
+Our formal proofs and empirical results directly close the loop on Section~\ref{sec:intro} and Table~\ref{tab:c-litgap}. Unlike permissionless HTLCs~\cite{herlihy2018atomic,vanglabbeek2023crosschain} and bridge-token architectures~\cite{zamyatin2019xclaim,xie2022zkbridge} that presuppose static asset validity, or single-ledger compliance tokens like \texttt{ERC-3643}~\cite{eip3643,luo2026sok} whose mutable registries race across chain boundaries, Policy~C demonstrates that DvP safety and liveness hinge on \emph{how authorization state is bound to execution epochs across consensus lag}. Simply moving verification checks earlier or later, or adjusting finality confirmations alone, oscillates along the compliance-versus-atomicity Pareto frontier ($S_4$ vs.\ $S_3$/$S_2$); epoch-bound decision records resolve the trade-off simultaneously:
+\begin{itemize}
+  \item \textbf{Answer to RQ1 \& RQ3}: Binding decisions to immutable $(\texttt{tradeId}, e \ge e_{\text{order}})$ records with \texttt{HOLD\_REVIEW} quarantines reconciles mid-flight regulatory authority with finalized settlement, raising live dual-EVM safety from $45.0\%$--$51.7\%$ (Policies~A/B) to $100.0\%$ across all timing phases at $+5.5\%$ versioning gas.
+  \item \textbf{Answer to RQ2 \& RQ4}: Escrow cannot rely on unfinalized receipts or issuer-only aborts; enforcing $k_{\text{ETH}}/k_{\text{POL}}$ finality~\cite{buterin2020combining,neu2021ebbflow}, explicit non-commit proofs, and epoch checks rejects $13/13$ ablated inputs and prevents $S_1$--$S_3$ leaks across L1/L2 reorgs, delays, and replay storms ($S_1=S_2=S_3=0.0\%$).
+  \item \textbf{Answer to RQ5}: Only coordinating permissionless L1 expiry with Polygon MPT recovery under~\eqref{eq:bounds} eliminates permanent lockups under $30\%$ silent issuers, $100\%$ Guard crashes ($0.0\%$ native deadlock), and finite-inventory buyer contention ($7/7$ \texttt{E8} regimes).
+\end{itemize}
+
+\textbf{Deployment Guidance}: Operators can match Policy~C to custody policy across three profiles: (1)~\emph{Consortium Guard}, using a single Guard relayer at $+5.5\%$ versioning gas ($985{,}825$ total); (2)~\emph{Witness Quorum}, removing single-relayer risk via $4$-of-$7$ CFT ($97.3\%$ live) or $5$-of-$7$ BFT ($100.0\%$ safe) EIP-712 committees ($1{,}924\,\text{B}$ calldata); and (3)~\emph{Trust-Minimized Light Client}, combining Beacon ZK/RLP finality ($k_{\text{ETH}}=12, k_{\text{POL}}=6, T_{\text{hold}}=20$) with EIP-1186 MPT ($3{,}908\,\text{B}$, $781{,}183$ batch-16 gas) or BN254 Groth16 ($676\,\text{B}$, $588{,}505$ batch-16 gas) without trusted witnesses.
+
+\textbf{Threats to Validity}: First, \texttt{verify-inductive.py} encodes \texttt{PolicyC\_UnboundedProof.tla} in Z3 alongside \texttt{TLC} \texttt{INSTANCE} slices rather than \texttt{TLAPS}. Second, \texttt{solc} SMTChecker BMC checks core contracts while inline-assembly RLP/BN254 routines rely on Hardhat test vectors. Third, Sepolia/Amoy probes calibrate reorg depths locally, and Circom~2 circuits use local ceremony keys rather than live BLS12-381 sync committees.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-We presented a formally verified, finality-aware cross-chain RWA settlement architecture uniting versioned authority-epoch decision records, explicit on-chain \texttt{HOLD\_REVIEW} checkpoints, multi-sig witness quorums, timeout-synchronized inventory locks, and on-chain L1 finality/RLP/MPT/compiled-Circom BN254 state proofs. Across $13.4\,\text{M}+$ generated ($2.27\,\text{M}+$ distinct unified) \texttt{TLC} states, $12{,}259$ formal \texttt{INSTANCE} refinement states, $149/149$ unbounded parameterized Z3 inductive and three-policy liveness obligations, $52/52$ \texttt{solc}/AST/TypeScript refinement obligations, $180$ live dual-EVM fuzz traces, $42$ controlled \textbf{RQ3}/\textbf{RQ4} boundary runs, $13/13$ single-requirement \textbf{RQ2} ablation rejections, and testnet-calibrated experiments across all five adversarial channel-fault classes, Policy~C eliminates all compliance, double-pay, and split-brain safety failures ($100.0\%$, $[99.6\%, 100.0\%]$) at only $+5.5\%$ pure versioning gas over Guard-relayed Policy~A ($+19.4\%$ optional permissionless proof + on-chain L1 finality premium).
+Regulated tokenized RWAs fundamentally violate the monotonic-validity premise of classical cross-chain swaps and bridges. We proved formally and empirically that naive snapshots (Policy~A), unversioned transfer re-checks (Policy~B), and hashlocks (HTLCs) trade compliance breaches ($S_4$) against split-brain refunds ($S_3$), reorg leaks ($S_2$), and offline deadlocks ($L_1$). Binding cross-chain settlement to versioned per-trade epoch records, \texttt{HOLD\_REVIEW} checkpoints, and permissionless finality-synchronized recovery (Policy~C) achieves $100.0\%$ safety across $13.44\text{M}$ \texttt{TLC} states, $149/149$ Z3 obligations, $52/52$ \texttt{solc}/AST checks, and $180$ live dual-EVM traces at $+5.5\%$ versioning gas, with BN254 Groth16 proofs cutting calldata $5.8\times$. Cross-chain RWA DvP thus demands epoch-bound compliance rather than confirmation heuristics.
+
+\section*{Artifact Availability}
+The TLA+ models, Solidity contracts, TypeScript runtime, and scripts and results for the experiments are available in the \href{https://github.com/Sabbirnde/NRC_RWACC}{\texttt{NRC\_RWACC}} repository~\cite{nrc_rwacc_artifact}. The repository README provides setup and reproduction commands.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
+
+\clearpage
+\appendices
+\setcounter{table}{0}
+\setcounter{figure}{0}
+\renewcommand{\thetable}{S-\Roman{table}}
+\renewcommand{\theHtable}{S.\Roman{table}}
+\renewcommand{\thefigure}{S-\arabic{figure}}
+\renewcommand{\theHfigure}{S.\arabic{figure}}
+
+\section{Controlled Dual-EVM Boundary Scenarios (42 Runs)}
+\label{app:scenarios}
+
+Table~\ref{tab:app-scenarios} details all $14$ controlled dual-EVM boundary test scenarios ($42$ runs across Policies~A, B, and~C) isolating mid-flight revocations, post-commit revocations, L1 mempool priority races, temporary suspensions with higher-epoch overrides, duplicate replays, and pre-finality Ethereum/Polygon PoS reorganizations. Only Policy~C passes all $14/14$ regimes without $S_2$, $S_3$, or $S_4$ leaks.
+
+\begin{table}[h]
+\centering
+\caption{Controlled Dual-EVM Boundary Scenarios (42 Runs)}
+\label{tab:app-scenarios}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\renewcommand{\arraystretch}{1.1}%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Scenario / Fault Regime} & \textbf{Policy~A} & \textbf{Policy~B} & \textbf{Policy~C} \\
+\midrule
+1. Normal Eligible Settlement & PAID (PASS) & PAID (PASS) & PAID (PASS) \\
+2. Pre-Commit Revocation (RQ3) & PAID ($S_4$ Fail) & REF (PASS) & REF (PASS) \\
+3. Post-Commit Revocation (RQ3) & PAID (PASS) & REF ($S_3$ Fail) & PAID (PASS) \\
+4. Duplicate Post-PAID Replay (RQ4) & PAID (PASS) & PAID (PASS) & PAID (PASS) \\
+5. Pre-Finality L1 Reorg (RQ4) & PAID ($S_2$ Fail) & PAID ($S_2$ Fail) & REF (PASS) \\
+6. Unresolved Hold $\rightarrow$ L1 Resolve & PAID (PASS) & REF ($S_3$ Fail) & PAID (PASS) \\
+7. Unfinalized Revoke (Survives) & PAID ($S_2$ Fail) & REF ($S_3$ Fail) & PAID (PASS) \\
+8. L1 Mempool Tx-Ordering Race & PAID ($S_4$ Fail) & REF (PASS) & REF (PASS) \\
+9. Out-of-Order Revoke While HELD & PAID (PASS) & REF ($S_3$ Fail) & PAID (PASS) \\
+10. Temp Suspension $\rightarrow$ Override & PAID ($S_4$ Fail) & REF ($S_3$ Fail) & PAID (PASS) \\
+11. Permanent \texttt{ABORT\_FINAL} & PAID ($S_4$ Fail) & REF (PASS) & REF (PASS) \\
+12. Polygon Reorg Before $K_{\text{POL}}$ (RQ4) & PAID (PASS) & REF ($S_3$ Fail) & PAID (PASS) \\
+13. Pre-Commit \texttt{ABORT} + Replay (RQ4) & PAID ($S_4$ Fail) & REF (PASS) & REF (PASS) \\
+14. Late Post-Commit \texttt{ABORT} (RQ4) & PAID (PASS) & REF ($S_3$ Fail) & PAID (PASS) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Systematic RQ2 Evidence-Field Ablation Matrix (E10)}
+\label{app:ablation}
+
+Table~\ref{tab:app-rq2} enumerates all $15$ cases of suite~\texttt{E10} ($2$ complete \texttt{PAY}/\texttt{REFUND} controls plus $13$ single-requirement falsifications executed against live dual Hardhat EVMs and the five-module TypeScript Guard runtime). Every omission, tamper, forged attestation, stale epoch, unfinalized block header, or premature timeout escalation reverts atomically on-chain ($13/13$, $100.0\%$ $[77.2\%,100.0\%]$) while preserving escrowed \texttt{HELD} funds.
+
+\begin{table}[h]
+\centering
+\caption{Evidence-Field Ablation Matrix Across All 15 Test Cases}
+\label{tab:app-rq2}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\renewcommand{\arraystretch}{1.1}%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Falsified / Omitted RQ2 Requirement} & \textbf{Path} & \textbf{On-Chain} & \textbf{Runtime} \\
+\midrule
+1. Control: Complete Issuer + Witness + $K_{\text{ETH}}$ & PAY & PAID & PAY\_SELLER \\
+2. Control: Complete \texttt{ABORT} + NonCommit + $K_{\text{ETH}}$ & REFUND & REFUNDED & REFUND\_BUYER \\
+3. Omit witness \texttt{EthereumCommitAttestation} & PAY & REVERT & HOLD\_REVIEW \\
+4. Forge EIP-712 issuer decision signature & PAY & REVERT & HOLD\_REVIEW \\
+5. Stale \texttt{authorityEpoch < orderEpoch} replay & PAY & REVERT & HOLD\_REVIEW \\
+6. Tamper \texttt{usdcAmount} in EIP-712 digest & PAY & REVERT & HOLD\_REVIEW \\
+7. Tamper \texttt{buyer} address in EIP-712 digest & PAY & REVERT & HOLD\_REVIEW \\
+8. Replay EIP-712 digest with wrong \texttt{tradeId} & PAY & REVERT & HOLD\_REVIEW \\
+9. Unfinalized L1 header (depth $2 < K_{\text{ETH}}{=}3$) & PAY & REVERT & HOLD\_REVIEW \\
+10. Omit/forge witness non-commit attestation & REFUND & REVERT & PAY\_SELLER \\
+11. Omit L1 MPT exclusion proof on timeout abort & REFUND & REVERT & PAY\_SELLER \\
+12. Stale \texttt{abortEpoch < orderEpoch} on REFUND & REFUND & REVERT & HOLD\_REVIEW \\
+13. Unfinalized L1 \texttt{checkedBlock} ($< K_{\text{ETH}}{=}3$) & REFUND & REVERT & HOLD\_REVIEW \\
+14. Submit \texttt{HOLD\_REVIEW} decision for \texttt{PAY} & HOLD & REVERT & HOLD\_REVIEW \\
+15. Premature hold escalation ($<20$ blk) / $K_{\text{POL}}{<}3$ & HOLD & REVERT & HOLD\_REVIEW \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Stratified Safety Breakdown Across Phases (RQ3) and Faults (RQ4)}
+\label{app:rq34}
+
+Table~\ref{tab:app-rq3-rq4} expands Fig.~\ref{fig:c-fig1} of the main paper across all timing phases (\texttt{NONE}, \texttt{PRE\_COMMIT}, \texttt{UNFINALIZED}, \texttt{POST\_COMMIT}) and adversarial channel-fault classes (\texttt{CLEAN}, \texttt{DELAYED\_REORDERED}, \texttt{DUPLICATE\_REPLAY}, \texttt{ETH\_REORG}, \texttt{POLYGON\_REORG}) for both \texttt{E1} Monte-Carlo ($N=1{,}000$/protocol) and \texttt{E5} live dual-EVM fuzzing ($N=60$/policy).
+
+\begin{table*}[t]
+\centering
+\caption{Stratified Three-Policy Safety Across Aggregate Sweeps (\texttt{E1}/\texttt{E5}), Revocation Phases (RQ3), and Channel Faults (RQ4)}
+\label{tab:app-rq3-rq4}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.1}%
+\begin{tabular}{@{}llrrrrl@{}}
+\toprule
+\textbf{Dimension / Regime} & \textbf{Samples (\texttt{E1} / \texttt{E5})} & \textbf{Policy~A (\texttt{E1} / \texttt{E5})} & \textbf{Policy~B (\texttt{E1} / \texttt{E5})} & \textbf{HTLC (\texttt{E1})} & \textbf{Policy~C (\texttt{E1} / \texttt{E5})} & \textbf{Key Failing Invariants (A / B / HTLC)} \\
+\midrule
+Aggregate Monte-Carlo (\texttt{E1}) & $N{=}1{,}000$/pol. & 59.2\% [56.1,62.2] & 61.3\% [58.2,64.3] & 53.0\% [49.9,56.1] & \textbf{100.0\%} [99.6,100.0] & A: $S_2{=}20.1, S_4{=}26.3$; B: $S_2{=}9.7, S_3{=}29.0$; HTLC: $S_1/S_3{=}17.6$ \\
+Live Dual-EVM Fuzz (\texttt{E5}) & $N{=}60$/pol. & 51.7\% [39.3,63.8] & 45.0\% [33.1,57.5] & --- & \textbf{100.0\%} [94.0,100.0] & A: $21 S_2, 9 S_4$; B: $26 S_2, 7 S_3, 4 S_4$; C: 0 across 27 reorgs \\
+\midrule
+RQ3 Phase: \texttt{NONE} & 343--372 / 15--20 & 79.9\% / 55.0\% & 83.2\% / 43.8\% & --- & \textbf{100.0\% / 100.0\%} & A: $S_2{=}20.1\%$ / $9$; B: $S_2{=}16.8\%$ / $9$ \\
+RQ3 Phase: \texttt{PRE\_COMMIT} & 263--290 / 15--22 & 0.0\% / 46.7\% & 100.0\% / 100.0\% & --- & \textbf{100.0\% / 100.0\%} & A: $S_4{=}100.0\%$ (\texttt{E1}) / $8 S_4$ (\texttt{E5}); B: 0 \\
+RQ3 Phase: \texttt{UNFINALIZED} & 153--174 / 9--16 & 79.9\% / 43.8\% & 8.2\% / 0.0\% & --- & \textbf{100.0\% / 100.0\%} & A: $S_2{=}20.1\%$; B: $S_3{=}81.0\%$ (\texttt{E1}) / $8 S_2, 1 S_3, 4 S_4$ \\
+RQ3 Phase: \texttt{POST\_COMMIT} & 195--220 / 9--15 & 81.4\% / 66.7\% & 6.7\% / 0.0\% & --- & \textbf{100.0\% / 100.0\%} & A: $S_2{=}18.6\%$; B: $S_3{=}83.1\%$ (\texttt{E1}) / $9 S_2, 6 S_3$ \\
+\midrule
+RQ4: Clean / In-Order & 257--279 / 15--18 & 71.0\% / 26.7\% & 62.8\% / 72.2\% & 70.0\% & \textbf{100.0\% / 100.0\%} & A/B/C: $S_1{=}0$; B: $S_3{=}37.2\%$ (\texttt{E1}); HTLC: $S_2{=}30.0\%$ \\
+RQ4: Delayed / Reordered & 391--423 / 5--11 & 62.7\% / 100.0\% & 66.9\% / 50.0\% & 32.9\% & \textbf{100.0\% / 100.0\%} & B: $S_3{=}26.4\%$ / $4$; HTLC: $S_1{=}37.6\%, S_2{=}29.5\%, S_3{=}37.6\%$ \\
+RQ4: Duplicate Replay & 325--371 / 27--34 & 60.6\% / 48.1\% & 61.5\% / 33.3\% & 53.6\% & \textbf{100.0\% / 100.0\%} & B: $S_3{=}30.5\%$ / $6$; HTLC: $S_1{=}17.9\%, S_2{=}28.6\%, S_3{=}17.9\%$ \\
+RQ4: Ethereum L1 Reorg & 180--207 / 12--16 & 0.0\% / 57.1\% & 46.1\% / 16.7\% & 51.2\% & \textbf{100.0\% / 100.0\%} & A: $S_2{=}100.0\%$ / $6$; B: $S_2{=}53.9\%$ / $10$; HTLC: $S_1/S_2$ \\
+RQ4: Polygon PoS Reorg & 140--166 / 11--21 & 54.8\% / 71.4\% & 60.3\% / 31.3\% & 37.1\% & \textbf{100.0\% / 100.0\%} & B: $S_3{=}28.8\%$ / $2$; HTLC: $S_1{=}37.8\%, S_2{=}25.2\%, S_3{=}37.8\%$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\section{Testnet Calibration, RQ5 Bound Sweeps, and TLC Scaling}
+\label{app:extended}
+
+Table~\ref{tab:app-testnet} lists live Sepolia and Polygon Amoy empirical finality calibrations (\texttt{E6}, $N=500$/regime), while Table~\ref{tab:app-rq5-detail} synthesizes operational requirements and full threshold sweeps across \texttt{E3}, \texttt{E3b}, and \texttt{E8}. Fig.~\ref{fig:app-fig4} plots multi-trade \texttt{TLC} scaling (\texttt{E4}) and bounded-hold completion curves (\texttt{E3}).
+
+\begin{table}[h]
+\centering
+\caption{Sepolia and Polygon Amoy Empirical Finality Calibration (\texttt{E6})}
+\label{tab:app-testnet}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\renewcommand{\arraystretch}{1.1}%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Calibrated Regime} & \textbf{$k_{\text{ETH}}$} & \textbf{$k_{\text{POL}}$} & \textbf{Pol.~C} & \textbf{Pol.~B} & \textbf{C Mean ($\pm$95\%, s)} \\
+\midrule
+Local Dev Simulation & 3 & 3 & 97.6\% & 59.8\% & $73.1\pm 2.6$ \\
+Sepolia Safe + Amoy Bor & 41 & 2 & 100.0\% & 57.6\% & $638.2\pm 23.8$ \\
+Sepolia Fin. + Amoy Bor & 70 & 2 & 100.0\% & 57.6\% & $1061.2\pm 39.6$ \\
+Sepolia Fin. + RootChain & 70 & 2625 & 100.0\% & 57.6\% & $3687.3\pm 61.8$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\caption{Detailed Per-Policy Operational Requirements, Silent-Issuer (\texttt{E3}), and Chain/Messaging Bound Sweeps (\texttt{E3b})}
+\label{tab:app-rq5-detail}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.1}%
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+\multicolumn{7}{l}{\textbf{Part (a): Verified Per-Policy Operational Requirements and Failure Modes (TLC + Z3 149/149)}} \\
+\midrule
+\textbf{Protocol} & \textbf{Issuer / Seller Req.} & \textbf{Chain Finality} & \textbf{Timeout Bound} & \textbf{Messaging / Relayer} & \textbf{Offline / Premature Fault} & \textbf{Live \texttt{E8} Regimes} \\
+Policy~A & Fair seller tx; ignores $S_4$ & Needs $k_{\text{ETH}}$ & $T_{\text{hold}} > k_{\text{ETH}}{+}k_{\text{POL}}$ & Live \texttt{onlyGuard}, 0 drop & Deadlock at $p_{\text{crash}}{=}100\%$; $S_2/S_4$ & 5/7 ($S_4$ pre, $S_3$ prem.) \\
+Policy~B & Live KYC stable to $k_{\text{POL}}$ & L1+L2 lag races & Uncoord.~$T_{\text{hold}}{\le}18 \Rightarrow S_3$ & Ordered + live Guard & Guard lockup; post-commit $S_3$ & 5/7 ($S_3$ post/prem.) \\
+HTLC & Pre-secret KYC stable & Hashlock window & $T_{\text{lock}} > k_{\text{ETH}} + \Delta_{\text{tx}}$ & Preimage before $T_{\text{lock}}$ & Delay/drop $\Rightarrow S_1{+}S_3$ split-brain & 0/5 ($S_1$--$S_3$ faulty) \\
+Policy~C & Live issuer $\lor$ L1 expiry & $k_{\text{ETH}}, k_{\text{POL}}$ & $T_{\text{hold}} > k_{\text{ETH}}{+}k_{\text{POL}}$ & Eventual $\lor$ MPT/ZK & Holds safely; 0 lockup & \textbf{7/7} (12/12, 0 lock) \\
+\midrule
+\multicolumn{7}{l}{\textbf{Part (b): Bounded-Hold Silent-Issuer/Delay (\texttt{E3}) and Premature Timeout / Drop / Guard Crash Threshold Sweeps (\texttt{E3b})}} \\
+\midrule
+\textbf{Sweep Regime} & \textbf{Metric Summary} & \textbf{Policy~A (Native / MPT)} & \textbf{Policy~B (Native / MPT)} & \textbf{HTLC} & \textbf{Policy~C (Pre / Post-Esc.)} & \textbf{Policy~C Mechanism} \\
+Silent $0\%/3\text{ blk}$ & Pre-Safe / Post-Live & 55.0\% / 100\% (38.2s) & 59.0\% / 100\% (43.4s) & 57.0\% / 52.6\% safe & 95.6\% / 100\% safe (188.7s) & Finality + \texttt{HOLD\_REVIEW} \\
+Silent $5\%/6\text{ blk}$ & Pre-Safe / Native Live & 58.2\% / 92.4\% (54.1s) & 63.0\% / 94.0\% (67.3s) & 60.6\% / 53.6\% safe & 86.2\% / 100\% safe (198.6s) & Finality + \texttt{HOLD\_REVIEW} \\
+Silent $15\%/10\text{ blk}$ & Pre-Safe / Native Live & 68.8\% / 73.8\% (90.8s) & 72.2\% / 76.4\% (105.8s) & 59.0\% / 44.2\% safe & 70.2\% / 100\% safe (212.5s) & Perm.~\texttt{expireOrderOnTimeout} \\
+Silent $30\%/15\text{ blk}$ & Pre-Settled / Native Live & 53.0\% / 53.8\% (78.0\% s.) & 46.4\% / 47.0\% (80.6\% s.) & 59.8\% / 37.6\% safe & 51.2\% / 100\% safe (220.3s) & Cross-policy MPT recovery \\
+$T_{\text{hold}}=6, 12, 18$ & Safe / $S_3$ / Defer & 18.6\%--24.2\% / $S_3{\le}65\%$ & 34.8\%--37.8\% / $S_3{\le}55\%$ & 6.0\%--13.2\% / $S_1{=}S_3$ & 0\% pre / 100\% safe / 100\% def. & \texttt{\_requireL1Finalized} \\
+$T_{\text{hold}}=24, 36$ & Safe / $S_3$ / Defer & 68.8\%--69.2\% / $S_4{\le}18\%$ & 69.8\%--73.2\% / $S_3{\le}17\%$ & 54.2\%--55.4\% / $S_1{=}S_3$ & 80.6\%--84.8\% pre / 100\% safe / 0\% def. & Clears finality cleanly \\
+$p_{\text{drop}}=30\%$ & Native Settled / Safe & 63.0\% / 73.6\% & 62.0\% / 80.0\% & 70.8\% / 41.4\% ($S_1{=}40\%$) & 65.0\% / 100\% safe & \texttt{sweepTimedOutHolds} \\
+$p_{\text{crash}}=100\%$ & Native Settled / Safe & \textbf{0.0\%} lock / 100\% & \textbf{0.0\%} lock / 100\% & 16.0\% / 19.2\% ($S_1{=}81\%$) & 93.8\% / 100\% safe & Perm.~EIP-712 + MPT \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{fig4_tlc_scaling_and_liveness.pdf}
+\caption{\texttt{TLC} verification scaling across multi-trade, contention, and unified specifications (\texttt{E4}, left) and bounded-hold completion versus safety under rising silent-issuer and delay regimes (\texttt{E3}, right).}
+\label{fig:app-fig4}
+\end{figure*}
+
+\section{Gas Scaling, State-Proof Plots, and Automated Suite Summary}
+\label{app:costplots}
+
+Fig.~\ref{fig:app-fig3} and Fig.~\ref{fig:app-fig5} plot Policy~C versioning gas overhead, $t$-of-$n$ ECDSA quorum tolerance curves (\texttt{E7}), and cross-chain EIP-1186 MPT versus Circom~2 BN254 Groth16 gas and calldata scaling (\texttt{E9}). Across live workspace test execution, all automated verification gates pass without skipped checks: $20/20$ Hardhat contract tests, $12/12$ TypeScript runtime integration tests, $13/13$ experiment/fuzz assertions across $8$ suites, $149/149$ unbounded Z3 inductive obligations ($2.2\,\text{s}$), and $52/52$ \texttt{solc~0.8.24} BMC, AST, and Z3 refinement obligations ($4.6\,\text{s}$).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{fig3_gas_and_quorum_scaling.pdf}
+\caption{Equal-footing versus permissionless EIP-712 gas cost (\texttt{E7}, left) and linear ${\sim}7.6\text{k}$ gas/signature quorum scaling versus $20\%$ crash / $15\%$ Byzantine tolerance across CFT and BFT thresholds (right).}
+\label{fig:app-fig3}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{fig5_mpt_zk_vs_quorum_tradeoff.pdf}
+\caption{Trust-minimization gas versus calldata trade-offs (\texttt{E9}): $t$-of-$n$ witness quorums, pure-Solidity EIP-1186 MPT proofs, compiled Circom~2 BN254 Groth16 state proofs ($5.8\times$ smaller calldata), and Beacon ZK plus RLP header light client.}
+\label{fig:app-fig5}
+\end{figure*}
 
 \end{document}

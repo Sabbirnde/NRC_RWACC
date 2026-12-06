@@ -1,0 +1,221 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../artifacts/figures/}}
+
+\begin{document}
+
+\title{Technical Appendix: Issuer Authorization Changes in Cross-Chain Settlement of Tokenized Real-World Assets}
+
+\author{\IEEEauthorblockN{NRC Cross-Chain RWA Settlement Research Artifact}
+\IEEEauthorblockA{\textit{Companion Supporting Tables, Ablation Logs, and Extended Sweeps}}
+}
+
+\maketitle
+
+\appendices
+
+\section{Controlled Dual-EVM Boundary Scenarios (42 Runs)}
+\label{app:scenarios}
+
+Table~\ref{tab:app-scenarios} details all $14$ controlled dual-EVM boundary test scenarios ($42$ runs across Policies~A, B, and~C) isolating mid-flight revocations, post-commit revocations, L1 mempool priority races, temporary suspensions with higher-epoch overrides, duplicate replays, and pre-finality Ethereum/Polygon PoS reorganizations. Only Policy~C passes all $14/14$ regimes without $S_2$, $S_3$, or $S_4$ leaks.
+
+\begin{table}[h]
+\centering
+\caption{Controlled Dual-EVM Boundary Scenarios (42 Runs)}
+\label{tab:app-scenarios}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\renewcommand{\arraystretch}{1.1}%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Scenario / Fault Regime} & \textbf{Policy~A} & \textbf{Policy~B} & \textbf{Policy~C} \\
+\midrule
+1. Normal Eligible Settlement & PAID (PASS) & PAID (PASS) & PAID (PASS) \\
+2. Pre-Commit Revocation (RQ3) & PAID ($S_4$ Fail) & REF (PASS) & REF (PASS) \\
+3. Post-Commit Revocation (RQ3) & PAID (PASS) & REF ($S_3$ Fail) & PAID (PASS) \\
+4. Duplicate Post-PAID Replay (RQ4) & PAID (PASS) & PAID (PASS) & PAID (PASS) \\
+5. Pre-Finality L1 Reorg (RQ4) & PAID ($S_2$ Fail) & PAID ($S_2$ Fail) & REF (PASS) \\
+6. Unresolved Hold $\rightarrow$ L1 Resolve & PAID (PASS) & REF ($S_3$ Fail) & PAID (PASS) \\
+7. Unfinalized Revoke (Survives) & PAID ($S_2$ Fail) & REF ($S_3$ Fail) & PAID (PASS) \\
+8. L1 Mempool Tx-Ordering Race & PAID ($S_4$ Fail) & REF (PASS) & REF (PASS) \\
+9. Out-of-Order Revoke While HELD & PAID (PASS) & REF ($S_3$ Fail) & PAID (PASS) \\
+10. Temp Suspension $\rightarrow$ Override & PAID ($S_4$ Fail) & REF ($S_3$ Fail) & PAID (PASS) \\
+11. Permanent \texttt{ABORT\_FINAL} & PAID ($S_4$ Fail) & REF (PASS) & REF (PASS) \\
+12. Polygon Reorg Before $K_{\text{POL}}$ (RQ4) & PAID (PASS) & REF ($S_3$ Fail) & PAID (PASS) \\
+13. Pre-Commit \texttt{ABORT} + Replay (RQ4) & PAID ($S_4$ Fail) & REF (PASS) & REF (PASS) \\
+14. Late Post-Commit \texttt{ABORT} (RQ4) & PAID (PASS) & REF ($S_3$ Fail) & PAID (PASS) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Systematic RQ2 Evidence-Field Ablation Matrix (E10)}
+\label{app:ablation}
+
+Table~\ref{tab:app-rq2} enumerates all $15$ cases of suite~\texttt{E10} ($2$ complete \texttt{PAY}/\texttt{REFUND} controls plus $13$ single-requirement falsifications executed against live dual Hardhat EVMs and the five-module TypeScript Guard runtime). Every omission, tamper, forged attestation, stale epoch, unfinalized block header, or premature timeout escalation reverts atomically on-chain ($13/13$, $100.0\%$ $[77.2\%,100.0\%]$) while preserving escrowed \texttt{HELD} funds.
+
+\begin{table}[h]
+\centering
+\caption{Evidence-Field Ablation Matrix Across All 15 Test Cases}
+\label{tab:app-rq2}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\renewcommand{\arraystretch}{1.1}%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Falsified / Omitted RQ2 Requirement} & \textbf{Path} & \textbf{On-Chain} & \textbf{Runtime} \\
+\midrule
+1. Control: Complete Issuer + Witness + $K_{\text{ETH}}$ & PAY & PAID & PAY\_SELLER \\
+2. Control: Complete \texttt{ABORT} + NonCommit + $K_{\text{ETH}}$ & REFUND & REFUNDED & REFUND\_BUYER \\
+3. Omit witness \texttt{EthereumCommitAttestation} & PAY & REVERT & HOLD\_REVIEW \\
+4. Forge EIP-712 issuer decision signature & PAY & REVERT & HOLD\_REVIEW \\
+5. Stale \texttt{authorityEpoch < orderEpoch} replay & PAY & REVERT & HOLD\_REVIEW \\
+6. Tamper \texttt{usdcAmount} in EIP-712 digest & PAY & REVERT & HOLD\_REVIEW \\
+7. Tamper \texttt{buyer} address in EIP-712 digest & PAY & REVERT & HOLD\_REVIEW \\
+8. Replay EIP-712 digest with wrong \texttt{tradeId} & PAY & REVERT & HOLD\_REVIEW \\
+9. Unfinalized L1 header (depth $2 < K_{\text{ETH}}{=}3$) & PAY & REVERT & HOLD\_REVIEW \\
+10. Omit/forge witness non-commit attestation & REFUND & REVERT & PAY\_SELLER \\
+11. Omit L1 MPT exclusion proof on timeout abort & REFUND & REVERT & PAY\_SELLER \\
+12. Stale \texttt{abortEpoch < orderEpoch} on REFUND & REFUND & REVERT & HOLD\_REVIEW \\
+13. Unfinalized L1 \texttt{checkedBlock} ($< K_{\text{ETH}}{=}3$) & REFUND & REVERT & HOLD\_REVIEW \\
+14. Submit \texttt{HOLD\_REVIEW} decision for \texttt{PAY} & HOLD & REVERT & HOLD\_REVIEW \\
+15. Premature hold escalation ($<20$ blk) / $K_{\text{POL}}{<}3$ & HOLD & REVERT & HOLD\_REVIEW \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Stratified Safety Breakdown Across Phases (RQ3) and Faults (RQ4)}
+\label{app:rq34}
+
+Table~\ref{tab:app-rq3-rq4} expands Fig.~1 of the main paper across all timing phases (\texttt{NONE}, \texttt{PRE\_COMMIT}, \texttt{UNFINALIZED}, \texttt{POST\_COMMIT}) and adversarial channel-fault classes (\texttt{CLEAN}, \texttt{DELAYED\_REORDERED}, \texttt{DUPLICATE\_REPLAY}, \texttt{ETH\_REORG}, \texttt{POLYGON\_REORG}) for both \texttt{E1} Monte-Carlo ($N=1{,}000$/protocol) and \texttt{E5} live dual-EVM fuzzing ($N=60$/policy).
+
+\begin{table*}[t]
+\centering
+\caption{Stratified Three-Policy Safety Across Aggregate Sweeps (\texttt{E1}/\texttt{E5}), Revocation Phases (RQ3), and Channel Faults (RQ4)}
+\label{tab:app-rq3-rq4}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.1}%
+\begin{tabular}{@{}llrrrrl@{}}
+\toprule
+\textbf{Dimension / Regime} & \textbf{Samples (\texttt{E1} / \texttt{E5})} & \textbf{Policy~A (\texttt{E1} / \texttt{E5})} & \textbf{Policy~B (\texttt{E1} / \texttt{E5})} & \textbf{HTLC (\texttt{E1})} & \textbf{Policy~C (\texttt{E1} / \texttt{E5})} & \textbf{Key Failing Invariants (A / B / HTLC)} \\
+\midrule
+Aggregate Monte-Carlo (\texttt{E1}) & $N{=}1{,}000$/pol. & 59.2\% [56.1,62.2] & 61.3\% [58.2,64.3] & 53.0\% [49.9,56.1] & \textbf{100.0\%} [99.6,100.0] & A: $S_2{=}20.1, S_4{=}26.3$; B: $S_2{=}9.7, S_3{=}29.0$; HTLC: $S_1/S_3{=}17.6$ \\
+Live Dual-EVM Fuzz (\texttt{E5}) & $N{=}60$/pol. & 51.7\% [39.3,63.8] & 45.0\% [33.1,57.5] & --- & \textbf{100.0\%} [94.0,100.0] & A: $21 S_2, 9 S_4$; B: $26 S_2, 7 S_3, 4 S_4$; C: 0 across 27 reorgs \\
+\midrule
+RQ3 Phase: \texttt{NONE} & 343--372 / 15--20 & 79.9\% / 55.0\% & 83.2\% / 43.8\% & --- & \textbf{100.0\% / 100.0\%} & A: $S_2{=}20.1\%$ / $9$; B: $S_2{=}16.8\%$ / $9$ \\
+RQ3 Phase: \texttt{PRE\_COMMIT} & 263--290 / 15--22 & 0.0\% / 46.7\% & 100.0\% / 100.0\% & --- & \textbf{100.0\% / 100.0\%} & A: $S_4{=}100.0\%$ (\texttt{E1}) / $8 S_4$ (\texttt{E5}); B: 0 \\
+RQ3 Phase: \texttt{UNFINALIZED} & 153--174 / 9--16 & 79.9\% / 43.8\% & 8.2\% / 0.0\% & --- & \textbf{100.0\% / 100.0\%} & A: $S_2{=}20.1\%$; B: $S_3{=}81.0\%$ (\texttt{E1}) / $8 S_2, 1 S_3, 4 S_4$ \\
+RQ3 Phase: \texttt{POST\_COMMIT} & 195--220 / 9--15 & 81.4\% / 66.7\% & 6.7\% / 0.0\% & --- & \textbf{100.0\% / 100.0\%} & A: $S_2{=}18.6\%$; B: $S_3{=}83.1\%$ (\texttt{E1}) / $9 S_2, 6 S_3$ \\
+\midrule
+RQ4: Clean / In-Order & 257--279 / 15--18 & 71.0\% / 26.7\% & 62.8\% / 72.2\% & 70.0\% & \textbf{100.0\% / 100.0\%} & A/B/C: $S_1{=}0$; B: $S_3{=}37.2\%$ (\texttt{E1}); HTLC: $S_2{=}30.0\%$ \\
+RQ4: Delayed / Reordered & 391--423 / 5--11 & 62.7\% / 100.0\% & 66.9\% / 50.0\% & 32.9\% & \textbf{100.0\% / 100.0\%} & B: $S_3{=}26.4\%$ / $4$; HTLC: $S_1{=}37.6\%, S_2{=}29.5\%, S_3{=}37.6\%$ \\
+RQ4: Duplicate Replay & 325--371 / 27--34 & 60.6\% / 48.1\% & 61.5\% / 33.3\% & 53.6\% & \textbf{100.0\% / 100.0\%} & B: $S_3{=}30.5\%$ / $6$; HTLC: $S_1{=}17.9\%, S_2{=}28.6\%, S_3{=}17.9\%$ \\
+RQ4: Ethereum L1 Reorg & 180--207 / 12--16 & 0.0\% / 57.1\% & 46.1\% / 16.7\% & 51.2\% & \textbf{100.0\% / 100.0\%} & A: $S_2{=}100.0\%$ / $6$; B: $S_2{=}53.9\%$ / $10$; HTLC: $S_1/S_2$ \\
+RQ4: Polygon PoS Reorg & 140--166 / 11--21 & 54.8\% / 71.4\% & 60.3\% / 31.3\% & 37.1\% & \textbf{100.0\% / 100.0\%} & B: $S_3{=}28.8\%$ / $2$; HTLC: $S_1{=}37.8\%, S_2{=}25.2\%, S_3{=}37.8\%$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\section{Testnet Calibration, RQ5 Bound Sweeps, and TLC Scaling}
+\label{app:extended}
+
+Table~\ref{tab:app-testnet} lists live Sepolia and Polygon Amoy empirical finality calibrations (\texttt{E6}, $N=500$/regime), while Table~\ref{tab:app-rq5-detail} synthesizes operational requirements and full threshold sweeps across \texttt{E3}, \texttt{E3b}, and \texttt{E8}. Fig.~\ref{fig:app-fig4} plots multi-trade \texttt{TLC} scaling (\texttt{E4}) and bounded-hold completion curves (\texttt{E3}).
+
+\begin{table}[h]
+\centering
+\caption{Sepolia and Polygon Amoy Empirical Finality Calibration (\texttt{E6})}
+\label{tab:app-testnet}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\renewcommand{\arraystretch}{1.1}%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Calibrated Regime} & \textbf{$k_{\text{ETH}}$} & \textbf{$k_{\text{POL}}$} & \textbf{Pol.~C} & \textbf{Pol.~B} & \textbf{C Mean ($\pm$95\%, s)} \\
+\midrule
+Local Dev Simulation & 3 & 3 & 97.6\% & 59.8\% & $73.1\pm 2.6$ \\
+Sepolia Safe + Amoy Bor & 41 & 2 & 100.0\% & 57.6\% & $638.2\pm 23.8$ \\
+Sepolia Fin. + Amoy Bor & 70 & 2 & 100.0\% & 57.6\% & $1061.2\pm 39.6$ \\
+Sepolia Fin. + RootChain & 70 & 2625 & 100.0\% & 57.6\% & $3687.3\pm 61.8$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\caption{Detailed Per-Policy Operational Requirements, Silent-Issuer (\texttt{E3}), and Chain/Messaging Bound Sweeps (\texttt{E3b})}
+\label{tab:app-rq5-detail}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.1}%
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+\multicolumn{7}{l}{\textbf{Part (a): Verified Per-Policy Operational Requirements and Failure Modes (TLC + Z3 149/149)}} \\
+\midrule
+\textbf{Protocol} & \textbf{Issuer / Seller Req.} & \textbf{Chain Finality} & \textbf{Timeout Bound} & \textbf{Messaging / Relayer} & \textbf{Offline / Premature Fault} & \textbf{Live \texttt{E8} Regimes} \\
+Policy~A & Fair seller tx; ignores $S_4$ & Needs $k_{\text{ETH}}$ & $T_{\text{hold}} > k_{\text{ETH}}{+}k_{\text{POL}}$ & Live \texttt{onlyGuard}, 0 drop & Deadlock at $p_{\text{crash}}{=}100\%$; $S_2/S_4$ & 5/7 ($S_4$ pre, $S_3$ prem.) \\
+Policy~B & Live KYC stable to $k_{\text{POL}}$ & L1+L2 lag races & Uncoord.~$T_{\text{hold}}{\le}18 \Rightarrow S_3$ & Ordered + live Guard & Guard lockup; post-commit $S_3$ & 5/7 ($S_3$ post/prem.) \\
+HTLC & Pre-secret KYC stable & Hashlock window & $T_{\text{lock}} > k_{\text{ETH}} + \Delta_{\text{tx}}$ & Preimage before $T_{\text{lock}}$ & Delay/drop $\Rightarrow S_1{+}S_3$ split-brain & 0/5 ($S_1$--$S_3$ faulty) \\
+Policy~C & Live issuer $\lor$ L1 expiry & $k_{\text{ETH}}, k_{\text{POL}}$ & $T_{\text{hold}} > k_{\text{ETH}}{+}k_{\text{POL}}$ & Eventual $\lor$ MPT/ZK & Holds safely; 0 lockup & \textbf{7/7} (12/12, 0 lock) \\
+\midrule
+\multicolumn{7}{l}{\textbf{Part (b): Bounded-Hold Silent-Issuer/Delay (\texttt{E3}) and Premature Timeout / Drop / Guard Crash Threshold Sweeps (\texttt{E3b})}} \\
+\midrule
+\textbf{Sweep Regime} & \textbf{Metric Summary} & \textbf{Policy~A (Native / MPT)} & \textbf{Policy~B (Native / MPT)} & \textbf{HTLC} & \textbf{Policy~C (Pre / Post-Esc.)} & \textbf{Policy~C Mechanism} \\
+Silent $0\%/3\text{ blk}$ & Pre-Safe / Post-Live & 55.0\% / 100\% (38.2s) & 59.0\% / 100\% (43.4s) & 57.0\% / 52.6\% safe & 95.6\% / 100\% safe (188.7s) & Finality + \texttt{HOLD\_REVIEW} \\
+Silent $5\%/6\text{ blk}$ & Pre-Safe / Native Live & 58.2\% / 92.4\% (54.1s) & 63.0\% / 94.0\% (67.3s) & 60.6\% / 53.6\% safe & 86.2\% / 100\% safe (198.6s) & Finality + \texttt{HOLD\_REVIEW} \\
+Silent $15\%/10\text{ blk}$ & Pre-Safe / Native Live & 68.8\% / 73.8\% (90.8s) & 72.2\% / 76.4\% (105.8s) & 59.0\% / 44.2\% safe & 70.2\% / 100\% safe (212.5s) & Perm.~\texttt{expireOrderOnTimeout} \\
+Silent $30\%/15\text{ blk}$ & Pre-Settled / Native Live & 53.0\% / 53.8\% (78.0\% s.) & 46.4\% / 47.0\% (80.6\% s.) & 59.8\% / 37.6\% safe & 51.2\% / 100\% safe (220.3s) & Cross-policy MPT recovery \\
+$T_{\text{hold}}=6, 12, 18$ & Safe / $S_3$ / Defer & 18.6\%--24.2\% / $S_3{\le}65\%$ & 34.8\%--37.8\% / $S_3{\le}55\%$ & 6.0\%--13.2\% / $S_1{=}S_3$ & 0\% pre / 100\% safe / 100\% def. & \texttt{\_requireL1Finalized} \\
+$T_{\text{hold}}=24, 36$ & Safe / $S_3$ / Defer & 68.8\%--69.2\% / $S_4{\le}18\%$ & 69.8\%--73.2\% / $S_3{\le}17\%$ & 54.2\%--55.4\% / $S_1{=}S_3$ & 80.6\%--84.8\% pre / 100\% safe / 0\% def. & Clears finality cleanly \\
+$p_{\text{drop}}=30\%$ & Native Settled / Safe & 63.0\% / 73.6\% & 62.0\% / 80.0\% & 70.8\% / 41.4\% ($S_1{=}40\%$) & 65.0\% / 100\% safe & \texttt{sweepTimedOutHolds} \\
+$p_{\text{crash}}=100\%$ & Native Settled / Safe & \textbf{0.0\%} lock / 100\% & \textbf{0.0\%} lock / 100\% & 16.0\% / 19.2\% ($S_1{=}81\%$) & 93.8\% / 100\% safe & Perm.~EIP-712 + MPT \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.80\textwidth]{fig4_tlc_scaling_and_liveness.pdf}
+\caption{\texttt{TLC} verification scaling across multi-trade, contention, and unified specifications (\texttt{E4}, left) and bounded-hold completion versus safety under rising silent-issuer and delay regimes (\texttt{E3}, right).}
+\label{fig:app-fig4}
+\end{figure*}
+
+\section{Gas Scaling, State-Proof Plots, and Automated Suite Summary}
+\label{app:costplots}
+
+Fig.~\ref{fig:app-fig3} and Fig.~\ref{fig:app-fig5} plot Policy~C versioning gas overhead, $t$-of-$n$ ECDSA quorum tolerance curves (\texttt{E7}), and cross-chain EIP-1186 MPT versus Circom~2 BN254 Groth16 gas and calldata scaling (\texttt{E9}). Across live workspace test execution, all automated verification gates pass without skipped checks: $20/20$ Hardhat contract tests, $12/12$ TypeScript runtime integration tests, $13/13$ experiment/fuzz assertions across $8$ suites, $149/149$ unbounded Z3 inductive obligations ($2.2\,\text{s}$), and $52/52$ \texttt{solc~0.8.24} BMC, AST, and Z3 refinement obligations ($4.6\,\text{s}$).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.80\textwidth]{fig3_gas_and_quorum_scaling.pdf}
+\caption{Equal-footing versus permissionless EIP-712 gas cost (\texttt{E7}, left) and linear ${\sim}7.6\text{k}$ gas/signature quorum scaling versus $20\%$ crash / $15\%$ Byzantine tolerance across CFT and BFT thresholds (right).}
+\label{fig:app-fig3}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.80\textwidth]{fig5_mpt_zk_vs_quorum_tradeoff.pdf}
+\caption{Trust-minimization gas versus calldata trade-offs (\texttt{E9}): $t$-of-$n$ witness quorums, pure-Solidity EIP-1186 MPT proofs, compiled Circom~2 BN254 Groth16 state proofs ($5.8\times$ smaller calldata), and Beacon ZK plus RLP header light client.}
+\label{fig:app-fig5}
+\end{figure*}
+
+\end{document}

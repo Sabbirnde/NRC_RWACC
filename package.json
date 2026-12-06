@@ -21,6 +21,7 @@
     "fuzz:evm": "npm test --workspace=@rwa/experiments",
     "test": "npm run test:contracts && npm run test:runtime && npm run fuzz:evm",
     "experiments": "npm run start --workspace=@rwa/experiments",
+    "benchmark:latency": "npm run build --workspace=@rwa/experiments && node packages/experiments/dist/policy-c-latency.js",
     "figures": "uv run --python 3.12 --with matplotlib python tools/generate_figures.py",
     "check:paper": "uv run --python 3.12 python tools/check_latex.py",
     "probe:testnet": "npm run probe:testnet --workspace=@rwa/experiments",

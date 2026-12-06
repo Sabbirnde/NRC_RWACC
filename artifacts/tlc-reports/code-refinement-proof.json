@@ -1,8 +1,8 @@
 {
-  "generatedAtIso": "2026-12-03T20:07:35Z",
+  "generatedAtIso": "2026-12-04T21:18:41Z",
   "solver": "z3-solver + solc-0.8.24-smtchecker",
   "rulesSourceSha256": "9deb0912a9b338297a8f995c8a5a9c8d34988456eb9b0bbd2dbe59fa7dcb55a3",
-  "totalMs": 3618.62,
+  "totalMs": 4574.28,
   "obligationsPassed": 52,
   "obligationsTotal": 52,
   "allPassed": true,
@@ -28,7 +28,7 @@
           "unsat",
           "unsat"
         ],
-        "elapsedMs": 833.34,
+        "elapsedMs": 958.95,
         "passed": true
       },
       {
@@ -45,7 +45,7 @@
           "unsat",
           "unsat"
         ],
-        "elapsedMs": 1055.42,
+        "elapsedMs": 1308.08,
         "passed": true
       },
       {
@@ -67,7 +67,7 @@
           "unsat",
           "unsat"
         ],
-        "elapsedMs": 1272.35,
+        "elapsedMs": 1577.64,
         "passed": true
       }
     ],
@@ -139,63 +139,63 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "solverMs": 11.66
+      "solverMs": 4.2
     },
     {
       "name": "Solidity_Escrow_S5_EpochAndEvidenceGuard",
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "solverMs": 10.43
+      "solverMs": 4.71
     },
     {
       "name": "Solidity_Escrow_PolicyC_ProofPaths_Require_PolicyMode2",
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "solverMs": 4.1
+      "solverMs": 3.74
     },
     {
       "name": "Solidity_Escrow_HoldReview_NonTerminal_And_Monotonic",
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "solverMs": 3.01
+      "solverMs": 4.58
     },
     {
       "name": "Solidity_Escrow_S2_S3_MptProofDisjointness",
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "solverMs": 1.04
+      "solverMs": 1.58
     },
     {
       "name": "Solidity_Escrow_S3_PermissionlessRefundRequiresNonCommitProof",
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "solverMs": 8.57
+      "solverMs": 1.87
     },
     {
       "name": "Solidity_Escrow_S2_S3_OnChainFinalityDepthRequired",
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "solverMs": 3.78
+      "solverMs": 4.98
     },
     {
       "name": "Solidity_Share_S4_PolicyCBlocksRevokedOrFrozenActor",
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "solverMs": 2.71
+      "solverMs": 5.3
     },
     {
       "name": "Solidity_Share_S4_PolicyALeaksRevokedOrFrozenContrast",
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "solverMs": 3.81,
+      "solverMs": 6.17,
       "counterexampleModel": {
         "eligible_at_order": "True",
         "live_buyer_eligible": "True",
@@ -210,7 +210,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "solverMs": 11.64,
+      "solverMs": 5.75,
       "counterexampleModel": {
         "buyer_frozen": "False",
         "escrow_state_pre": "1",
@@ -221,10 +221,10 @@
         "policy_mode": "1",
         "receipt_exists_pre": "False",
         "reg_epoch": "1",
-        "s3_b_buyer_frozen_post": "False",
+        "s3_b_buyer_frozen_post": "True",
         "s3_b_live_buyer_post": "True",
         "s3_b_post_epoch": "1",
-        "s3_b_seller_frozen_post": "True",
+        "s3_b_seller_frozen_post": "False",
         "s3_l1_committed": "True",
         "s3_witness_non_commit_verified": "False",
         "seller_frozen": "False"
@@ -235,7 +235,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "solverMs": 2.37,
+      "solverMs": 4.33,
       "counterexampleModel": {
         "auth_epoch": "1",
         "dec_code": "0",
@@ -258,7 +258,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "solverMs": 3.48
+      "solverMs": 4.47
     }
   ],
   "symbolicTypeScriptObligations": [
@@ -267,42 +267,42 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "solverMs": 3.15
+      "solverMs": 5.61
     },
     {
       "name": "TS_PolicyC_RefundBuyer_Refines_S3_S5",
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "solverMs": 2.71
+      "solverMs": 5.04
     },
     {
       "name": "TS_PolicyC_MutualExclusion_And_Totality",
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "solverMs": 2.86
+      "solverMs": 3.95
     },
     {
       "name": "TS_PolicyC_SellerFreezeQuarantineNeverRefunds",
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "solverMs": 2.56
+      "solverMs": 3.68
     },
     {
       "name": "TS_PolicyA_MutualExclusion_And_Totality",
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "solverMs": 2.07
+      "solverMs": 3.14
     },
     {
       "name": "TS_PolicyA_Counterexample_Violates_S2_UnfinalizedPay",
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "solverMs": 9.07,
+      "solverMs": 9.54,
       "counterexampleModel": {
         "ts_buyerEligibleAtOrder": "True",
         "ts_escrowFunded": "True",
@@ -323,7 +323,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "solverMs": 5.45,
+      "solverMs": 4.02,
       "counterexampleModel": {
         "ts_buyerCurrentlyEligible": "False",
         "ts_buyerEligibleAtOrder": "True",
@@ -346,14 +346,14 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "solverMs": 2.85
+      "solverMs": 3.46
     },
     {
       "name": "TS_PolicyB_Counterexample_Violates_S2_UnfinalizedPay",
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "solverMs": 10.09,
+      "solverMs": 8.57,
       "counterexampleModel": {
         "ts_buyerCurrentlyEligible": "True",
         "ts_escrowFunded": "True",
@@ -375,7 +375,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "solverMs": 8.85,
+      "solverMs": 8.9,
       "counterexampleModel": {
         "ts_buyerCurrentlyEligible": "False",
         "ts_escrowFunded": "True",
@@ -397,7 +397,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "solverMs": 5.34,
+      "solverMs": 4.09,
       "counterexampleModel": {
         "ts_buyerEligibleAtOrder": "True",
         "ts_escrowFunded": "True",
@@ -421,7 +421,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "solverMs": 4.37,
+      "solverMs": 4.4,
       "counterexampleModel": {
         "ts_buyerCurrentlyEligible": "False",
         "ts_escrowFunded": "True",

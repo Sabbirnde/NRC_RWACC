@@ -75,3 +75,9 @@ npm run testnet:settle
 # 11. Launch the interactive dashboard (http://localhost:3000)
 npm run dashboard
 ```
+
+### Policy C payout latency
+
+After `npm run build`, run `npm run benchmark:latency` to compare at-gate and early MPT proof preparation on paired dual-EVM traces using the same 12 Ethereum / 6 Polygon PoS confirmation thresholds. The benchmark reports proof preparation, canonical block revalidation, checkpoint submission, and payout inclusion timings. The default 40 pairs cover clean commits and pre-finality reorgs. Pass a different pair count with `npm run benchmark:latency -- 60`.
+
+Results and the separate simulation sweep for reorg sensitivity are saved to [`artifacts/experiment-reports/policy-c-latency.json`](artifacts/experiment-reports/policy-c-latency.json). The local EVM timings exclude real block intervals and public RPC network delays.

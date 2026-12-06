@@ -2033,19 +2033,11 @@ export class DualChainBridge implements EscrowSettlementTarget {
   }
 
   /**
-   * Settles `PAID` across independent Hardhat EVMs using live EIP-1186 `eth_getProof`
-   * account + storage-slot MPT proofs from Ethereum against the synced L1 `stateRoot`.
+   * Prepare payout calldata as soon as the Ethereum commit is included. The returned
+   * callback revalidates the block and submits through the existing escrow finality checks.
    */
-  async paySellerViaMptProof(
-    tradeId: string,
-    ethBlockNumber: number
-  ): Promise<{
-    receipt: OnChainReceipt;
-    gasUsed: number;
-    stateRootGasUsed: number;
-    calldataBytes: number;
-  }> {
-    await this.configureL1StateProofs(false);
+  async prepareMptPayout(tradeId: string, ethBlockNumber: number) {
+    const preparationStartedAt = performance.now();
     const order = this.orderCache.get(tradeId);
     if (!order) throw new Error(`Unknown tradeId in bridge orderCache: ${tradeId}`);
 
@@ -2058,13 +2050,18 @@ export class DualChainBridge implements EscrowSettlementTarget {
       ethBlockNumber,
       7
     );
-    const stateRootGasUsed = await this.ensureL1BlockFinalizedOnEscrow(ethBlockNumber, tradeId);
+    if (
+      BigInt(mptBundle.committedSlotValue) !== 1n ||
+      BigInt(mptBundle.commitEpochSlotValue) < BigInt(order.orderEpoch)
+    ) {
+      throw new Error(`No valid share commit for ${tradeId} at Ethereum block #${ethBlockNumber}`);
+    }
 
     const issuerSig = await this.signIssuerDecision(order, order.orderEpoch, "COMMIT_AUTHORIZED");
     const evHash = ethers.id(`mpt-pay-${tradeId}-${ethBlockNumber}`);
-    const tx = await (
+    const payout = await (
       this.escrow.connect(this.polRelayer) as ethers.Contract
-    ).paySellerWithMptProof(
+    ).paySellerWithMptProof.populateTransaction(
       bytesId,
       BigInt(order.orderEpoch),
       evHash,
@@ -2076,32 +2073,69 @@ export class DualChainBridge implements EscrowSettlementTarget {
         commitEpochSlotProof: mptBundle.commitEpochSlotProof,
       }
     );
-    const rcpt = await tx.wait();
-    this.recordGas("POLYGON_POS", "paySellerWithMptProof", tradeId, rcpt);
+    const preparationMs = performance.now() - preparationStartedAt;
 
-    const onChain = await this.escrow.getReceipt(bytesId);
-    const receipt: OnChainReceipt = {
-      receiptId: `rcpt-mpt-${tradeId}`,
-      tradeId,
-      outcome: "PAID",
-      recipient: onChain.recipient,
-      usdcAmount: onChain.amount.toString(),
-      authorityEpoch: Number(onChain.authorityEpoch),
-      evidenceHash: onChain.evidenceHash,
-      txHash: rcpt.hash,
-      blockNumber: rcpt.blockNumber,
-      finalized: true,
-      emittedAtIso: new Date().toISOString(),
-    };
-    this.auditStore.recordOnChainReceipt(receipt);
-    this.monitor.ingestReceiptFeedback(receipt);
+    return async () => {
+      const revalidationStartedAt = performance.now();
+      const canonical = await this.ethEip1193.request({
+        method: "eth_getBlockByNumber",
+        params: [ethers.toQuantity(ethBlockNumber), false],
+      });
+      if (canonical?.hash !== mptBundle.blockHash || canonical.stateRoot !== mptBundle.stateRoot) {
+        throw new Error(`Prepared MPT payout is stale for ${tradeId} at Ethereum block #${ethBlockNumber}`);
+      }
+      const revalidationMs = performance.now() - revalidationStartedAt;
 
-    return {
-      receipt,
-      gasUsed: Number(rcpt.gasUsed),
-      stateRootGasUsed,
-      calldataBytes: mptBundle.calldataBytesEstimate + 96,
+      await this.configureL1StateProofs(false);
+      const checkpointStartedAt = performance.now();
+      const stateRootGasUsed = await this.ensureL1BlockFinalizedOnEscrow(ethBlockNumber, tradeId);
+      const payoutStartedAt = performance.now();
+      const tx = await this.polRelayer.sendTransaction(payout);
+      const payoutSubmittedAt = performance.now();
+      const rcpt = await tx.wait();
+      const payoutIncludedAtMs = performance.now();
+      if (!rcpt) throw new Error(`Missing Polygon MPT payout receipt for ${tradeId}`);
+      this.recordGas("POLYGON_POS", "paySellerWithMptProof", tradeId, rcpt);
+
+      const onChain = await this.escrow.getReceipt(bytesId);
+      const receipt: OnChainReceipt = {
+        receiptId: `rcpt-mpt-${tradeId}`,
+        tradeId,
+        outcome: "PAID",
+        recipient: onChain.recipient,
+        usdcAmount: onChain.amount.toString(),
+        authorityEpoch: Number(onChain.authorityEpoch),
+        evidenceHash: onChain.evidenceHash,
+        txHash: rcpt.hash,
+        blockNumber: rcpt.blockNumber,
+        finalized: true,
+        emittedAtIso: new Date().toISOString(),
+      };
+      this.auditStore.recordOnChainReceipt(receipt);
+      this.monitor.ingestReceiptFeedback(receipt);
+
+      return {
+        receipt,
+        gasUsed: Number(rcpt.gasUsed),
+        stateRootGasUsed,
+        calldataBytes: mptBundle.calldataBytesEstimate + 96,
+        timing: {
+          preparationMs,
+          revalidationMs,
+          checkpointMs: payoutStartedAt - checkpointStartedAt,
+          payoutSubmissionMs: payoutSubmittedAt - payoutStartedAt,
+          payoutReceiptWaitMs: payoutIncludedAtMs - payoutSubmittedAt,
+          payoutInclusionMs: payoutIncludedAtMs - payoutStartedAt,
+          payoutIncludedAtMs,
+        },
+      };
     };
+  }
+
+  /** Settles against a finalized Ethereum state root, preparing the proof on demand. */
+  async paySellerViaMptProof(tradeId: string, ethBlockNumber: number) {
+    const submitPayout = await this.prepareMptPayout(tradeId, ethBlockNumber);
+    return submitPayout();
   }
 
   /**

@@ -121,6 +121,7 @@ export async function extractEthereumHeaderChain(
 
 export interface MptCommitProofBundle {
   ethBlockNumber: number;
+  blockHash: string;
   stateRoot: string;
   accountProof: string[];
   committedSlotProof: string[];
@@ -171,8 +172,8 @@ export async function extractEthereumMptCommitProof(
     method: "eth_getBlockByNumber",
     params: [blockTag, false],
   });
-  if (!block || !block.stateRoot) {
-    throw new Error(`Missing Ethereum block stateRoot at block #${blockNumber}`);
+  if (!block?.hash || !block.stateRoot) {
+    throw new Error(`Missing Ethereum block hash or state root at block #${blockNumber}`);
   }
 
   const { committedSlot, commitEpochSlot } = computeTradeCommitSlots(
@@ -197,6 +198,7 @@ export async function extractEthereumMptCommitProof(
 
   return {
     ethBlockNumber: blockNumber,
+    blockHash: block.hash,
     stateRoot: block.stateRoot,
     accountProof,
     committedSlotProof,

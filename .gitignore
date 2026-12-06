@@ -1,6 +1,7 @@
 # Dependencies
 node_modules/
 npm-debug.log*
+__pycache__/
 
 # Build & TypeScript outputs
 dist/
@@ -10,6 +11,11 @@ dist/
 contracts/artifacts/
 contracts/cache/
 contracts/typechain-types/
+
+# Downloaded ceremony inputs and intermediate proving keys
+contracts/circuits/build/ppot_*.ptau
+contracts/circuits/build/pot*_pse_*_final.ptau
+contracts/circuits/build/*_0000.zkey
 
 # TLA+ TLC runtime state directories
 tla/states/

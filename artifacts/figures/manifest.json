@@ -1,5 +1,5 @@
 {
-  "generatedAtIso": "2026-12-03T20:02:15.159116+00:00",
+  "generatedAtIso": "2026-12-06T06:19:43.678671+00:00",
   "sources": {
     "rqComparison": "artifacts/experiment-reports/rq-comparison.json",
     "resultsCsv": "artifacts/experiment-reports/results.csv",
@@ -25,8 +25,8 @@
       "stem": "fig3_gas_and_quorum_scaling",
       "pdf": "fig3_gas_and_quorum_scaling.pdf",
       "png": "fig3_gas_and_quorum_scaling.png",
-      "pdfBytes": 52003,
-      "pngBytes": 386756
+      "pdfBytes": 53369,
+      "pngBytes": 392121
     },
     {
       "stem": "fig4_tlc_scaling_and_liveness",
@@ -39,8 +39,8 @@
       "stem": "fig5_mpt_zk_vs_quorum_tradeoff",
       "pdf": "fig5_mpt_zk_vs_quorum_tradeoff.pdf",
       "png": "fig5_mpt_zk_vs_quorum_tradeoff.png",
-      "pdfBytes": 44584,
-      "pngBytes": 339605
+      "pdfBytes": 44446,
+      "pngBytes": 339395
     }
   ]
 }

@@ -640,26 +640,28 @@ def generate_fig3_gas_and_quorum(rq_data: dict[str, Any]) -> dict[str, Any]:
 
     for i, (e_val, p_val, row) in enumerate(zip(eth_k, pol_k, gas_profiles)):
         tot_k = row["totalGas"] / 1000.0
-        ax_gas.text(
-            x_g[i],
-            e_val * 0.5,
-            f"{e_val:.0f}k",
-            ha="center",
-            va="center",
-            color="#FFFFFF",
-            fontweight="bold",
-            fontsize=7.0,
-        )
-        ax_gas.text(
-            x_g[i],
-            e_val + p_val * 0.5,
-            f"{p_val:.0f}k",
-            ha="center",
-            va="center",
-            color="#0F172A",
-            fontweight="bold",
-            fontsize=7.0,
-        )
+        for y_pos, label_txt, fc, ec in (
+            (e_val * 0.5, f"{e_val:.0f}k", "#F8FAFC", "#0F172A"),
+            (e_val + p_val * 0.5, f"{p_val:.0f}k", "#E0F2FE", "#0369A1"),
+        ):
+            ax_gas.text(
+                x_g[i],
+                y_pos,
+                label_txt,
+                ha="center",
+                va="center",
+                color="#0F172A",
+                fontweight="bold",
+                fontsize=6.9,
+                bbox=dict(
+                    boxstyle="round,pad=0.16",
+                    facecolor=fc,
+                    edgecolor=ec,
+                    linewidth=0.45,
+                    alpha=1.0,
+                ),
+                zorder=6,
+            )
         suffix = ""
         is_happy_c_guard = (
             row["policyId"] == "POLICY_C_VERSIONED_EPOCH"
@@ -1175,12 +1177,14 @@ def generate_fig5_state_proof_tradeoff(rq_data: dict[str, Any]) -> dict[str, Any
         "WITNESS_QUORUM_5_OF_7": "Witness\n(5-of-7)",
         "L1_MPT_STORAGE_PROOF": "L1 MPT\n(2 Slots)",
         "L1_MPT_EXCLUSION_REFUND": "MPT Excl.\nRefund",
-        "L1_ZK_SNARK_BN254": "BN254\nZK-SNARK",
-        "L1_BEACON_ZK_AND_MPT": "Beacon ZK\n+ L1 MPT",
+        "L1_ZK_SNARK_BN254": "BN254\nGroth16",
+        "L1_BEACON_ZK_AND_MPT": "Beacon\nZK+MPT",
     }
 
-    fig, (ax_gas, ax_cd) = plt.subplots(1, 2, figsize=(11.8, 4.6))
-    fig.subplots_adjust(wspace=0.34, top=0.83, bottom=0.22)
+    fig, (ax_gas, ax_cd) = plt.subplots(
+        1, 2, figsize=(12.2, 4.6), gridspec_kw={"width_ratios": [1.14, 0.86]}
+    )
+    fig.subplots_adjust(wspace=0.33, top=0.83, bottom=0.22)
 
     x_idx = np.arange(len(rows))
     verify_k = [r["verifySettleGas"] / 1000.0 for r in rows]
@@ -1236,7 +1240,7 @@ def generate_fig5_state_proof_tradeoff(rq_data: dict[str, Any]) -> dict[str, Any
         )
 
     ax_gas.set_xticks(x_idx)
-    ax_gas.set_xticklabels([short_names.get(r["mechanismId"], r["label"]) for r in rows], fontsize=7.4)
+    ax_gas.set_xticklabels([short_names.get(r["mechanismId"], r["label"]) for r in rows], fontsize=7.0)
     ax_gas.set_ylim(0, max(total_k) * 1.24)
     ax_gas.set_ylabel("Polygon PoS Gas Cost (thousands)")
     ax_gas.set_title("(a) On-Chain Verification Gas: 1-tx vs. Batch-16 Amortized", pad=8)
@@ -1297,7 +1301,7 @@ def generate_fig5_state_proof_tradeoff(rq_data: dict[str, Any]) -> dict[str, Any
         [short_names.get(r["mechanismId"], r["label"]).replace("\n", " ") for r in rows],
         fontsize=7.6,
     )
-    ax_cd.set_xlim(0, max(calldata) * 1.60)
+    ax_cd.set_xlim(0, max(calldata) * 1.68)
     ax_cd.set_xlabel("Polygon PoS Calldata Payload Size (bytes)")
     ax_cd.set_title("(b) Calldata Footprint Across Trust-Minimization Regimes", pad=8)
     legend_patches = [

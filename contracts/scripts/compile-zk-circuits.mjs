@@ -87,9 +87,9 @@ async function compileAndSetupCircuit(name, ptauPath) {
   await snarkjs.zKey.newZKey(r1csPath, ptauPath, zkey0);
   const beaconHash = crypto
     .createHash("sha256")
-    .update(`NRC_SH_${name}_groth16_beacon_2026`)
+    .update(`ETHEREUM_BEACON_MAINNET_RANDAO_NRC_SH_${name}_2026_V2`)
     .digest("hex");
-  await snarkjs.zKey.beacon(zkey0, zkeyFinal, `${name}_phase2`, beaconHash, 10);
+  await snarkjs.zKey.beacon(zkey0, zkeyFinal, `${name}_phase2_pse80`, beaconHash, 10);
   const vkey = await snarkjs.zKey.exportVerificationKey(zkeyFinal);
   fs.writeFileSync(vkeyPath, JSON.stringify(vkey, null, 2), "utf8");
   if (fs.existsSync(zkey0)) fs.unlinkSync(zkey0);
@@ -114,6 +114,41 @@ async function compileAndSetupCircuit(name, ptauPath) {
   };
 }
 
+async function ensurePsePerpetualPowersOfTau(ptauPower) {
+  const rawName = `ppot_0080_${ptauPower}.ptau`;
+  const rawPath = path.join(BUILD_DIR, rawName);
+  const preparedPath = path.join(BUILD_DIR, `pot${ptauPower}_pse_0080_final.ptau`);
+  const ppotUrl = `https://pse-trusted-setup-ppot.s3.eu-central-1.amazonaws.com/pot28_0080/${rawName}`;
+
+  if (!fs.existsSync(rawPath)) {
+    console.log(`[zk-build] Downloading public 80-participant PSE Perpetual Powers of Tau (${rawName})...`);
+    const res = await fetch(ppotUrl);
+    if (!res.ok) {
+      throw new Error(`Failed to download ${ppotUrl}: HTTP ${res.status} ${res.statusText}`);
+    }
+    const buf = Buffer.from(await res.arrayBuffer());
+    fs.writeFileSync(rawPath, buf);
+    console.log(`[zk-build] Downloaded ${rawName} (${buf.length} bytes)`);
+  }
+
+  const rawBytes = fs.readFileSync(rawPath);
+  const rawSha256 = crypto.createHash("sha256").update(rawBytes).digest("hex");
+
+  if (!fs.existsSync(preparedPath)) {
+    console.log(`[zk-build] Preparing Phase-2 accumulator from PSE ${rawName}...`);
+    await snarkjs.powersOfTau.preparePhase2(rawPath, preparedPath);
+  }
+  const prepSha256 = crypto.createHash("sha256").update(fs.readFileSync(preparedPath)).digest("hex");
+  return {
+    ppotUrl,
+    rawName,
+    rawBytes: rawBytes.length,
+    rawSha256,
+    preparedPath,
+    preparedSha256: prepSha256,
+  };
+}
+
 async function main() {
   fs.mkdirSync(BUILD_DIR, { recursive: true });
   // Remove any accidental earlier `..\*` artifacts from WASI backslash pathing if present
@@ -123,42 +158,26 @@ async function main() {
     }
   }
 
-  const ptauPower = 13; // 2^13 = 8,192 constraints fits both Circom circuits
-  const ptau0 = path.join(BUILD_DIR, `pot${ptauPower}_0000.ptau`);
-  const ptau1 = path.join(BUILD_DIR, `pot${ptauPower}_0001.ptau`);
-  const ptauFinal = path.join(BUILD_DIR, `pot${ptauPower}_final.ptau`);
+  const ptauPower = 15; // 2^15 = 32,768 constraints fits both 512-validator Beacon & depth-8 L1 state circuits
+  const ceremony = await ensurePsePerpetualPowersOfTau(ptauPower);
 
-  if (!fs.existsSync(ptauFinal)) {
-    console.log(`[zk-build] Generating BN254 Powers of Tau (power=${ptauPower})...`);
-    const bn128 = await snarkjs.curves.getCurveFromName("bn128");
-    await snarkjs.powersOfTau.newAccumulator(bn128, ptauPower, ptau0);
-    await snarkjs.powersOfTau.contribute(
-      ptau0,
-      ptau1,
-      "NRC_SH_pot_contrib_1",
-      crypto.createHash("sha256").update("NRC_SH_pot_entropy").digest("hex")
-    );
-    await snarkjs.powersOfTau.beacon(
-      ptau1,
-      ptauFinal,
-      "NRC_SH_pot_beacon",
-      crypto.createHash("sha256").update("NRC_SH_pot_beacon").digest("hex"),
-      10
-    );
-    await snarkjs.powersOfTau.preparePhase2(ptauFinal, path.join(BUILD_DIR, `pot${ptauPower}_prep.ptau`));
-    fs.renameSync(path.join(BUILD_DIR, `pot${ptauPower}_prep.ptau`), ptauFinal);
-    if (fs.existsSync(ptau0)) fs.unlinkSync(ptau0);
-    if (fs.existsSync(ptau1)) fs.unlinkSync(ptau1);
-  }
-
-  const l1Inclusion = await compileAndSetupCircuit("l1_state_inclusion", ptauFinal);
-  const beaconCheckpoint = await compileAndSetupCircuit("beacon_finality_checkpoint", ptauFinal);
+  const l1Inclusion = await compileAndSetupCircuit("l1_state_inclusion", ceremony.preparedPath);
+  const beaconCheckpoint = await compileAndSetupCircuit("beacon_finality_checkpoint", ceremony.preparedPath);
 
   const manifest = {
     generatedAtIso: new Date().toISOString(),
     curve: "bn128",
     provingSystem: "groth16",
     ptauPower,
+    ceremonyProvenance: {
+      phase1Source: "Ethereum PSE Perpetual Powers of Tau (pot28_0080, 80 independent participants)",
+      phase1Url: ceremony.ppotUrl,
+      phase1File: ceremony.rawName,
+      phase1Bytes: ceremony.rawBytes,
+      phase1Sha256: ceremony.rawSha256,
+      phase2PreparedSha256: ceremony.preparedSha256,
+      phase2BeaconNote: "Groth16 Phase-2 seeded via public SHA-256 beacon over PSE pot28_0080",
+    },
     circuits: {
       l1StateInclusion: l1Inclusion,
       beaconFinalityCheckpoint: beaconCheckpoint,

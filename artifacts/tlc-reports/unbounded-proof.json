@@ -1,19 +1,19 @@
 {
-  "generatedAtIso": "2026-12-03T18:58:31Z",
+  "generatedAtIso": "2026-12-06T06:30:59Z",
   "solver": "z3-solver",
   "scope": "Unbounded authorityEpoch >= 1, unbounded reorgsUsed >= 0, unbounded InitialSupply >= 0, unbounded dups/forgeries >= 0, and arbitrary uninterpreted Trade sort (|Trade| >= 1)",
   "totalObligations": 149,
   "passedCount": 149,
   "failedCount": 0,
   "allPassed": true,
-  "totalSolverMs": 2038.59,
+  "totalSolverMs": 2354.54,
   "obligations": [
     {
       "name": "BaseCase: Init => IndInv",
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 4.16,
+      "elapsedMs": 8.72,
       "detail": null
     },
     {
@@ -21,7 +21,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 10.15,
+      "elapsedMs": 15.73,
       "detail": null
     },
     {
@@ -29,7 +29,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 21.83,
+      "elapsedMs": 26.85,
       "detail": null
     },
     {
@@ -37,7 +37,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 24.85,
+      "elapsedMs": 19.96,
       "detail": null
     },
     {
@@ -45,7 +45,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 22.49,
+      "elapsedMs": 20.58,
       "detail": null
     },
     {
@@ -53,7 +53,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 15.68,
+      "elapsedMs": 24.04,
       "detail": null
     },
     {
@@ -61,7 +61,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 15.18,
+      "elapsedMs": 16.8,
       "detail": null
     },
     {
@@ -69,7 +69,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 13.78,
+      "elapsedMs": 17.99,
       "detail": null
     },
     {
@@ -77,7 +77,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 14.64,
+      "elapsedMs": 19.17,
       "detail": null
     },
     {
@@ -85,7 +85,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 12.8,
+      "elapsedMs": 13.89,
       "detail": null
     },
     {
@@ -93,7 +93,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 17.04,
+      "elapsedMs": 25.3,
       "detail": null
     },
     {
@@ -101,7 +101,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 21.48,
+      "elapsedMs": 19.6,
       "detail": null
     },
     {
@@ -109,7 +109,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 13.02,
+      "elapsedMs": 12.06,
       "detail": null
     },
     {
@@ -117,7 +117,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 17.83,
+      "elapsedMs": 20.19,
       "detail": null
     },
     {
@@ -125,7 +125,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 21.42,
+      "elapsedMs": 21.07,
       "detail": null
     },
     {
@@ -133,7 +133,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 12.04,
+      "elapsedMs": 13.33,
       "detail": null
     },
     {
@@ -141,7 +141,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 15.36,
+      "elapsedMs": 20.39,
       "detail": null
     },
     {
@@ -149,7 +149,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 23.19,
+      "elapsedMs": 28.49,
       "detail": null
     },
     {
@@ -157,7 +157,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 11.6,
+      "elapsedMs": 18.15,
       "detail": null
     },
     {
@@ -165,7 +165,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 16.26,
+      "elapsedMs": 17.84,
       "detail": null
     },
     {
@@ -173,7 +173,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 22.5,
+      "elapsedMs": 30.27,
       "detail": null
     },
     {
@@ -181,7 +181,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 17.92,
+      "elapsedMs": 17.04,
       "detail": null
     },
     {
@@ -189,7 +189,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 21.75,
+      "elapsedMs": 24.43,
       "detail": null
     },
     {
@@ -197,7 +197,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 18.67,
+      "elapsedMs": 24.63,
       "detail": null
     },
     {
@@ -205,7 +205,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 21.58,
+      "elapsedMs": 15.71,
       "detail": null
     },
     {
@@ -213,7 +213,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 22.23,
+      "elapsedMs": 25.67,
       "detail": null
     },
     {
@@ -221,7 +221,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 17.53,
+      "elapsedMs": 19.35,
       "detail": null
     },
     {
@@ -229,7 +229,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 13.97,
+      "elapsedMs": 16.87,
       "detail": null
     },
     {
@@ -237,7 +237,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 17.63,
+      "elapsedMs": 19.88,
       "detail": null
     },
     {
@@ -245,7 +245,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 29.57,
+      "elapsedMs": 38.51,
       "detail": null
     },
     {
@@ -253,7 +253,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 19.56,
+      "elapsedMs": 15.83,
       "detail": null
     },
     {
@@ -261,7 +261,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 20.89,
+      "elapsedMs": 23.1,
       "detail": null
     },
     {
@@ -269,7 +269,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 21.34,
+      "elapsedMs": 20.22,
       "detail": null
     },
     {
@@ -277,7 +277,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 13.66,
+      "elapsedMs": 23.41,
       "detail": null
     },
     {
@@ -285,7 +285,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 15.89,
+      "elapsedMs": 19.87,
       "detail": null
     },
     {
@@ -293,7 +293,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 29.0,
+      "elapsedMs": 27.4,
       "detail": null
     },
     {
@@ -301,7 +301,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 21.06,
+      "elapsedMs": 15.95,
       "detail": null
     },
     {
@@ -309,7 +309,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 15.91,
+      "elapsedMs": 19.71,
       "detail": null
     },
     {
@@ -317,7 +317,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 25.93,
+      "elapsedMs": 27.82,
       "detail": null
     },
     {
@@ -325,7 +325,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 20.58,
+      "elapsedMs": 19.74,
       "detail": null
     },
     {
@@ -333,7 +333,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 17.48,
+      "elapsedMs": 28.8,
       "detail": null
     },
     {
@@ -341,7 +341,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 14.62,
+      "elapsedMs": 14.19,
       "detail": null
     },
     {
@@ -349,7 +349,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 14.89,
+      "elapsedMs": 19.92,
       "detail": null
     },
     {
@@ -357,7 +357,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 15.5,
+      "elapsedMs": 17.35,
       "detail": null
     },
     {
@@ -365,7 +365,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 17.64,
+      "elapsedMs": 15.81,
       "detail": null
     },
     {
@@ -373,7 +373,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 18.99,
+      "elapsedMs": 16.52,
       "detail": null
     },
     {
@@ -381,7 +381,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 13.13,
+      "elapsedMs": 14.25,
       "detail": null
     },
     {
@@ -389,7 +389,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 16.03,
+      "elapsedMs": 30.56,
       "detail": null
     },
     {
@@ -397,7 +397,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 18.33,
+      "elapsedMs": 19.25,
       "detail": null
     },
     {
@@ -405,7 +405,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 15.98,
+      "elapsedMs": 20.05,
       "detail": null
     },
     {
@@ -413,7 +413,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 15.6,
+      "elapsedMs": 24.34,
       "detail": null
     },
     {
@@ -421,7 +421,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 19.05,
+      "elapsedMs": 16.76,
       "detail": null
     },
     {
@@ -429,7 +429,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 15.18,
+      "elapsedMs": 17.82,
       "detail": null
     },
     {
@@ -437,7 +437,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 18.55,
+      "elapsedMs": 21.11,
       "detail": null
     },
     {
@@ -445,7 +445,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 17.9,
+      "elapsedMs": 19.66,
       "detail": null
     },
     {
@@ -453,7 +453,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 15.1,
+      "elapsedMs": 13.04,
       "detail": null
     },
     {
@@ -461,7 +461,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 23.3,
+      "elapsedMs": 18.53,
       "detail": null
     },
     {
@@ -469,7 +469,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 16.1,
+      "elapsedMs": 17.73,
       "detail": null
     },
     {
@@ -477,7 +477,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 12.3,
+      "elapsedMs": 13.48,
       "detail": null
     },
     {
@@ -485,7 +485,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 19.62,
+      "elapsedMs": 17.43,
       "detail": null
     },
     {
@@ -493,7 +493,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 23.62,
+      "elapsedMs": 21.95,
       "detail": null
     },
     {
@@ -501,7 +501,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 13.43,
+      "elapsedMs": 12.82,
       "detail": null
     },
     {
@@ -509,7 +509,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 20.55,
+      "elapsedMs": 18.77,
       "detail": null
     },
     {
@@ -517,7 +517,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 22.3,
+      "elapsedMs": 18.2,
       "detail": null
     },
     {
@@ -525,7 +525,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 13.34,
+      "elapsedMs": 14.68,
       "detail": null
     },
     {
@@ -533,7 +533,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 17.8,
+      "elapsedMs": 20.44,
       "detail": null
     },
     {
@@ -541,7 +541,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 19.25,
+      "elapsedMs": 19.41,
       "detail": null
     },
     {
@@ -549,7 +549,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 10.69,
+      "elapsedMs": 12.79,
       "detail": null
     },
     {
@@ -557,7 +557,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 20.36,
+      "elapsedMs": 21.14,
       "detail": null
     },
     {
@@ -565,7 +565,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 20.42,
+      "elapsedMs": 18.73,
       "detail": null
     },
     {
@@ -573,7 +573,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 10.56,
+      "elapsedMs": 16.03,
       "detail": null
     },
     {
@@ -581,7 +581,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 13.63,
+      "elapsedMs": 15.23,
       "detail": null
     },
     {
@@ -589,7 +589,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 24.6,
+      "elapsedMs": 38.76,
       "detail": null
     },
     {
@@ -597,7 +597,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 16.41,
+      "elapsedMs": 24.98,
       "detail": null
     },
     {
@@ -605,7 +605,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 15.44,
+      "elapsedMs": 24.06,
       "detail": null
     },
     {
@@ -613,7 +613,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 19.7,
+      "elapsedMs": 23.43,
       "detail": null
     },
     {
@@ -621,7 +621,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 12.63,
+      "elapsedMs": 13.55,
       "detail": null
     },
     {
@@ -629,7 +629,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 20.38,
+      "elapsedMs": 17.84,
       "detail": null
     },
     {
@@ -637,7 +637,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 17.16,
+      "elapsedMs": 17.82,
       "detail": null
     },
     {
@@ -645,7 +645,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 11.94,
+      "elapsedMs": 18.84,
       "detail": null
     },
     {
@@ -653,7 +653,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 17.62,
+      "elapsedMs": 16.76,
       "detail": null
     },
     {
@@ -661,7 +661,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 20.31,
+      "elapsedMs": 20.91,
       "detail": null
     },
     {
@@ -669,7 +669,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 14.4,
+      "elapsedMs": 11.92,
       "detail": null
     },
     {
@@ -677,7 +677,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 24.79,
+      "elapsedMs": 21.81,
       "detail": null
     },
     {
@@ -685,7 +685,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 15.98,
+      "elapsedMs": 58.53,
       "detail": null
     },
     {
@@ -693,7 +693,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 14.89,
+      "elapsedMs": 25.2,
       "detail": null
     },
     {
@@ -701,7 +701,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 5.96,
+      "elapsedMs": 8.57,
       "detail": null
     },
     {
@@ -709,7 +709,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 15.17,
+      "elapsedMs": 21.84,
       "detail": null
     },
     {
@@ -717,7 +717,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 16.88,
+      "elapsedMs": 16.55,
       "detail": null
     },
     {
@@ -725,7 +725,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 13.65,
+      "elapsedMs": 17.63,
       "detail": null
     },
     {
@@ -733,7 +733,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 15.74,
+      "elapsedMs": 20.24,
       "detail": null
     },
     {
@@ -741,7 +741,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 20.52,
+      "elapsedMs": 20.27,
       "detail": null
     },
     {
@@ -749,7 +749,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 5.92,
+      "elapsedMs": 5.52,
       "detail": null
     },
     {
@@ -757,7 +757,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 7.65,
+      "elapsedMs": 17.36,
       "detail": null
     },
     {
@@ -765,7 +765,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 15.48,
+      "elapsedMs": 26.6,
       "detail": null
     },
     {
@@ -773,7 +773,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 15.49,
+      "elapsedMs": 16.28,
       "detail": null
     },
     {
@@ -781,7 +781,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 22.26,
+      "elapsedMs": 18.89,
       "detail": null
     },
     {
@@ -789,7 +789,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 13.84,
+      "elapsedMs": 18.23,
       "detail": null
     },
     {
@@ -797,7 +797,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 16.14,
+      "elapsedMs": 24.36,
       "detail": null
     },
     {
@@ -805,7 +805,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 4.45,
+      "elapsedMs": 6.81,
       "detail": null
     },
     {
@@ -813,7 +813,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 4.83,
+      "elapsedMs": 4.82,
       "detail": null
     },
     {
@@ -821,7 +821,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 6.75,
+      "elapsedMs": 14.73,
       "detail": null
     },
     {
@@ -829,7 +829,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 5.88,
+      "elapsedMs": 12.49,
       "detail": null
     },
     {
@@ -837,7 +837,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 19.57,
+      "elapsedMs": 14.61,
       "detail": null
     },
     {
@@ -845,7 +845,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 20.8,
+      "elapsedMs": 21.24,
       "detail": null
     },
     {
@@ -853,7 +853,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 13.58,
+      "elapsedMs": 20.89,
       "detail": null
     },
     {
@@ -861,7 +861,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 18.09,
+      "elapsedMs": 13.5,
       "detail": null
     },
     {
@@ -869,7 +869,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 17.18,
+      "elapsedMs": 21.32,
       "detail": null
     },
     {
@@ -877,7 +877,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 17.69,
+      "elapsedMs": 21.48,
       "detail": null
     },
     {
@@ -885,7 +885,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 15.89,
+      "elapsedMs": 21.57,
       "detail": null
     },
     {
@@ -893,7 +893,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 16.51,
+      "elapsedMs": 20.39,
       "detail": null
     },
     {
@@ -901,7 +901,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 15.25,
+      "elapsedMs": 16.24,
       "detail": null
     },
     {
@@ -909,7 +909,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 0.43,
+      "elapsedMs": 0.49,
       "detail": null
     },
     {
@@ -917,7 +917,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 11.01,
+      "elapsedMs": 2.86,
       "detail": null
     },
     {
@@ -925,7 +925,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 0.33,
+      "elapsedMs": 0.49,
       "detail": null
     },
     {
@@ -933,7 +933,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 12.23,
+      "elapsedMs": 14.83,
       "detail": null
     },
     {
@@ -941,7 +941,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 10.56,
+      "elapsedMs": 15.11,
       "detail": null
     },
     {
@@ -949,7 +949,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 5.39,
+      "elapsedMs": 8.71,
       "detail": null
     },
     {
@@ -957,7 +957,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 10.03,
+      "elapsedMs": 11.55,
       "detail": null
     },
     {
@@ -965,7 +965,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 2.91,
+      "elapsedMs": 2.46,
       "detail": null
     },
     {
@@ -973,7 +973,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 0.92,
+      "elapsedMs": 1.29,
       "detail": null
     },
     {
@@ -981,7 +981,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 4.52,
+      "elapsedMs": 5.42,
       "detail": null
     },
     {
@@ -989,7 +989,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 8.58,
+      "elapsedMs": 12.32,
       "detail": null
     },
     {
@@ -997,7 +997,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 2.41,
+      "elapsedMs": 3.04,
       "detail": null
     },
     {
@@ -1005,7 +1005,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 9.13,
+      "elapsedMs": 13.57,
       "detail": null
     },
     {
@@ -1013,7 +1013,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 6.71,
+      "elapsedMs": 6.0,
       "detail": null
     },
     {
@@ -1021,7 +1021,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 41.62,
+      "elapsedMs": 27.68,
       "detail": null
     },
     {
@@ -1029,7 +1029,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 1.76,
+      "elapsedMs": 2.6,
       "detail": null
     },
     {
@@ -1037,7 +1037,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 0.94,
+      "elapsedMs": 1.95,
       "detail": null
     },
     {
@@ -1045,7 +1045,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 0.88,
+      "elapsedMs": 1.19,
       "detail": null
     },
     {
@@ -1053,7 +1053,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 1.57,
+      "elapsedMs": 1.37,
       "detail": null
     },
     {
@@ -1061,7 +1061,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 1.8,
+      "elapsedMs": 1.53,
       "detail": null
     },
     {
@@ -1069,7 +1069,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 0.36,
+      "elapsedMs": 0.37,
       "detail": null
     },
     {
@@ -1077,7 +1077,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 1.23,
+      "elapsedMs": 1.83,
       "detail": null
     },
     {
@@ -1085,7 +1085,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 1.26,
+      "elapsedMs": 1.43,
       "detail": null
     },
     {
@@ -1093,7 +1093,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 2.56,
+      "elapsedMs": 2.89,
       "detail": null
     },
     {
@@ -1101,7 +1101,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 2.23,
+      "elapsedMs": 3.31,
       "detail": null
     },
     {
@@ -1109,7 +1109,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 1.59,
+      "elapsedMs": 2.06,
       "detail": null
     },
     {
@@ -1117,7 +1117,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 0.94,
+      "elapsedMs": 0.97,
       "detail": null
     },
     {
@@ -1125,7 +1125,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 0.91,
+      "elapsedMs": 1.52,
       "detail": null
     },
     {
@@ -1133,7 +1133,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 0.93,
+      "elapsedMs": 1.07,
       "detail": null
     },
     {
@@ -1141,7 +1141,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 1.31,
+      "elapsedMs": 1.43,
       "detail": null
     },
     {
@@ -1149,7 +1149,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 0.75,
+      "elapsedMs": 0.84,
       "detail": null
     },
     {
@@ -1157,7 +1157,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 1.05,
+      "elapsedMs": 0.89,
       "detail": null
     },
     {
@@ -1165,7 +1165,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 1.83,
+      "elapsedMs": 2.69,
       "detail": null
     },
     {
@@ -1173,7 +1173,7 @@
       "expected": "UNSAT",
       "result": "UNSAT",
       "passed": true,
-      "elapsedMs": 0.94,
+      "elapsedMs": 0.93,
       "detail": null
     },
     {
@@ -1181,7 +1181,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 1.66,
+      "elapsedMs": 2.05,
       "detail": null
     },
     {
@@ -1189,7 +1189,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 1.72,
+      "elapsedMs": 2.48,
       "detail": null
     },
     {
@@ -1197,7 +1197,7 @@
       "expected": "SAT",
       "result": "SAT",
       "passed": true,
-      "elapsedMs": 2.96,
+      "elapsedMs": 4.13,
       "detail": null
     }
   ]

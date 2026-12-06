@@ -6,8 +6,10 @@ include "circomlib/circuits/comparators.circom";
 
 /**
  * @title BeaconFinalityCheckpoint
- * @notice Verifies Ethereum Beacon sync-committee supermajority (>= 6/8 weighted subcommittees)
- *         against an active Poseidon committee commitment and checks block/period monotonicity:
+ * @notice Verifies Ethereum Beacon mainnet-scale 512-validator sync-committee
+ *         supermajority (>= 342 / 512 = >= 2/3 threshold) against a radix-16
+ *         Poseidon Merkle commitment (`32 x Poseidon(16) -> 2 x Poseidon(16) -> Poseidon(2)`)
+ *         over validator BLS12-381 key commitments, checking checkpoint / rotation monotonicity:
  *           - Checkpoint mode (arg6 >= 1): attestedHeadBlock >= targetBlockNumber >= 1
  *           - Rotation mode   (arg6 == 0): arg7 == 0 and newPeriod (arg5) > oldPeriod (arg4)
  */
@@ -22,7 +24,7 @@ template BeaconFinalityCheckpoint(committeeSize, quorumThreshold) {
     signal input arg6; // attestedHeadBlock (or 0 for rotation)
     signal input arg7; // targetBlockNumber (or 0 for rotation)
 
-    // Private witness inputs: committee member commitments & binary participation mask
+    // Private witness inputs: 512 validator key commitments & binary participation bitmask
     signal input committeeMemberKeys[committeeSize];
     signal input participationBits[committeeSize];
     signal input attestationBinding;
@@ -37,15 +39,30 @@ template BeaconFinalityCheckpoint(committeeSize, quorumThreshold) {
     component b6 = Num2Bits(64);  b6.in <== arg6;
     component b7 = Num2Bits(64);  b7.in <== arg7;
 
-    // 2. Active sync committee root commitment equals Poseidon(committeeMemberKeys)
-    component commHash = Poseidon(committeeSize);
-    for (var i = 0; i < committeeSize; i++) {
-        commHash.inputs[i] <== committeeMemberKeys[i];
+    // 2. Active sync committee root equals 2-level radix-16 Poseidon tree over 512 validator keys
+    assert(committeeSize == 512);
+    component leafHashes[32];
+    for (var g = 0; g < 32; g++) {
+        leafHashes[g] = Poseidon(16);
+        for (var j = 0; j < 16; j++) {
+            leafHashes[g].inputs[j] <== committeeMemberKeys[g * 16 + j];
+        }
     }
+    component midHashes[2];
+    for (var m = 0; m < 2; m++) {
+        midHashes[m] = Poseidon(16);
+        for (var j = 0; j < 16; j++) {
+            midHashes[m].inputs[j] <== leafHashes[m * 16 + j].out;
+        }
+    }
+    component commHash = Poseidon(2);
+    commHash.inputs[0] <== midHashes[0].out;
+    commHash.inputs[1] <== midHashes[1].out;
+
     var twoPow128 = 340282366920938463463374607431768211456;
     commHash.out === arg0 * twoPow128 + arg1;
 
-    // 3. Supermajority sync-committee participation (>= quorumThreshold of committeeSize)
+    // 3. Supermajority sync-committee participation (>= quorumThreshold / 512, i.e., >= 342)
     var signedCount = 0;
     for (var i = 0; i < committeeSize; i++) {
         participationBits[i] * (participationBits[i] - 1) === 0;
@@ -56,7 +73,18 @@ template BeaconFinalityCheckpoint(committeeSize, quorumThreshold) {
     quorumCheck.in[1] <== quorumThreshold;
     quorumCheck.out === 1;
 
-    // 4. Bind committee participation to header/rotation public arguments
+    // 4. Bind participating committee bitmask & public checkpoint to active syncCommitteeRoot
+    component bitMaskLo = Bits2Num(248);
+    component bitMaskHi = Bits2Num(248);
+    for (var i = 0; i < 248; i++) {
+        bitMaskLo.in[i] <== participationBits[i];
+        bitMaskHi.in[i] <== participationBits[248 + i];
+    }
+    component bitMaskTail = Bits2Num(16);
+    for (var i = 0; i < 16; i++) {
+        bitMaskTail.in[i] <== participationBits[496 + i];
+    }
+
     component msgHash1 = Poseidon(6);
     msgHash1.inputs[0] <== arg0;
     msgHash1.inputs[1] <== arg1;
@@ -65,11 +93,14 @@ template BeaconFinalityCheckpoint(committeeSize, quorumThreshold) {
     msgHash1.inputs[4] <== arg4;
     msgHash1.inputs[5] <== arg5;
 
-    component msgHash2 = Poseidon(4);
+    component msgHash2 = Poseidon(7);
     msgHash2.inputs[0] <== msgHash1.out;
     msgHash2.inputs[1] <== arg6;
     msgHash2.inputs[2] <== arg7;
     msgHash2.inputs[3] <== commHash.out;
+    msgHash2.inputs[4] <== bitMaskLo.out;
+    msgHash2.inputs[5] <== bitMaskHi.out;
+    msgHash2.inputs[6] <== bitMaskTail.out;
     msgHash2.out === attestationBinding;
 
     // 5. Mode split: checkpoint (arg6 >= 1) vs committee rotation (arg6 == 0)
@@ -105,4 +136,4 @@ component main { public [
     arg5,
     arg6,
     arg7
-] } = BeaconFinalityCheckpoint(8, 6);
+] } = BeaconFinalityCheckpoint(512, 342);
